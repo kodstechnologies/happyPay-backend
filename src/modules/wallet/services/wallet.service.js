@@ -3,6 +3,7 @@ import bcrypt from "bcrypt";
 import Wallet from "../model/wallet.model.js";
 import Transaction from "../../transaction/model/transaction.model.js";
 import User from "../../auth/model/user.model.js";
+import AepsEkyc from "../../AEPS/model/aepsEkyc.model.js";
 
 import { ApiError } from "../../../utils/ApiError.js";
 import { generate15CharTxnId } from "../../../utils/generateTxnId.js";
@@ -347,7 +348,8 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
 
   // 1. Fetch user to check KYC & identity details
   const user = await User.findById(userId)
-    .select("fullName mobile status adminApproved banks MPIN");
+    .select("fullName mobile status adminApproved banks MPIN AepsEkyc")
+    .populate("AepsEkyc", "outletId");
 
   if (!user) {
     throw ApiError.notFound("Retailer not found");
@@ -426,6 +428,17 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
   }
   // ─────────────────────────────────────────────────────────────────────────
 
+  let outletId = String(user.AepsEkyc?.outletId || "").trim();
+  if (!outletId) {
+    const ekyc = await AepsEkyc.findOne({ userId }).select("outletId");
+    outletId = String(ekyc?.outletId || "").trim();
+  }
+  if (!outletId) {
+    throw ApiError.badRequest(
+      "Retailer outlet ID is missing. Complete merchant onboarding before settlement payout."
+    );
+  }
+
   const providerPayload = {
     accountType: payload.accountType || "Savings Account",
     branchName: payload.branchName || "",
@@ -439,6 +452,7 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
     lat: payload.lat || "",
     long: payload.long || "",
     txnid: txnid,
+    outlet_id: outletId,
   };
 
   // 4. Calculate pricing/commission using pricing engine
