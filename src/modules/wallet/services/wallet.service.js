@@ -7,7 +7,7 @@ import AepsEkyc from "../../AEPS/model/aepsEkyc.model.js";
 
 import { ApiError } from "../../../utils/ApiError.js";
 import { generate15CharTxnId } from "../../../utils/generateTxnId.js";
-import { payoutSettlement, getBankList, payoutSettlementBankList as fetchPayoutSettlementBankListProvider } from "../../external/services/provider.service.js";
+import { payoutSettlement, addSettlementAccount, getBankList, payoutSettlementBankList as fetchPayoutSettlementBankListProvider } from "../../external/services/provider.service.js";
 import { sendWalletTransferNotification } from "../../notifications/services/notification.services.js";
 import DistributorMapping from "../../network/model/distributorMapping.model.js";
 import { calculateTransactionPricing } from "../../pricing/services/pricingEngine.service.js";
@@ -332,6 +332,35 @@ export const getSettlementBankInfoService = async (userId) => {
 };
 
 
+const isUnlinkedSettlementAccount = (error) => {
+  const msg = String(error?.message || "").toLowerCase();
+  return (
+    msg.includes("invalid settlement account") ||
+    msg.includes("linked bank account") ||
+    msg.includes("link a new account")
+  );
+};
+
+const isAlreadyLinkedAccount = (error) =>
+  String(error?.message || "").toLowerCase().includes("already");
+
+const buildSettlementLinkPayload = (providerPayload) => ({
+  outlet_id: providerPayload.outlet_id,
+  account_number: providerPayload.account_number,
+  account: providerPayload.account_number,
+  ifsc: providerPayload.ifsc,
+  bank_name: providerPayload.bank_name,
+  bankid: providerPayload.bank_name,
+  beneficiary_name: providerPayload.beneficiary_name,
+  name: providerPayload.beneficiary_name,
+  benMobile: providerPayload.benMobile,
+  mobile: providerPayload.benMobile,
+  accountType: providerPayload.accountType,
+  branchName: providerPayload.branchName,
+  lat: providerPayload.lat,
+  long: providerPayload.long,
+});
+
 export const initiateSettlementPayoutService = async (userId, payload = {}) => {
   if (!userId) {
     throw ApiError.unauthorized("User not authenticated");
@@ -380,7 +409,7 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
   const holdBalance = Number(wallet.holdBalance || 0);
   const availableBalance = Math.max(0, currentBalance - holdBalance);
 
-  const txnid = generate15CharTxnId("TXN");
+  let txnid = generate15CharTxnId("TXN");
   const recordedBankName = String(
     payload.bank_name || payload.bankName || payload.name || "Bank Account"
   ).trim();
@@ -483,11 +512,40 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
     throw ApiError.badRequest("Insufficient wallet balance for settlement");
   }
 
-  // 5. Call external payoutSettlement from external service
+  // 5. Call external payoutSettlement from external service.
+  // The provider only pays a bank account that is already linked to the outlet.
+  // If it rejects the account, link it with addaccount and retry once.
   console.log("===== PAYOUT PROVIDER PAYLOAD =====");
   console.log(JSON.stringify(providerPayload, null, 2));
   console.log("====================================");
-  const providerResponse = await payoutSettlement(providerPayload);
+  let providerResponse;
+  try {
+    providerResponse = await payoutSettlement(providerPayload);
+  } catch (payoutError) {
+    if (!isUnlinkedSettlementAccount(payoutError)) {
+      throw payoutError;
+    }
+
+    console.log("[PAYOUT] Settlement account is not linked at the provider. Linking it now.");
+    try {
+      const linkResult = await addSettlementAccount(buildSettlementLinkPayload(providerPayload));
+      console.log(
+        "[PAYOUT] Settlement account link response:",
+        linkResult?.status,
+        linkResult?.msg || linkResult?.message || ""
+      );
+    } catch (linkError) {
+      if (!isAlreadyLinkedAccount(linkError)) {
+        throw linkError;
+      }
+      console.log("[PAYOUT] Settlement account is already linked:", linkError.message);
+    }
+
+    txnid = generate15CharTxnId("TXN");
+    providerPayload.txnid = txnid;
+    console.log(`[PAYOUT] Retrying payout after account link. txnid=${txnid}`);
+    providerResponse = await payoutSettlement(providerPayload);
+  }
 
   // 6. Check provider response status before debiting wallet
   const providerStatus = String(providerResponse?.status || providerResponse?.data?.status || "").toUpperCase();

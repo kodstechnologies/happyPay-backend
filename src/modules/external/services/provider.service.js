@@ -253,6 +253,7 @@ const initiateCmsPayment = (payload) =>
 
 
   const payoutSettlement=(payload)=>postProviderForm(PROVIDER_ROUTES.payoutSettlement.settlement,payload)
+  const addSettlementAccount=(payload)=>postProviderForm(PROVIDER_ROUTES.payoutSettlement.addAccount,payload)
   const checkSettlement_status=(payload)=>postProviderForm(PROVIDER_ROUTES.payoutSettlement.checkSettlement_status,payload)
   const payoutSettlementBankList=(payload)=>getProvider(PROVIDER_ROUTES.payoutSettlement.bankList)
 export {
@@ -309,6 +310,7 @@ export {
   initiateCmsPayment,
 
   payoutSettlement,
+  addSettlementAccount,
   payoutSettlementBankList,
   checkSettlement_status
 };

@@ -78,6 +78,7 @@ const PROVIDER_ROUTES = {
   },
   payoutSettlement:{
        settlement:`${PROVIDER_API_PREFIX}/payout-bank5/dopayout`,
+       addAccount:`${PROVIDER_API_PREFIX}/payout-bank5/addaccount`,
        checkSettlement_status:`${PROVIDER_API_PREFIX}/payout-bank5/status-check`,
        bankList:`${PROVIDER_API_PREFIX}/settlement-payout/banklist`
   }
