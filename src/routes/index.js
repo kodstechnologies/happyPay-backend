@@ -26,6 +26,7 @@ import fundRequestAdminRoutes from "../modules/fundRequest/routes/fundRequest.ad
 import walletLockRequestRoutes from "../modules/walletLockRequest/routes/walletLockRequest.routes.js";
 import walletLockRequestAdminRoutes from "../modules/walletLockRequest/routes/walletLockRequest.admin.routes.js";
 import adminWalletLockRoutes from "../modules/walletLockRequest/routes/adminWalletLock.routes.js";
+import adminWalletRoutes from "../modules/wallet/routes/adminWallet.routes.js";
 
 import dashboardRoutes from "../modules/dashboard/routes/dashboard.routes.js";
 import pricingRoutes from "../modules/pricing/routes/pricing.routes.js";
@@ -55,6 +56,7 @@ router.use("/api/v1/admin/fund-requests", fundRequestAdminRoutes);
 router.use("/api/v1/wallet-lock-requests", walletLockRequestRoutes);
 router.use("/api/v1/admin/wallet-lock-requests", walletLockRequestAdminRoutes);
 router.use("/api/v1/admin", adminWalletLockRoutes);
+router.use("/api/v1/admin/wallet", adminWalletRoutes);
 router.use("/api/v1/dashboard", dashboardRoutes);
 router.use("/api/v1/pricing", pricingRoutes);
 
