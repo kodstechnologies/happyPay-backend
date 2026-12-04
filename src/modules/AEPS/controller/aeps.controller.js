@@ -31,6 +31,7 @@ import sanitizePayload from "../../../utils/sanitizePayload.js";
 import {
   verifyWalletBalance,
   processServiceWalletTransaction,
+  recordFailedServiceTransaction,
   getUserWalletBalance,
 } from "../../wallet/services/wallet.service.js";
 import { calculateTransactionPricing } from "../../pricing/services/pricingEngine.service.js";
@@ -1217,6 +1218,30 @@ const cashWithdrawController = async (req, res) => {
 
     const withdrawAmount = Math.round(Number(amount || result?.amount || 0) * 100) / 100;
 
+    // Provider returned a non-success result - record a failed transaction
+    // (no balance movement) so it appears in transaction history.
+    if (!isSuccess && userId && withdrawAmount > 0) {
+      try {
+        await recordFailedServiceTransaction({
+          userId,
+          type: "credit",
+          amount: withdrawAmount,
+          service: "AEPS",
+          transactionId: String(result?.txnid || txnid || generate15CharTxnId("TXN")),
+          payee: {
+            bankName: String(result?.name || bankiin || "Bank").trim(),
+            aadharNumber: aadhaar ? `•••• •••• ${String(aadhaar).slice(-4)}` : undefined,
+            accountHolderName: result?.name || undefined,
+          },
+          description: `AEPS Cash Withdrawal of ₹${withdrawAmount.toFixed(2)} - Failed: ${result?.msg || result?.message || result?.status || "Provider error"}`,
+          failureReason: result?.msg || result?.message || result?.status || "Provider error",
+          providerStatus: result?.status || null,
+        });
+      } catch (recErr) {
+        console.error("[AEPS] Failed-withdrawal record error:", recErr?.message || recErr);
+      }
+    }
+
     // Atomically credit retailer wallet & log AEPS transaction history
     if (isSuccess && userId && withdrawAmount > 0) {
       const aepsTxnId = String(result?.txnid || txnid || generate15CharTxnId("TXN"));
@@ -1285,6 +1310,34 @@ const cashWithdrawController = async (req, res) => {
     );
   } catch (error) {
     console.error("Cash Withdraw Error:", error);
+
+    // Best-effort: record a failed transaction when the provider call throws
+    // (provider FAILED responses are thrown as errors upstream).
+    try {
+      const failUserId =
+        req.user?.userId || req.user?._id || req.user?.id || req.body?.userId;
+      const failAmount = Math.round(Number(req.body?.amount || 0) * 100) / 100;
+      if (failUserId && failAmount > 0) {
+        await recordFailedServiceTransaction({
+          userId: failUserId,
+          type: "credit",
+          amount: failAmount,
+          service: "AEPS",
+          transactionId: req.body?.txnid || generate15CharTxnId("TXN"),
+          payee: {
+            bankName: String(req.body?.bankiin || "Bank").trim(),
+            aadharNumber: req.body?.aadhaar
+              ? `•••• •••• ${String(req.body.aadhaar).slice(-4)}`
+              : undefined,
+          },
+          description: `AEPS Cash Withdrawal of ₹${failAmount.toFixed(2)} - Failed: ${error?.response?.data?.message || error?.message || "Provider error"}`,
+          failureReason: error?.response?.data?.message || error?.message || "Provider error",
+          providerStatus: error?.response?.data?.status || error?.providerData?.status || null,
+        });
+      }
+    } catch (recErr) {
+      console.error("[AEPS] Failed-withdrawal record error:", recErr?.message || recErr);
+    }
 
     return res
       .status(error.statusCode || error.response?.status || 500)
@@ -1491,6 +1544,30 @@ const cashDepositController = async (req, res) => {
       result?.msg === "Transaction Successful" ||
       Boolean(result?.txnid);
 
+    // Provider returned a non-success result - record a failed transaction
+    // (no balance movement) so it appears in transaction history.
+    if (!isSuccess && userId && depositAmount > 0) {
+      try {
+        await recordFailedServiceTransaction({
+          userId,
+          type: "debit",
+          amount: depositAmount,
+          service: "AEPS",
+          transactionId: String(result?.txnid || txnid || generate15CharTxnId("TXN")),
+          payee: {
+            bankName: String(result?.name || bankiin || "Bank").trim(),
+            aadharNumber: aadhaar ? `•••• •••• ${String(aadhaar).slice(-4)}` : undefined,
+            accountHolderName: result?.name || undefined,
+          },
+          description: `AEPS Cash Deposit of ₹${depositAmount.toFixed(2)} - Failed: ${result?.msg || result?.message || result?.status || "Provider error"}`,
+          failureReason: result?.msg || result?.message || result?.status || "Provider error",
+          providerStatus: result?.status || null,
+        });
+      } catch (recErr) {
+        console.error("[AEPS] Failed-deposit record error:", recErr?.message || recErr);
+      }
+    }
+
     // 3. Atomically debit retailer wallet & log AEPS transaction history
     if (isSuccess && userId && depositAmount > 0) {
       const aepsTxnId = String(result?.txnid || txnid || generate15CharTxnId("TXN"));
@@ -1560,6 +1637,41 @@ const cashDepositController = async (req, res) => {
     );
   } catch (error) {
     console.error("Cash Deposit Error:", error);
+
+    // Best-effort: record a failed transaction so provider failures appear
+    // in the transactions tab (balance is NOT moved).
+    try {
+      const failUserId =
+        req.user?.userId || req.user?._id || req.user?.id || req.body?.userId;
+      const failAmount = Math.round(Number(req.body?.amount || 0) * 100) / 100;
+      if (failUserId && failAmount > 0) {
+        await recordFailedServiceTransaction({
+          userId: failUserId,
+          type: "debit",
+          amount: failAmount,
+          service: "AEPS",
+          transactionId: req.body?.txnid || generate15CharTxnId("TXN"),
+          payee: {
+            bankName: String(req.body?.bankiin || "Bank").trim(),
+            aadharNumber: req.body?.aadhaar
+              ? `•••• •••• ${String(req.body.aadhaar).slice(-4)}`
+              : undefined,
+          },
+          description: `AEPS Cash Deposit of ₹${failAmount.toFixed(2)} - Failed: ${error?.response?.data?.message || error?.message || "Provider error"}`,
+          failureReason:
+            error?.response?.data?.message || error?.message || "Provider error",
+          providerStatus:
+            error?.response?.data?.status ||
+            error?.providerData?.status ||
+            null,
+        });
+      }
+    } catch (recErr) {
+      console.error(
+        "[AEPS] Failed-deposit record error:",
+        recErr?.message || recErr
+      );
+    }
 
     return res
       .status(error.statusCode || error.response?.status || 500)

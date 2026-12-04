@@ -235,6 +235,63 @@ export const recordFailedWalletPayment = async (
 };
 
 
+/**
+ * Records a failed service transaction WITHOUT moving any balance.
+ * Used so failed AEPS/DMT/etc attempts show up in transaction history
+ * for both admin and retailer views.
+ */
+export const recordFailedServiceTransaction = async ({
+  userId,
+  type = "debit",
+  amount,
+  service,
+  transactionId = null,
+  payee = {},
+  description = "",
+  failureReason = null,
+  providerStatus = null,
+  charges = 0,
+}) => {
+  if (!userId) return null;
+
+  const wallet = await Wallet.findOne({ user: userId });
+  if (!wallet) return null;
+
+  const balance = Number(wallet.balance || 0);
+  const numAmount = Math.round(Number(amount || 0) * 100) / 100;
+  if (!numAmount || numAmount <= 0) return null;
+
+  const transaction = new Transaction({
+    wallet: wallet._id,
+    type,
+    amount: numAmount,
+    balanceBefore: balance,
+    balanceAfter: balance,
+    payee: {
+      name: payee.name || payee.accountHolderName || undefined,
+      mobile: payee.mobile || undefined,
+      shopName: payee.shopName || undefined,
+      bankName: payee.bankName || undefined,
+      aadharNumber: payee.aadharNumber || undefined,
+      accountNumber: payee.accountNumber || undefined,
+      ifscCode: payee.ifscCode || undefined,
+      accountHolderName: payee.accountHolderName || payee.name || undefined,
+    },
+    service,
+    transactionId: transactionId || generate15CharTxnId("TXN"),
+    status: "failed",
+    failureReason: failureReason || null,
+    providerStatus: providerStatus || null,
+    charges: Math.max(0, Math.round(Number(charges || 0) * 100) / 100),
+    description:
+      description ||
+      `${service} ${type === "credit" ? "Credit" : "Debit"} of ₹${numAmount} - Failed`,
+  });
+
+  return await transaction.save();
+};
+
+
 export const getSettlementBankInfoService = async (userId) => {
   if (!userId) {
     throw ApiError.badRequest("User ID is required");

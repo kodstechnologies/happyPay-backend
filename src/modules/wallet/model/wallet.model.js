@@ -61,14 +61,17 @@ const walletSchema = new mongoose.Schema(
   }
 );
 
-walletSchema.pre("validate", function (next) {
+// pre("validate") hooks are synchronous in Mongoose - they do not receive
+// a next() callback. Throwing here surfaces as a validation error on save.
+walletSchema.pre("validate", function () {
   const hasUser = Boolean(this.user);
   const hasAdmin = Boolean(this.admin);
   if (hasUser === hasAdmin) {
-    next(new Error("Wallet must belong to either a user or an admin, not both or neither"));
-    return;
+    this.invalidate(
+      hasUser ? "admin" : "user",
+      "Wallet must belong to either a user or an admin, not both or neither"
+    );
   }
-  next();
 });
 
 const Wallet = mongoose.model("Wallet", walletSchema);
