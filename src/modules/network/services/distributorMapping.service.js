@@ -1,0 +1,140 @@
+import mongoose from "mongoose";
+import User from "../../auth/model/user.model.js";
+import DistributorMapping from "../model/distributorMapping.model.js";
+
+const userSelect = "_id fullName mobile retailerId distributorId";
+
+const isDistributorUser = (u) => Boolean(u?.distributorId);
+
+/**
+ * GET mapping overview:
+ * - distributors: users that have a distributorId (converted distributors)
+ * - each distributor includes its actively mapped retailers
+ * - unassigned: retailer users with no active mapping
+ */
+export const getDistributorMappingOverview = async () => {
+  const [distributors, mappings] = await Promise.all([
+    User.find({ distributorId: { $exists: true, $nin: [null, ""] } })
+      .select(userSelect)
+      .lean(),
+    DistributorMapping.find({ isActive: true }).lean(),
+  ]);
+
+  const mappingByRetailer = new Map(
+    mappings.map((m) => [String(m.retailerId), String(m.distributorId)])
+  );
+
+  const retailerIds = [...mappingByRetailer.keys()];
+  const mappedRetailers = retailerIds.length
+    ? await User.find({ _id: { $in: retailerIds } }).select(userSelect).lean()
+    : [];
+  const retailerById = new Map(mappedRetailers.map((r) => [String(r._id), r]));
+
+  const distributorsOut = distributors.map((d) => {
+    const retailers = mappings
+      .filter((m) => String(m.distributorId) === String(d._id))
+      .map((m) => retailerById.get(String(m.retailerId)))
+      .filter(Boolean)
+      .map((r) => ({
+        id: String(r._id),
+        name: r.fullName || "Retailer",
+        mobile: r.mobile || "",
+        retailerId: r.retailerId || null,
+      }));
+    return {
+      id: String(d._id),
+      name: d.fullName || "Distributor",
+      mobile: d.mobile || "",
+      distributorId: d.distributorId || null,
+      retailers,
+    };
+  });
+
+  // All retailer users not currently mapped to any distributor
+  const allRetailers = await User.find({
+    retailerId: { $exists: true, $nin: [null, ""] },
+    $or: [{ distributorId: null }, { distributorId: { $exists: false } }],
+  })
+    .select(userSelect)
+    .lean();
+
+  const unassigned = allRetailers
+    .filter((r) => !mappingByRetailer.has(String(r._id)))
+    .map((r) => ({
+      id: String(r._id),
+      name: r.fullName || "Retailer",
+      mobile: r.mobile || "",
+      retailerId: r.retailerId || null,
+      currentDistributorId: mappingByRetailer.get(String(r._id)) || null,
+    }));
+
+  return { distributors: distributorsOut, unassigned };
+};
+
+/**
+ * Assign / reassign a retailer to a distributor (or unassign with null).
+ * Keeps DistributorMapping and the legacy user.ditributor/distributor
+ * fields in sync (registration flow reads those fields).
+ */
+export const assignRetailerToDistributor = async (retailerId, distributorId) => {
+  if (!mongoose.Types.ObjectId.isValid(String(retailerId))) {
+    const err = new Error("Invalid retailer id");
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const retailer = await User.findById(retailerId);
+  if (!retailer) {
+    const err = new Error("Retailer not found");
+    err.statusCode = 404;
+    throw err;
+  }
+
+  const clearFields = { ditributor: null, distributor: null };
+
+  if (!distributorId) {
+    await DistributorMapping.updateOne(
+      { retailerId: retailer._id },
+      { $set: { isActive: false } }
+    );
+    retailer.set(clearFields);
+    await retailer.save();
+    return { retailerId: String(retailer._id), distributorId: null };
+  }
+
+  if (!mongoose.Types.ObjectId.isValid(String(distributorId))) {
+    const err = new Error("Invalid distributor id");
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const distributor = await User.findById(distributorId);
+  if (!distributor) {
+    const err = new Error("Distributor not found");
+    err.statusCode = 404;
+    throw err;
+  }
+
+  await DistributorMapping.findOneAndUpdate(
+    { retailerId: retailer._id },
+    {
+      $set: {
+        retailerId: retailer._id,
+        distributorId: distributor._id,
+        isActive: true,
+        mappedAt: new Date(),
+      },
+    },
+    { upsert: true, returnDocument: "after" }
+  );
+
+  retailer.ditributor = distributor._id;
+  retailer.distributor = distributor._id;
+  await retailer.save();
+
+  return {
+    retailerId: String(retailer._id),
+    distributorId: String(distributor._id),
+    distributorName: distributor.fullName || null,
+  };
+};

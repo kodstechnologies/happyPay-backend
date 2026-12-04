@@ -19,6 +19,10 @@ import {
   updateDeviceToken,
   getAdminDashboard,
 } from "../controllers/admin.controller.js";
+import {
+  getDistributorMappingController,
+  assignRetailerMappingController,
+} from "../../network/controllers/distributorMapping.controller.js";
 
 const router = Router();
 
@@ -60,6 +64,12 @@ router.get("/retailers/:id/sub-retailers", authMiddleware, requireAdmin, getDist
 // GET /api/admin/transactions
 // Query: service, status, type, startDate, endDate, search, page, limit
 router.get("/transactions", authMiddleware, requireAdmin, getAllTransactionsAdmin);
+
+// Distributor-retailer mapping (protected)
+// GET  /api/admin/distributor-mapping
+// PUT  /api/admin/distributor-mapping/:retailerId  body: { distributorId | null }
+router.get("/distributor-mapping", authMiddleware, requireAdmin, getDistributorMappingController);
+router.put("/distributor-mapping/:retailerId", authMiddleware, requireAdmin, assignRetailerMappingController);
 
 // Admin dashboard live unified metrics (protected)
 // GET /api/admin/dashboard
