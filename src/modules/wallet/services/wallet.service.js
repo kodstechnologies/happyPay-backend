@@ -883,6 +883,7 @@ export const processServiceWalletTransaction = async ({
   distributorId = null,
   status = "success",
   netDebitOverride = null,
+  netCreditOverride = null,
 }) => {
   if (!userId) {
     throw ApiError.unauthorized("User ID is required for wallet transaction");
@@ -905,9 +906,13 @@ export const processServiceWalletTransaction = async ({
   // Net amounts:
   // For credit: principal + commissionEarned - charges
   // For debit: principal + charges - commissionEarned
-  // netDebitOverride lets callers (e.g. PAYOUT, DMT) debit an exact amount
-  // when the standard formula doesn't apply.
-  const netCreditAmount = Math.round((numAmount + numCommission - numCharges) * 100) / 100;
+  // netDebitOverride / netCreditOverride let callers credit or debit an exact
+  // amount when the standard formula doesn't apply.
+  const computedNetCredit = Math.max(0, Math.round((numAmount + numCommission - numCharges) * 100) / 100);
+  const netCreditAmount =
+    type === "credit" && netCreditOverride != null && !Number.isNaN(Number(netCreditOverride))
+      ? Math.max(0, Math.round(Number(netCreditOverride) * 100) / 100)
+      : computedNetCredit;
   const computedNetDebit = Math.max(0, Math.round((numAmount + numCharges - numCommission) * 100) / 100);
   const netDebitAmount =
     type === "debit" && netDebitOverride != null && !Number.isNaN(Number(netDebitOverride))

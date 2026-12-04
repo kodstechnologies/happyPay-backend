@@ -23,8 +23,9 @@ export const resolveActivePlan = async (userId = null, planId = null) => {
       userId,
       isExpired: false,
       cancelledAt: null,
-      expiresAt: { $gt: new Date() },
+      $or: [{ expiresAt: null }, { expiresAt: { $gt: new Date() } }],
     })
+      .sort({ subscribedAt: -1 })
       .populate("planId")
       .lean();
 
@@ -34,7 +35,10 @@ export const resolveActivePlan = async (userId = null, planId = null) => {
   }
 
   // Fallback to the Default Plan
-  return await Plan.findOne({ name: "Default Plan", status: "ACTIVE" }).lean();
+  return (
+    (await Plan.findOne({ isDefault: true, status: "ACTIVE" }).lean()) ||
+    (await Plan.findOne({ name: "Default Plan", status: "ACTIVE" }).lean())
+  );
 };
 
 /**
@@ -109,7 +113,7 @@ export const calculateTransactionPricing = async ({
     },
   };
 
-  if (!service || numAmount <= 0) {
+  if (!service || numAmount < 0) {
     return defaultResult;
   }
 

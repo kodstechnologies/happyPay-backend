@@ -36,6 +36,8 @@ import {
 } from "../../wallet/services/wallet.service.js";
 import { calculateTransactionPricing } from "../../pricing/services/pricingEngine.service.js";
 import { sendWalletTransferNotification } from "../../notifications/services/notification.services.js";
+import Transaction from "../../transaction/model/transaction.model.js";
+import Wallet from "../../wallet/model/wallet.model.js";
 
 /* ==============================
    Get Retailer KYC Details Controller
@@ -980,7 +982,7 @@ const miniStatementController = async (req, res) => {
     console.log("Mini Statement Response:", result);
     console.log("Mini Statement Successful");
 
-    // Step: Credit ₹1 to retailer wallet after successful mini statement
+    // Step: Credit plan-configured cashback (subscribed plan or default plan) after successful mini statement
     console.log("===== MINI STATEMENT WALLET CREDIT START =====");
     console.log("User ID:", userId);
 
@@ -989,78 +991,106 @@ const miniStatementController = async (req, res) => {
 
     if (userId) {
       try {
-        console.log("Step 1: Checking cashback eligibility...");
-        // Check if customer already received cashback today for mini statement
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const tomorrow = new Date(today);
-        tomorrow.setDate(tomorrow.getDate() + 1);
+        console.log("Step 1: Resolving Mini Statement cashback from active/default plan...");
+        const pricing = await calculateTransactionPricing({
+          userId,
+          service: "AEPS",
+          category: "Mini Statement",
+          amount: 0,
+        });
 
-        const Transaction = require("../../transaction/model/transaction.model").default;
-        const Wallet = require("../../wallet/model/wallet.model").default;
+        const cashbackAmount = Math.max(
+          0,
+          Math.round(Number(pricing?.retailerCommission || 0) * 100) / 100
+        );
 
-        // Get retailer's wallet
-        const wallet = await Wallet.findOne({ user: userId });
-        if (!wallet) {
-          console.log("Wallet not found for retailer, skipping cashback");
+        if (cashbackAmount <= 0) {
+          console.log(
+            `No Mini Statement cashback configured for plan '${pricing?.planName || "None"}', skipping wallet credit`
+          );
         } else {
-          // Check if cashback already given today for this customer
-          const existingCashback = await Transaction.findOne({
-            wallet: wallet._id,
-            type: "credit",
-            service: "AEPS",
-            status: "success",
-            description: "Mini Statement Service Credit",
-            "payee.mobile": mobile,
-            createdAt: {
-              $gte: today,
-              $lt: tomorrow,
-            },
-          });
-
-          if (existingCashback) {
-            console.log("Cashback already given today for this customer. Skipping cashback.");
-            console.log("Existing cashback transaction:", existingCashback.transactionId);
+          // Get retailer's wallet
+          const wallet = await Wallet.findOne({ user: userId });
+          if (!wallet) {
+            console.log("Wallet not found for retailer, skipping cashback");
           } else {
-            console.log("Step 2: Processing wallet credit transaction...");
-            // Process wallet transaction - credit ₹1 for mini statement
-            walletTxn = await processServiceWalletTransaction({
-              userId,
-              type: "credit",
-              amount: 1,
-              service: "AEPS",
-              transactionId: generate15CharTxnId("MST"),
-              description: "Mini Statement Service Credit",
-              status: "success",
-              payee: {
-                mobile: mobile,
-                aadharNumber: aadhaar,
-              },
-            });
-            console.log("Wallet credit transaction successful:", walletTxn);
+            // Check if cashback already given today for this customer
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
 
-            console.log("Step 3: Getting updated wallet balance...");
-            // Get updated wallet balance
-            walletData = await getUserWalletBalance(userId);
-            console.log("Updated wallet data:", walletData);
+            const customerFilter = mobile
+              ? { "payee.mobile": mobile }
+              : aadhaar
+              ? { "payee.aadharNumber": aadhaar }
+              : null;
 
-            console.log("Step 4: Sending cashback notification to retailer...");
-            // Send notification to retailer about cashback
-            sendWalletTransferNotification({
-              recipientId: userId,
-              type: "WALLET_CREDIT",
-              title: "Cashback Received",
-              body: "You received ₹1 cashback for Mini Statement service.",
-              data: {
+            const existingCashback = customerFilter
+              ? await Transaction.findOne({
+                  wallet: wallet._id,
+                  type: "credit",
+                  service: "AEPS",
+                  status: "success",
+                  description: "Mini Statement Service Credit",
+                  ...customerFilter,
+                  createdAt: {
+                    $gte: today,
+                    $lt: tomorrow,
+                  },
+                })
+              : null;
+
+            if (existingCashback) {
+              console.log("Cashback already given today for this customer. Skipping cashback.");
+              console.log("Existing cashback transaction:", existingCashback.transactionId);
+            } else {
+              console.log(
+                `Step 2: Processing wallet credit of ₹${cashbackAmount.toFixed(2)} from plan '${pricing.planName}'...`
+              );
+              walletTxn = await processServiceWalletTransaction({
+                userId,
+                type: "credit",
+                amount: cashbackAmount,
                 service: "AEPS",
-                serviceName: "Mini Statement",
-                amount: "1",
-                transactionId: walletTxn?.transaction?.transactionId || "",
-              },
-            }).catch((err) => console.error("Failed to send cashback notification:", err));
-            console.log("Cashback notification sent successfully");
+                transactionId: generate15CharTxnId("MST"),
+                description: "Mini Statement Service Credit",
+                status: "success",
+                commissionEarned: cashbackAmount,
+                charges: 0,
+                netCreditOverride: cashbackAmount,
+                distributorCommission: pricing.distributorCommission,
+                distributorId: pricing.distributorId,
+                commissionBreakdown: pricing.commissionBreakdown,
+                payee: {
+                  mobile: mobile,
+                  aadharNumber: aadhaar,
+                },
+              });
+              console.log("Wallet credit transaction successful:", walletTxn);
 
-            console.log("===== MINI STATEMENT WALLET CREDIT SUCCESS =====");
+              console.log("Step 3: Getting updated wallet balance...");
+              walletData = await getUserWalletBalance(userId);
+              console.log("Updated wallet data:", walletData);
+
+              console.log("Step 4: Sending cashback notification to retailer...");
+              sendWalletTransferNotification({
+                recipientId: userId,
+                type: "WALLET_CREDIT",
+                title: "Cashback Received",
+                body: `You received ₹${cashbackAmount.toFixed(2)} cashback for Mini Statement service.`,
+                data: {
+                  service: "AEPS",
+                  serviceName: "Mini Statement",
+                  amount: String(cashbackAmount),
+                  planName: pricing.planName || "",
+                  transactionId: walletTxn?.transaction?.transactionId || "",
+                },
+              }).catch((err) => console.error("Failed to send cashback notification:", err));
+              console.log("Cashback notification sent successfully");
+
+              console.log("===== MINI STATEMENT WALLET CREDIT SUCCESS =====");
+            }
           }
         }
       } catch (walletError) {
