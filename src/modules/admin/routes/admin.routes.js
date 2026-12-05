@@ -11,6 +11,7 @@ import {
   list,
   detail,
   updateKyc,
+  updateRetailerProfile,
   getAuditLogs,
   getRetailerTransactionsAdmin,
   getDistributorSubRetailersAdmin,
@@ -45,6 +46,8 @@ router.get("/auth/me", authMiddleware, requireAdmin, getProfile);
 router.get("/retailers", authMiddleware, requireAdmin, list);
 router.get("/retailers/:id", authMiddleware, requireAdmin, detail);
 router.put("/retailers/:id/kyc", authMiddleware, requireAdmin, updateKyc);
+// PUT /api/admin/retailers/:id — edit retailer profile fields
+router.put("/retailers/:id", authMiddleware, requireAdmin, updateRetailerProfile);
 router.patch("/retailers/:id/status", authMiddleware, requireAdmin, updateAccountStatus);
 
 // Audit logs routes (protected)

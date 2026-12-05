@@ -10,6 +10,7 @@ import {
   getRetailer,
   getRetailers,
   updateRetailerKycStatus,
+  updateRetailerProfile as updateRetailerProfileService,
   listAdminAuditLogs,
   getAdminRetailerTransactions,
   getAdminDistributorSubRetailers,
@@ -72,6 +73,23 @@ export const updateKyc = asyncHandler(async (req, res) => {
   const { status, reason } = req.body;
     const result = await updateRetailerKycStatus(req.params.id, status, reason);
     return res.status(200).json(ApiResponse.success(result, "Retailer KYC updated successfully"));
+});
+
+/**
+ * PUT /api/admin/retailers/:id
+ *
+ * Updates editable retailer profile fields (name, contact, shop, bank, etc.).
+ * Auth-critical internals (password, roles, IDs) are not editable here.
+ */
+export const updateRetailerProfile = asyncHandler(async (req, res) => {
+  const admin = {
+    _id: req.user?.adminId || req.user?.userId || req.user?.id,
+    name: req.user?.name || req.user?.email,
+    email: req.user?.email,
+    role: req.user?.role,
+  };
+  const result = await updateRetailerProfileService(req.params.id, req.body, admin, req);
+  return res.status(200).json(ApiResponse.success(result, "Retailer profile updated successfully"));
 });
 
 export const getAuditLogs = asyncHandler(async (req, res) => {

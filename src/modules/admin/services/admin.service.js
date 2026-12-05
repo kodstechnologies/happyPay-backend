@@ -465,6 +465,167 @@ const updateRetailerKycStatus = async (id, status, reason = "") => {
   return { id: updatedRetailer._id.toString(), kycStatus: updatedRetailer.kycStatus, kycRejectionReason: updatedRetailer.kycRejectionReason };
 };
 
+// Fields an admin may edit on a retailer profile. Auth-critical internals
+// (password, MPIN, roles, tokens, retailerId/distributorId) are intentionally
+// excluded — roles are managed via convert-to-distributor, credentials via
+// the existing reset flows.
+const RETAILER_PROFILE_SCALAR_FIELDS = [
+  "firstName",
+  "lastName",
+  "fullName",
+  "fatherName",
+  "motherName",
+  "gender",
+  "maritalStatus",
+  "educationalQualification",
+  "email",
+  "mobile",
+  "dateOfBirth",
+  "panNumber",
+  "gstNumber",
+  "aadhaarNumber",
+  "panDocument",
+  "aadhaarDocument",
+  "selfie",
+  "shopInsidePhoto",
+  "shopOutsidePhoto",
+  "shopLocationPhoto",
+  "businessProofType",
+  "businessProofDocument",
+  "gstDocument",
+  "aadhaarMobileLinked",
+  "aadhaarConsent",
+  "aadhaarVerified",
+  "isMobileVerified",
+  "isEmailVerified",
+];
+
+const SHOP_ADDRESS_FIELDS = [
+  "addressLine",
+  "city",
+  "state",
+  "stateCode",
+  "pincode",
+  "districtName",
+  "districtCode",
+];
+
+const SHOP_FIELDS = ["name", "category", "propertyType", "completeAddress"];
+const BANK_FIELDS = [
+  "name",
+  "bankMasterId",
+  "bank_code",
+  "ifscCode",
+  "accountNumber",
+  "confirmAccountNumber",
+  "branchName",
+  "isPrimary",
+  "isActive",
+];
+
+const cleanString = (v) => (typeof v === "string" ? v.trim() : v);
+
+const updateRetailerProfile = async (id, data = {}, admin, req) => {
+  const retailer = await User.findById(id);
+  if (!retailer) throw ApiError.notFound("Retailer not found");
+
+  const changed = [];
+
+  for (const field of RETAILER_PROFILE_SCALAR_FIELDS) {
+    if (data[field] === undefined) continue;
+    let value = data[field];
+    if (value === null || value === "") {
+      value = null;
+    } else if (typeof value === "string") {
+      value = value.trim();
+    }
+    if (field === "email" && typeof value === "string" && value) {
+      value = value.toLowerCase();
+    }
+    if (field === "panNumber" || field === "gstNumber") {
+      value = typeof value === "string" ? value.toUpperCase() : value;
+    }
+    if (field === "dateOfBirth" && value) {
+      const d = new Date(value);
+      if (Number.isNaN(d.getTime())) {
+        throw ApiError.badRequest("Invalid dateOfBirth value");
+      }
+      value = d;
+    }
+    if (field === "mobile" && value) {
+      const clash = await User.findOne({ mobile: value, _id: { $ne: retailer._id } });
+      if (clash) throw ApiError.conflict("Mobile number already in use by another account");
+    }
+    if (field === "email" && value) {
+      const clash = await User.findOne({ email: value, _id: { $ne: retailer._id } });
+      if (clash) throw ApiError.conflict("Email already in use by another account");
+    }
+    const current = retailer[field];
+    const currentStr = current instanceof Date ? current.toISOString() : String(current ?? "");
+    const nextStr = value instanceof Date ? value.toISOString() : String(value ?? "");
+    if (currentStr !== nextStr) {
+      retailer[field] = value;
+      changed.push(field);
+    }
+  }
+
+  // Shop details (nested object — merge provided subfields only)
+  if (data.shop && typeof data.shop === "object") {
+    const shopUpdate = {};
+    for (const field of SHOP_FIELDS) {
+      if (data.shop[field] !== undefined) shopUpdate[field] = cleanString(data.shop[field]);
+    }
+    if (data.shop.address && typeof data.shop.address === "object") {
+      const addr = {};
+      for (const field of SHOP_ADDRESS_FIELDS) {
+        if (data.shop.address[field] !== undefined) addr[field] = cleanString(data.shop.address[field]);
+      }
+      shopUpdate.address = addr;
+    }
+    if (data.shop.location && typeof data.shop.location === "object") {
+      const loc = {};
+      if (data.shop.location.latitude !== undefined) loc.latitude = Number(data.shop.location.latitude);
+      if (data.shop.location.longitude !== undefined) loc.longitude = Number(data.shop.location.longitude);
+      if (Object.keys(loc).length) shopUpdate.location = loc;
+    }
+    if (Object.keys(shopUpdate).length) {
+      retailer.shop = { ...(retailer.shop?.toObject?.() || retailer.shop || {}), ...shopUpdate };
+      changed.push("shop");
+    }
+  }
+
+  // Bank accounts (full replace when provided)
+  if (Array.isArray(data.banks)) {
+    retailer.banks = data.banks.map((b) => {
+      const bank = {};
+      for (const field of BANK_FIELDS) {
+        if (b?.[field] !== undefined) {
+          bank[field] = typeof b[field] === "string" ? b[field].trim() : b[field];
+        }
+      }
+      return bank;
+    });
+    changed.push("banks");
+  }
+
+  if (changed.length === 0) {
+    return getRetailer(id);
+  }
+
+  await retailer.save();
+
+  await createAdminAuditLog({
+    action: "Updated Retailer Profile",
+    entity: "Retailer",
+    entityId: retailer._id,
+    description: `Admin updated retailer ${retailer.fullName || retailer.mobile || id} profile fields: ${changed.join(", ")}`,
+    admin,
+    req,
+  }).catch((err) => console.error("Audit log failed for retailer profile update:", err?.message));
+
+  return getRetailer(id);
+};
+
 const listAdminAuditLogs = async (filters = {}) => {
   const page = Math.max(Number(filters.page) || 1, 1);
   const limit = Math.min(Math.max(Number(filters.limit) || 20, 1), 100);
@@ -681,6 +842,7 @@ export {
   getRetailers,
   getRetailer,
   updateRetailerKycStatus,
+  updateRetailerProfile,
   listAdminAuditLogs,
   getAdminRetailerTransactions,
   getAdminDistributorSubRetailers,
