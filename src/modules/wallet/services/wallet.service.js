@@ -494,6 +494,10 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
   // bankMasterId. For older records (no bankMasterId), payload.bank_name
   // already holds the legacy payout code — fall through unchanged.
   let resolvedBankCode = String(payload.bank_name || "").trim();
+
+  console.log("payload.bankMasterId", payload.bankMasterId);
+  console.log("payload.bank_name", payload.bank_name);
+  console.log("resolvedBankCode", resolvedBankCode);
   if (payload.bankMasterId) {
     try {
       const bmResolved = await resolveBankForPayout(String(payload.bankMasterId));
