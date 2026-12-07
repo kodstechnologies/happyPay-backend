@@ -452,6 +452,24 @@ const updateRetailerKycStatus = async (id, status, reason = "") => {
 
   const updatedRetailer = await updateRetailerKyc(id, kycData);
 
+  // On KYC approval, onboard the retailer to AEPS so the AepsEkyc record
+  // (outletId / referenceKey) is created. Non-blocking: approval must not
+  // fail if the provider onboarding call errors — it can be retried from
+  // the AEPS page's "Onboard to AEPS" button.
+  if (status === "approved") {
+    try {
+      const { onboardMerchantService } = await import(
+        "../../AEPS/services/aeps.service.js"
+      );
+      await onboardMerchantService(id);
+    } catch (onboardErr) {
+      console.warn(
+        "AEPS merchant onboarding on KYC approval failed (non-fatal):",
+        onboardErr?.message
+      );
+    }
+  }
+
   try {
     if (status === "approved") {
       await sendKycApprovedNotification({ retailerId: id });
