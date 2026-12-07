@@ -19,6 +19,7 @@ import {
   getAllTransactionsAdmin,
   updateDeviceToken,
   getAdminDashboard,
+  deleteRetailer,
 } from "../controllers/admin.controller.js";
 import {
   getDistributorMappingController,
@@ -49,6 +50,8 @@ router.put("/retailers/:id/kyc", authMiddleware, requireAdmin, updateKyc);
 // PUT /api/admin/retailers/:id — edit retailer profile fields
 router.put("/retailers/:id", authMiddleware, requireAdmin, updateRetailerProfile);
 router.patch("/retailers/:id/status", authMiddleware, requireAdmin, updateAccountStatus);
+// DELETE /api/admin/retailers/:id — permanently delete retailer + wallet/mappings/eKYC
+router.delete("/retailers/:id", authMiddleware, requireAdmin, deleteRetailer);
 
 // Audit logs routes (protected)
 router.get("/audit-logs", authMiddleware, requireAdmin, getAuditLogs);

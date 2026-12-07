@@ -17,6 +17,7 @@ import {
   setRetailerAccountStatus,
   listAllTransactionsAdmin,
   updateAdminDeviceToken,
+  deleteRetailer as deleteRetailerService,
 } from "../services/admin.service.js";
 import { getAdminDashboardData } from "../services/adminDashboard.service.js";
 
@@ -90,6 +91,23 @@ export const updateRetailerProfile = asyncHandler(async (req, res) => {
   };
   const result = await updateRetailerProfileService(req.params.id, req.body, admin, req);
   return res.status(200).json(ApiResponse.success(result, "Retailer profile updated successfully"));
+});
+
+/**
+ * DELETE /api/admin/retailers/:id
+ *
+ * Permanently deletes a retailer/distributor account along with their
+ * wallet, distributor mappings, and AEPS eKYC record.
+ */
+export const deleteRetailer = asyncHandler(async (req, res) => {
+  const admin = {
+    _id: req.user?.adminId || req.user?.userId || req.user?.id,
+    name: req.user?.name || req.user?.email,
+    email: req.user?.email,
+    role: req.user?.role,
+  };
+  const result = await deleteRetailerService(req.params.id, admin, req);
+  return res.status(200).json(ApiResponse.success(result, "Retailer deleted successfully"));
 });
 
 export const getAuditLogs = asyncHandler(async (req, res) => {

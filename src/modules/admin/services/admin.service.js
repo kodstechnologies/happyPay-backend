@@ -32,6 +32,8 @@ import { sendPushNotification } from "../../../utils/notification.js";
 import { sendKycApprovedNotification, sendKycRejectedNotification } from "../../notifications/services/notification.services.js";
 import bcrypt from "bcrypt";
 import findAdminAuditLogs from "../repository/adminAudit.repository.js";
+import DistributorMapping from "../../network/model/distributorMapping.model.js";
+import AepsEkyc from "../../AEPS/model/aepsEkyc.model.js";
 
 const refreshExpiry = () => {
   const expiresIn = env.JWT_REFRESH_EXPIRES_IN || "30d";
@@ -850,6 +852,41 @@ const listAllTransactionsAdmin = async (options = {}) => {
   };
 };
 
+const deleteRetailer = async (id, admin, req) => {
+  const retailer = await User.findById(id);
+  if (!retailer) {
+    throw ApiError.notFound("Retailer not found");
+  }
+
+  const retailerName = retailer.fullName || retailer.name || retailer.mobile || String(id);
+
+  // Remove dependent records first
+  await Promise.allSettled([
+    Wallet.deleteMany({ $or: [{ user: id }, { "user._id": id }] }),
+    DistributorMapping.deleteMany({
+      $or: [{ retailerId: id }, { distributorId: id }],
+    }),
+    AepsEkyc.deleteMany({ userId: id }),
+  ]);
+
+  await User.findByIdAndDelete(id);
+
+  try {
+    await createAdminAuditLog({
+      adminId: admin?._id || admin?.id,
+      action: "DELETE_RETAILER",
+      entityType: "retailer",
+      entityId: id,
+      details: { retailerName, mobile: retailer.mobile },
+      req,
+    });
+  } catch (logErr) {
+    console.warn("Audit log failed for retailer deletion:", logErr?.message);
+  }
+
+  return { deleted: true, id };
+};
+
 export {
   registerAdmin,
   loginAdmin,
@@ -867,5 +904,6 @@ export {
   setRetailerAccountStatus,
   listAllTransactionsAdmin,
   updateAdminDeviceToken,
+  deleteRetailer,
 };
 
