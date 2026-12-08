@@ -678,8 +678,14 @@ const sendCustomNotificationToAllRetailers = async ({
   imageUrl,
 }) => {
   try {
-    // 1. Find all retailers with role 'retailer'
-    const retailers = await User.find({ role: "retailer" })
+    // 1. Find all retailers — users without the distributor role
+    //    (User stores roles as Role refs in `roles`, not a `role` string).
+    const distributorRole = await Role.findOne({ slug: "distributor" }).select("_id").lean();
+    const retailerQuery = { role: { $ne: "distributor" } };
+    if (distributorRole?._id) {
+      retailerQuery.roles = { $ne: distributorRole._id };
+    }
+    const retailers = await User.find(retailerQuery)
       .select("devices name fullName mobile");
 
     if (!retailers || retailers.length === 0) {
@@ -896,8 +902,13 @@ const sendCustomNotificationToAllDistributors = async ({
   imageUrl,
 }) => {
   try {
-    // 1. Find all distributors with role 'distributor'
-    const distributors = await User.find({ role: "distributor" })
+    // 1. Find all distributors — users whose `roles` include the
+    //    distributor Role ref (falls back to legacy `role` string).
+    const distributorRole = await Role.findOne({ slug: "distributor" }).select("_id").lean();
+    const distributorQuery = distributorRole?._id
+      ? { roles: distributorRole._id }
+      : { role: "distributor" };
+    const distributors = await User.find(distributorQuery)
       .select("devices name fullName mobile");
 
     if (!distributors || distributors.length === 0) {
