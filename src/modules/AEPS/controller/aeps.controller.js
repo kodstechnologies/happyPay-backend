@@ -1185,7 +1185,7 @@ const cashWithdrawController = async (req, res) => {
 
     const userId = req.user?.userId || req.user?._id || req.user?.id || req.body?.userId;
     const resolvedReferenceKey =
-      Number(amount) > 5000
+      Number(amount) > 4000
         ? await resolveAepsReferenceKey({
             userId,
             outletId: outlet_id,
@@ -1408,13 +1408,26 @@ const sendOtpController = async (req, res) => {
     // ───────────────────────────────────────────────────────────────────────
 
     const userId = req.user?.userId || req.user?._id || req.user?.id || req.body?.userId;
+
+    if (!bankiin) {
+      return res.status(400).json(
+        ApiResponse.error(
+          "Bank IIN could not be resolved. Please re-select the customer bank.",
+          null,
+          null,
+          400
+        )
+      );
+    }
+
     const resolvedReferenceKey = await resolveAepsReferenceKey({
       userId,
       outletId: outlet_id,
       providedReferenceKey: referenceKey,
     });
 
-    // Prepare payload for provider API
+    // Prepare payload for provider API. referenceKey is preferred but not
+    // mandatory for txnOtp — some outlets can send OTP without a stored key.
     const payload = {
       outlet_id,
       ...(resolvedReferenceKey ? { referenceKey: resolvedReferenceKey } : {}),
@@ -1433,9 +1446,27 @@ const sendOtpController = async (req, res) => {
 
     console.log("Send OTP Response:", result);
 
+    const providerRefKey =
+      result?.referenceKey ||
+      result?.reference_key ||
+      result?.refKey ||
+      result?.data?.referenceKey ||
+      result?.data?.reference_key ||
+      result?.data?.refKey ||
+      null;
+
+    const sessionReferenceKey = resolvedReferenceKey || providerRefKey || null;
+
+    // Always surface the session referenceKey so the client can reuse it for
+    // the subsequent cash-withdraw call (> ₹4000).
+    const responseData =
+      result && typeof result === "object" && !Array.isArray(result)
+        ? { ...result, referenceKey: sessionReferenceKey, outlet_id }
+        : { provider: result, referenceKey: sessionReferenceKey, outlet_id };
+
     return res.status(200).json(
       ApiResponse.success(
-        result,
+        responseData,
         "OTP sent successfully"
       )
     );

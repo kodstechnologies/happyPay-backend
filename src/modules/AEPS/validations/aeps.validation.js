@@ -417,11 +417,8 @@ const sendOtpSchema = Joi.object({
       "string.empty": "Outlet ID (outlet_id) is required",
     }),
 
-  referenceKey: Joi.string().trim().required()
-    .messages({
-      "any.required": "Reference key is required",
-      "string.empty": "Reference key is required",
-    }),
+  // Optional: backend resolves/persists this via resolveAepsReferenceKey when omitted.
+  referenceKey: Joi.string().trim().allow(null, "").optional(),
 
   latitude: Joi.alternatives()
     .try(Joi.number().min(-90).max(90), Joi.string().trim())
@@ -457,13 +454,16 @@ const sendOtpSchema = Joi.object({
       "string.pattern.base": "Please enter a valid 10-digit mobile number",
     }),
 
+  // Optional when bankMasterId is provided — server resolves IIN from BankMaster.
   bankiin: Joi.string()
     .trim()
-    .required()
+    .optional()
+    .allow("", null)
     .messages({
-      "any.required": "Bank IIN is required",
       "string.empty": "Bank IIN cannot be empty",
     }),
+
+  bankMasterId: Joi.string().trim().optional().allow("", null),
 
   amount: Joi.alternatives()
     .try(Joi.number().min(0), Joi.string().trim())
@@ -472,7 +472,12 @@ const sendOtpSchema = Joi.object({
       "any.required": "Amount is required",
       "number.min": "Amount must be greater than or equal to 0",
     }),
-}).unknown(true);
+})
+  .or("bankiin", "bankMasterId")
+  .messages({
+    "object.missing": "Either bank IIN (bankiin) or bankMasterId is required",
+  })
+  .unknown(true);
 
 const cashDepositSchema = Joi.object({
   ...commonOutletFields,
