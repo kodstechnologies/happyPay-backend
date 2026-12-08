@@ -579,11 +579,67 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
   console.log("===== PAYOUT PROVIDER PAYLOAD =====");
   console.log(JSON.stringify(providerPayload, null, 2));
   console.log("====================================");
+
+  // Records a failed payout attempt so it shows up in transaction records.
+  // Best-effort: never masks the original provider error.
+  const recordFailedPayout = async ({ providerResponse, failureMessage }) => {
+    try {
+      const providerTxnIdFailed =
+        providerResponse?.data?.txn_id ||
+        providerResponse?.txn_id ||
+        providerResponse?.data?.transaction_id ||
+        providerResponse?.transaction_id ||
+        null;
+
+      const failedTxn = new Transaction({
+        wallet: wallet._id,
+        type: "debit",
+        amount: numAmount,
+        netDebitAmount,
+        balanceBefore: currentBalance,
+        balanceAfter: currentBalance, // No balance change since it failed
+        payee: {
+          name: providerPayload.beneficiary_name || user.fullName,
+          mobile: user.mobile,
+          bankName: recordedBankName,
+          accountNumber: providerPayload.account_number,
+          ifscCode: providerPayload.ifsc,
+          accountHolderName: providerPayload.beneficiary_name || user.fullName,
+        },
+        service: "PAYOUT",
+        transactionId: txnid,
+        providerTxnId: providerTxnIdFailed,
+        providerStatus: String(providerResponse?.status || providerResponse?.data?.status || "FAILED").toUpperCase(),
+        providerInitResponse: providerResponse || null,
+        paymentMode: providerPayload.mode || "IMPS",
+        status: "failed",
+        failureReason: failureMessage,
+        description: `Settlement via ${providerPayload.mode} to **** (${providerPayload.account_number.slice(-4)}) - Failed: ${failureMessage}`,
+        commissionEarned: 0,
+        charges,
+        distributorCommission,
+        distributorId: distributorId || null,
+        commissionBreakdown,
+      });
+      await failedTxn.save();
+      console.log(`[PAYOUT] Failed transaction recorded. transactionId=${txnid}`);
+    } catch (recordErr) {
+      console.error("[PAYOUT] Failed to record failed transaction:", recordErr?.message || recordErr);
+    }
+  };
+
+  const providerErrorData = (error) =>
+    error?.data || error?.providerData || error?.meta || null;
+
   let providerResponse;
   try {
     providerResponse = await payoutSettlement(providerPayload);
   } catch (payoutError) {
     if (!isUnlinkedSettlementAccount(payoutError)) {
+      await recordFailedPayout({
+        providerResponse: providerErrorData(payoutError),
+        failureMessage: payoutError?.message || "Settlement payout failed. Please try again.",
+      });
       throw payoutError;
     }
 
@@ -597,6 +653,10 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
       );
     } catch (linkError) {
       if (!isAlreadyLinkedAccount(linkError)) {
+        await recordFailedPayout({
+          providerResponse: providerErrorData(linkError),
+          failureMessage: `Settlement account linking failed: ${linkError?.message || "please try again"}`,
+        });
         throw linkError;
       }
       console.log("[PAYOUT] Settlement account is already linked:", linkError.message);
@@ -605,7 +665,16 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
     txnid = generate15CharTxnId("TXN");
     providerPayload.txnid = txnid;
     console.log(`[PAYOUT] Retrying payout after account link. txnid=${txnid}`);
-    providerResponse = await payoutSettlement(providerPayload);
+    try {
+      providerResponse = await payoutSettlement(providerPayload);
+    } catch (retryError) {
+      const failureMessage = retryError?.message || "Settlement payout failed. Please try again.";
+      await recordFailedPayout({
+        providerResponse: providerErrorData(retryError),
+        failureMessage,
+      });
+      throw ApiError.badRequest(failureMessage);
+    }
   }
 
   // 6. Check provider response status before debiting wallet
@@ -699,44 +768,9 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
 
   if (!isProviderSuccess) {
     // Provider failed - do not debit wallet, record failed transaction
-    const providerTxnIdFailed =
-      providerResponse?.data?.txn_id ||
-      providerResponse?.txn_id ||
-      providerResponse?.data?.transaction_id ||
-      providerResponse?.transaction_id ||
-      null;
-
-    const failedTxn = new Transaction({
-      wallet: wallet._id,
-      type: "debit",
-      amount: numAmount,
-      netDebitAmount,
-      balanceBefore: currentBalance,
-      balanceAfter: currentBalance, // No balance change since it failed
-      payee: {
-        name: providerPayload.beneficiary_name || user.fullName,
-        mobile: user.mobile,
-        bankName: recordedBankName,
-        accountNumber: providerPayload.account_number,
-        ifscCode: providerPayload.ifsc,
-        accountHolderName: providerPayload.beneficiary_name || user.fullName,
-      },
-      service: "PAYOUT",
-      transactionId: txnid,
-      providerTxnId: providerTxnIdFailed,
-      providerStatus,
-      providerInitResponse: providerResponse,
-      paymentMode: providerPayload.mode || "IMPS",
-      status: "failed",
-      failureReason: providerResponse?.msg || providerResponse?.message || "Provider error",
-      description: `Settlement via ${providerPayload.mode} to **** (${providerPayload.account_number.slice(-4)}) - Failed: ${providerResponse?.msg || providerResponse?.message || "Provider error"}`,
-      commissionEarned: 0,
-      charges,
-      distributorCommission,
-      distributorId: distributorId || null,
-      commissionBreakdown,
-    });
-    await failedTxn.save();
+    const failureMessage =
+      providerResponse?.msg || providerResponse?.message || "Provider error";
+    await recordFailedPayout({ providerResponse, failureMessage });
 
     throw ApiError.badRequest(
       providerResponse?.msg || providerResponse?.message || "Settlement payout failed. Please try again."
