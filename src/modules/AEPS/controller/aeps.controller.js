@@ -982,12 +982,22 @@ const miniStatementController = async (req, res) => {
     console.log("Mini Statement Response:", result);
     console.log("Mini Statement Successful");
 
-    // Step: Credit plan-configured cashback (subscribed plan or default plan) after successful mini statement
+    // Step: Credit plan-configured cashback from the user's active subscription
+    // (or default plan fallback) after a successful mini statement.
     console.log("===== MINI STATEMENT WALLET CREDIT START =====");
     console.log("User ID:", userId);
 
     let walletData = null;
     let walletTxn = null;
+    let cashbackInfo = {
+      credited: false,
+      amount: 0,
+      planId: null,
+      planName: null,
+      reason: userId ? "pending" : "user_missing",
+      transactionId: null,
+      walletBalance: null,
+    };
 
     if (userId) {
       try {
@@ -999,20 +1009,26 @@ const miniStatementController = async (req, res) => {
           amount: 0,
         });
 
+        cashbackInfo.planId = pricing?.planId || null;
+        cashbackInfo.planName = pricing?.planName || null;
+
         const cashbackAmount = Math.max(
           0,
           Math.round(Number(pricing?.retailerCommission || 0) * 100) / 100
         );
+        cashbackInfo.amount = cashbackAmount;
 
         if (cashbackAmount <= 0) {
+          cashbackInfo.reason = "not_configured";
           console.log(
             `No Mini Statement cashback configured for plan '${pricing?.planName || "None"}', skipping wallet credit`
           );
         } else {
-          // Get retailer's wallet
+          // Get retailer's / distributor's wallet (same Wallet model keyed by user)
           const wallet = await Wallet.findOne({ user: userId });
           if (!wallet) {
-            console.log("Wallet not found for retailer, skipping cashback");
+            cashbackInfo.reason = "wallet_missing";
+            console.log("Wallet not found for user, skipping cashback");
           } else {
             // Check if cashback already given today for this customer
             const today = new Date();
@@ -1042,6 +1058,8 @@ const miniStatementController = async (req, res) => {
               : null;
 
             if (existingCashback) {
+              cashbackInfo.reason = "already_credited_today";
+              cashbackInfo.transactionId = existingCashback.transactionId || null;
               console.log("Cashback already given today for this customer. Skipping cashback.");
               console.log("Existing cashback transaction:", existingCashback.transactionId);
             } else {
@@ -1073,6 +1091,19 @@ const miniStatementController = async (req, res) => {
               walletData = await getUserWalletBalance(userId);
               console.log("Updated wallet data:", walletData);
 
+              cashbackInfo = {
+                credited: true,
+                amount: cashbackAmount,
+                planId: pricing?.planId || null,
+                planName: pricing?.planName || null,
+                reason: null,
+                transactionId: walletTxn?.transaction?.transactionId || null,
+                walletBalance:
+                  walletData?.availableBalance ??
+                  walletData?.balance ??
+                  null,
+              };
+
               console.log("Step 4: Sending cashback notification to retailer...");
               sendWalletTransferNotification({
                 recipientId: userId,
@@ -1094,6 +1125,7 @@ const miniStatementController = async (req, res) => {
           }
         }
       } catch (walletError) {
+        cashbackInfo.reason = "credit_failed";
         console.error("===== MINI STATEMENT WALLET CREDIT FAILED =====");
         console.error("Error details:", walletError);
         console.error("Error message:", walletError.message);
@@ -1110,6 +1142,7 @@ const miniStatementController = async (req, res) => {
           ...result,
           wallet: walletData,
           transaction: walletTxn?.transaction,
+          cashback: cashbackInfo,
         },
         "Mini statement fetched successfully"
       )
