@@ -513,7 +513,7 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
   }
 
   // Validate that we have a usable bank code after resolution
-  if (!resolvedBankCode || resolvedBankCode.length < 2) {
+  if (!resolvedBankCode) {
     throw ApiError.badRequest("Bank payout code could not be resolved. Please re-link your bank account.");
   }
   // ─────────────────────────────────────────────────────────────────────────
@@ -644,6 +644,7 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
     }
 
     console.log("[PAYOUT] Settlement account is not linked at the provider. Linking it now.");
+    let accountLinkInProgress = false;
     try {
       const linkResult = await addSettlementAccount(buildSettlementLinkPayload(providerPayload));
       console.log(
@@ -651,6 +652,9 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
         linkResult?.status,
         linkResult?.msg || linkResult?.message || ""
       );
+      // Provider activates linked accounts asynchronously ("updated in an hour").
+      // A retry right now would fail again, so surface a clear message instead.
+      accountLinkInProgress = true;
     } catch (linkError) {
       if (!isAlreadyLinkedAccount(linkError)) {
         await recordFailedPayout({
@@ -660,6 +664,16 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
         throw linkError;
       }
       console.log("[PAYOUT] Settlement account is already linked:", linkError.message);
+    }
+
+    if (accountLinkInProgress) {
+      const failureMessage =
+        "Settlement account linking is in progress at the provider. Please try the settlement again once the bank account is activated (this can take up to an hour).";
+      await recordFailedPayout({
+        providerResponse: providerErrorData(payoutError),
+        failureMessage,
+      });
+      throw ApiError.badRequest(failureMessage);
     }
 
     txnid = generate15CharTxnId("TXN");
