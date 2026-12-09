@@ -127,6 +127,8 @@ const formatUpiEkyc = (upiEkycData) => {
     merchantId: upiEkycData.merchantId || null,
     eKYCStatus: upiEkycData.eKYCStatus || "PENDING",
     eKYCRejectionReason: upiEkycData.eKYCRejectionReason || null,
+    otpVerified: upiEkycData.otpVerified === true,
+    sellerOnboarded: upiEkycData.sellerOnboarded === true,
   };
 };
 

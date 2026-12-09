@@ -106,9 +106,8 @@ const sellerOnboardingSchema = Joi.object({
     "any.required": "deviceFingerprint is required",
     "string.empty": "deviceFingerprint cannot be empty",
   }),
-  ipaddress: Joi.string().trim().required().messages({
-    "any.required": "ipaddress is required",
-    "string.empty": "ipaddress cannot be empty",
+  ipaddress: Joi.string().trim().optional().allow("").messages({
+    "string.base": "ipaddress must be a string",
   }),
   longitude: longitudeRule,
   latitude: latitudeRule,

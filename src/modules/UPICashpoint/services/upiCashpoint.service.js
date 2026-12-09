@@ -1,18 +1,29 @@
 /**
- * UPI Cashpoint Service (Mock Mode)
+ * UPI Cashpoint Service
  *
- * All external provider API calls have been replaced with mock implementations
- * that generate realistic responses and store data in the local database.
- * This allows the full UPI Cashpoint flow to work end-to-end without an
- * external payment provider.
+ * All operations call the external payment provider via provider.service.js.
+ * Local DB bookkeeping:
+ *   - UpiTransaction rows are stored when a payment QR is initiated (needed by
+ *     confirm-payment, which marks the txn PAID and credits the wallet).
+ *   - UpiEkyc flags (otpVerified / sellerOnboarded) are updated on success.
+ * Flow order is enforced: register → OTP verify → eKYC → seller onboarding → payment.
  */
 
+import {
+  initiateUpiCashpointPayment,
+  merchantRegistration,
+  merchantRegistrationSendOtp,
+  merchantRegistrationVerify,
+  merchantRegistrationOnboarding,
+  merchantEKYC,
+  getUpiStateList,
+  getUpiDistrict,
+} from "../../external/services/provider.service.js";
 import User from "../../auth/model/user.model.js";
-import { generate15CharTxnId } from "../../../utils/generateTxnId.js";
 import UpiTransaction from "../models/upiTransaction.model.js";
 import UpiEkyc from "../models/upiEkyc.model.js";
+import { generate15CharTxnId } from "../../../utils/generateTxnId.js";
 import logger from "../../../utils/logger.js";
-import { getUpiStateList, getUpiDistrict } from "../../external/services/provider.service.js";
 
 const fail = (statusCode, message, meta = null) => {
   const error = new Error(message);
@@ -22,63 +33,133 @@ const fail = (statusCode, message, meta = null) => {
   return error;
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// 1. Initiate UPI Cashpoint Payment (Mock)
-// ─────────────────────────────────────────────────────────────────────────────
+/** True when the provider response indicates success (not ERROR/FAILED). */
+const isSuccessResult = (result) => {
+  if (!result || typeof result !== "object") return false;
+  if (result.status === false) return false;
+  const s = String(result.status ?? result.statuscode ?? "").toUpperCase();
+  if (s === "ERROR" || s === "FAILED" || s === "FAILURE") return false;
+  if (s === "SUCCESS" || s === "TRUE" || s === "COMPLETED" || result.status === true) return true;
+  const msg = String(result.msg || result.message || "");
+  return /success|verified|completed|onboarded/i.test(msg);
+};
 
-const initiateUpiCashpointService = async (payload = {}) => {
-  const { amount, latitude = "", longitude = "", merchantLoginId = "" } = payload;
-  const txnid = payload.txnid || generate15CharTxnId("TXN");
-  const numAmount = Number(amount) || 0;
+const STATE_CODE_MAP = {
+  "ANDAMAN AND NICOBAR ISLANDS": "AN",
+  "ANDHRA PRADESH": "AP",
+  "ARUNACHAL PRADESH": "AR",
+  "ASSAM": "AS",
+  "BIHAR": "BR",
+  "CHANDIGARH": "CH",
+  "CHHATTISGARH": "CG",
+  "DADRA AND NAGAR HAVELI AND DAMAN AND DIU": "DH",
+  "DELHI": "DL",
+  "GOA": "GA",
+  "GUJARAT": "GJ",
+  "HARYANA": "HR",
+  "HIMACHAL PRADESH": "HP",
+  "JAMMU AND KASHMIR": "JK",
+  "JHARKHAND": "JH",
+  "KARNATAKA": "KA",
+  "KERALA": "KL",
+  "LADAKH": "LA",
+  "LAKSHADWEEP": "LD",
+  "MADHYA PRADESH": "MP",
+  "MAHARASHTRA": "MH",
+  "MANIPUR": "MN",
+  "MEGHALAYA": "ML",
+  "MIZORAM": "MZ",
+  "NAGALAND": "NL",
+  "ODISHA": "OR",
+  "PUDUCHERRY": "PY",
+  "PUNJAB": "PB",
+  "RAJASTHAN": "RJ",
+  "SIKKIM": "SK",
+  "TAMIL NADU": "TN",
+  "TELANGANA": "TG",
+  "TRIPURA": "TR",
+  "UTTAR PRADESH": "UP",
+  "UTTARAKHAND": "UK",
+  "WEST BENGAL": "WB",
+};
 
-  // Generate a mock RRN (12-digit reference number)
-  const rrn = String(Date.now()).slice(-12).padStart(12, "0");
+const mapStateToCode = (stateName = "") => {
+  if (!stateName || typeof stateName !== "string") return "";
+  const cleaned = stateName.trim().toUpperCase();
+  if (cleaned.length === 2) return cleaned;
+  return STATE_CODE_MAP[cleaned] || "";
+};
 
-  // Generate a mock UPI QR string
-  const qrString = `upi://pay?pa=happypay@yesbank&pn=HappyPayCashpoint&am=${numAmount.toFixed(2)}&cu=INR&tr=${txnid}&tn=UPICashpoint`;
+const lettersOnly = (str = "") => {
+  if (!str || typeof str !== "string") return "";
+  return str.replace(/[^a-zA-Z]/g, "");
+};
 
-  // Resolve userId from the payload or merchantLoginId
-  let userId = payload.userId || null;
-  if (!userId && merchantLoginId) {
-    const upiEkyc = await UpiEkyc.findOne({ merchantId: String(merchantLoginId).trim() });
-    if (upiEkyc) userId = upiEkyc.userId;
+const formatDateToDDMMYYYY = (value) => {
+  if (!value) return "";
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (/^\d{2}-\d{2}-\d{4}$/.test(trimmed)) return trimmed;
   }
-
-  // Store the mock transaction in the DB
-  if (userId) {
-    await UpiTransaction.create({
-      userId,
-      merchantId: String(merchantLoginId || "MOCK_MERCHANT").trim(),
-      txnid,
-      amount: numAmount,
-      qrString,
-      rrn,
-      latitude: String(latitude),
-      longitude: String(longitude),
-      status: "INITIATED",
-    });
-    logger.info(`[UPI Mock] Transaction stored. txnid=${txnid} amount=₹${numAmount}`);
-  }
-
-  return {
-    status: true,
-    statuscode: "SUCCESS",
-    response_code: 0,
-    txnid,
-    orderid: txnid,
-    qrString,
-    rrn,
-    bankRefNum: rrn,
-    amount: numAmount,
-    msg: "QR code generated successfully (mock)",
-    message: "QR code generated successfully (mock)",
-  };
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "";
+  const day = String(d.getDate()).padStart(2, "0");
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const year = d.getFullYear();
+  return `${day}-${month}-${year}`;
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 2. Merchant Registration (Mock)
+// 1. Initiate UPI Cashpoint Payment
 // ─────────────────────────────────────────────────────────────────────────────
 
+const initiateUpiCashpointService = async (payload = {}) => {
+  const result = await initiateUpiCashpointPayment(payload);
+
+  // Persist the initiated transaction so confirm-payment can mark it PAID
+  // and credit the retailer wallet.
+  const txnid =
+    result?.txnid || result?.orderid || result?.txnId || payload.txnid || generate15CharTxnId("TXN");
+  const numAmount = Number(payload.amount) || Number(result?.amount) || 0;
+
+  let userId = payload.userId || null;
+  const merchantLoginId = payload.merchantLoginId ? String(payload.merchantLoginId).trim() : "";
+  if (!userId && merchantLoginId) {
+    const upiEkyc = await UpiEkyc.findOne({ merchantId: merchantLoginId });
+    if (upiEkyc) userId = upiEkyc.userId;
+  }
+
+  if (userId) {
+    try {
+      await UpiTransaction.create({
+        userId,
+        merchantId: merchantLoginId || "UNKNOWN",
+        txnid: String(txnid),
+        amount: numAmount,
+        qrString: String(result?.qrString || result?.qrCode || result?.upiUri || ""),
+        rrn: String(result?.rrn || result?.bankRefNum || ""),
+        latitude: String(payload.latitude ?? ""),
+        longitude: String(payload.longitude ?? ""),
+        status: "INITIATED",
+      });
+      logger.info(`[UPI Cashpoint] Transaction stored. txnid=${txnid} amount=₹${numAmount}`);
+    } catch (txnErr) {
+      // Duplicate txnid or DB issue — log but don't fail the payment initiation
+      logger.warn(`[UPI Cashpoint] Failed to store transaction ${txnid}: ${txnErr?.message || txnErr}`);
+    }
+  }
+
+  return result;
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 2. Merchant Registration
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Extracts retailer data by userId and maps strictly to the 24 required
+ * external provider fields.
+ */
 const merchantRegistrationService = async ({ userId, overrides = {}, clientIp = "127.0.0.1" } = {}) => {
   if (!userId) {
     throw fail(400, "User ID is required for merchant registration");
@@ -89,85 +170,161 @@ const merchantRegistrationService = async ({ userId, overrides = {}, clientIp = 
     throw fail(404, "Retailer not found with provided User ID");
   }
 
-  // Generate a mock merchant ID (e.g., "HPMR" + timestamp + random)
-  const merchantId = `HPMR${Date.now().toString().slice(-10)}${Math.floor(Math.random() * 100).toString().padStart(2, "0")}`;
+  // Identify primary or first active bank
+  const primaryBank =
+    (Array.isArray(retailer.banks) && retailer.banks.find((b) => b?.isPrimary && b?.isActive !== false)) ||
+    (Array.isArray(retailer.banks) && retailer.banks.find((b) => b?.isActive !== false)) ||
+    retailer.banks?.[0] ||
+    {};
 
-  logger.info(`[UPI Mock] Merchant registered. userId=${userId} merchantId=${merchantId}`);
+  // Shop details
+  const shop = retailer.shop || {};
+  const shopAddress = shop.address || {};
+  const fullAddress =
+    shop.completeAddress ||
+    [shopAddress.addressLine, shopAddress.city, shopAddress.state, shopAddress.pincode]
+      .filter(Boolean)
+      .join(", ") ||
+    "";
 
-  return {
-    status: true,
-    statuscode: "SUCCESS",
-    merchantId,
-    merchant_id: merchantId,
-    msg: "Merchant registered successfully (mock)",
-    message: "Merchant registered successfully (mock)",
+  // Name extraction - use firstName and lastName from DB directly
+  const derivedFirstname = retailer.firstName || "";
+  const derivedLastname = retailer.lastName || "";
+
+  // State and stateCode derivation - use stateCode from DB directly
+  const resolvedState = overrides.state || shopAddress.state || "";
+  const resolvedStateCode =
+    overrides.stateCode ||
+    shopAddress.stateCode ||
+    retailer.stateCode ||
+    mapStateToCode(resolvedState) ||
+    "";
+
+  // Date of birth formatted as DD-MM-YYYY (e.g. 15-08-1995)
+  const resolvedDob =
+    overrides.dob ||
+    formatDateToDDMMYYYY(retailer.dateOfBirth) ||
+    "";
+
+  // Gender (single char uppercase: M/F/T)
+  const resolvedGender =
+    overrides.gender ||
+    (retailer.gender ? String(retailer.gender).trim().toUpperCase().charAt(0) : "M");
+
+  // Marital status (uppercase, e.g. MARRIED)
+  const resolvedMaritalStatus =
+    overrides.maritalstatus ||
+    (retailer.maritalStatus ? String(retailer.maritalStatus).trim().toUpperCase() : "");
+
+  // Transaction ID
+  const resolvedTxnId =
+    overrides.txnid ||
+    generate15CharTxnId("TXN");
+
+  // Pre-resolve fields that the external provider marks as required
+  const resolvedMothername = String(overrides.mothername || retailer.motherName || "").trim();
+  const resolvedShopname   = String(overrides.shopname   || shop.name            || "").trim();
+  const resolvedStateFinal = String(resolvedState).trim();
+  // Provider expects a bank CODE (e.g. "SBI"), not the full name — prefer bank_code over name
+  const resolvedBankname   = String(overrides.bankname || primaryBank.bank_code || primaryBank.name || "").trim();
+
+  // Pre-flight validation: surface missing required fields before hitting external API
+  const missingFields = [];
+  if (!resolvedMothername) missingFields.push("mothername — set retailer.motherName in profile");
+  if (!resolvedShopname)   missingFields.push("shopname — set shop.name in profile");
+  if (!resolvedStateFinal) missingFields.push("state — set shop.address.state in profile");
+  if (!resolvedBankname)   missingFields.push("bankname/bank_code — add bank details with bank_code in profile");
+
+  if (missingFields.length > 0) {
+    throw fail(
+      422,
+      "Merchant registration cannot proceed: required fields are missing from the retailer profile. " +
+        "Please update the profile and try again.",
+      { missingFields }
+    );
+  }
+
+  // Build payload using strictly and exclusively the 24 required external fields
+  const payload = {
+    stateCode:       String(resolvedStateCode).trim(),
+    fathername:      lettersOnly(overrides.fathername || retailer.fatherName || ""),
+    mothername:      lettersOnly(resolvedMothername),
+    firstname:       lettersOnly(overrides.firstname || derivedFirstname || ""),
+    lastname:        lettersOnly(overrides.lastname  || derivedLastname  || ""),
+    dob:             String(resolvedDob).trim(),
+    email:           String(overrides.email  || retailer.email  || "").trim(),
+    phone:           String(overrides.phone  || overrides.mobile || retailer.mobile || "").trim(),
+    latitude:
+      overrides.latitude !== undefined && overrides.latitude !== null && overrides.latitude !== ""
+        ? String(overrides.latitude).trim()
+        : shop.location?.latitude !== undefined && shop.location?.latitude !== null
+          ? String(shop.location.latitude).trim()
+          : "",
+    longitude:
+      overrides.longitude !== undefined && overrides.longitude !== null && overrides.longitude !== ""
+        ? String(overrides.longitude).trim()
+        : shop.location?.longitude !== undefined && shop.location?.longitude !== null
+          ? String(shop.location.longitude).trim()
+          : "",
+    txnid:           String(resolvedTxnId).trim(),
+    merchantpincode: String(overrides.merchantpincode || overrides.pincode || shopAddress.pincode || "").trim(),
+    panno:           String(overrides.panno || overrides.pan || retailer.panNumber || "").trim(),
+    accountnumber:   String(overrides.accountnumber || primaryBank.accountNumber || "").trim(),
+    ifsc:            String(overrides.ifsc || primaryBank.ifscCode || "").trim(),
+    // Provider requires a bank CODE (e.g. "SBI"), not the full bank name
+    bankname:        resolvedBankname,
+    aadharno:        String(overrides.aadharno || overrides.aadhaar || retailer.aadhaarNumber || "").trim(),
+    state:           String(resolvedStateCode).trim(),
+    shopname:        resolvedShopname,
+    address:         String(overrides.address || fullAddress).trim(),
+    gender:          String(resolvedGender).trim(),
+    maritalstatus:   String(resolvedMaritalStatus).trim(),
+    ipaddress:       String(overrides.ipaddress || clientIp || "127.0.0.1").trim(),
+    district:        String(overrides.district || shopAddress.districtName || shopAddress.city || "").trim(),
   };
+
+  return await merchantRegistration(payload);
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 3. Merchant Registration — Send OTP (Mock)
+// 3. Merchant Registration — Send OTP
 // ─────────────────────────────────────────────────────────────────────────────
 
 const merchantRegistrationSendOtpService = async ({ merchantId }) => {
-  if (!merchantId) {
-    throw fail(400, "merchantId is required to send OTP");
-  }
-
-  // Generate a mock OTP — in production this would be sent via SMS
-  const mockOtp = "1234";
-
-  logger.info(`[UPI Mock] OTP sent for merchantId=${merchantId} otp=${mockOtp}`);
-
-  return {
-    status: true,
-    statuscode: "SUCCESS",
-    msg: "OTP sent successfully (mock)",
-    message: "OTP sent successfully (mock)",
-    // Include the OTP in the response for testing/dev convenience
-    otp: mockOtp,
-  };
+  return await merchantRegistrationSendOtp({ merchantId });
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 4. Merchant Registration — Verify OTP (Mock)
+// 4. Merchant Registration — Verify OTP
 // ─────────────────────────────────────────────────────────────────────────────
 
 const merchantRegistrationVerifyService = async ({ merchantId, otp }) => {
-  if (!merchantId || !otp) {
-    throw fail(400, "merchantId and otp are required for OTP verification");
+  const result = await merchantRegistrationVerify({ merchantId, otp });
+
+  if (isSuccessResult(result)) {
+    await UpiEkyc.findOneAndUpdate(
+      { merchantId: String(merchantId).trim() },
+      { otpVerified: true },
+      { returnDocument: "after" }
+    );
   }
 
-  // Accept any non-empty OTP in mock mode
-  logger.info(`[UPI Mock] OTP verified for merchantId=${merchantId} otp=${otp}`);
-
-  // Mark OTP as verified in the UpiEkyc document
-  await UpiEkyc.findOneAndUpdate(
-    { merchantId: String(merchantId).trim() },
-    { otpVerified: true },
-    { returnDocument: "after" }
-  );
-
-  return {
-    status: true,
-    statuscode: "SUCCESS",
-    msg: "OTP VERIFIED.",
-    message: "OTP verified successfully (mock)",
-  };
+  return result;
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 5. Seller Onboarding (Mock)
+// 5. Seller Onboarding (requires completed eKYC)
 // ─────────────────────────────────────────────────────────────────────────────
 
-const sellerOnboardingService = async (payload = {}) => {
+const sellerOnboardingService = async (payload = {}, clientIp = "") => {
   const {
-    osVersion = "",
-    osType = "",
-    appVersion = "",
-    deviceFingerprint = "",
-    ipaddress = "",
-    longitude = "",
-    latitude = "",
+    osVersion,
+    osType,
+    appVersion,
+    deviceFingerprint,
+    ipaddress,
+    longitude,
+    latitude,
     merchantId,
   } = payload;
 
@@ -175,25 +332,38 @@ const sellerOnboardingService = async (payload = {}) => {
     throw fail(400, "merchantId is required for seller onboarding");
   }
 
-  logger.info(`[UPI Mock] Seller onboarded. merchantId=${merchantId} os=${osType}`);
+  // Enforce flow order: eKYC must be completed before seller onboarding
+  const upiEkyc = await UpiEkyc.findOne({ merchantId: String(merchantId).trim() });
+  if (!upiEkyc || upiEkyc.eKYCStatus !== "COMPLETED") {
+    throw fail(400, "Merchant eKYC must be completed before seller onboarding");
+  }
 
-  // Mark seller as onboarded in the UpiEkyc document
-  await UpiEkyc.findOneAndUpdate(
-    { merchantId: String(merchantId).trim() },
-    { sellerOnboarded: true },
-    { returnDocument: "after" }
-  );
-
-  return {
-    status: true,
-    statuscode: "SUCCESS",
-    msg: "Seller onboarding completed successfully (mock)",
-    message: "Seller onboarding completed successfully (mock)",
+  const externalPayload = {
+    osVersion: String(osVersion).trim(),
+    osType: String(osType).trim(),
+    appVersion: String(appVersion).trim(),
+    deviceFingerprint: String(deviceFingerprint).trim(),
+    ipaddress: String(ipaddress || clientIp || "127.0.0.1").trim(),
+    longitude: String(longitude).trim(),
+    latitude: String(latitude).trim(),
+    merchantId: String(merchantId).trim(),
   };
+
+  const result = await merchantRegistrationOnboarding(externalPayload);
+
+  if (isSuccessResult(result)) {
+    await UpiEkyc.findOneAndUpdate(
+      { merchantId: String(merchantId).trim() },
+      { sellerOnboarded: true },
+      { returnDocument: "after" }
+    );
+  }
+
+  return result;
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 6. Merchant eKYC (Mock)
+// 6. Merchant eKYC (requires verified OTP)
 // ─────────────────────────────────────────────────────────────────────────────
 
 const merchantEkycService = async ({ merchantId, pidData } = {}) => {
@@ -201,57 +371,44 @@ const merchantEkycService = async ({ merchantId, pidData } = {}) => {
     throw fail(400, "merchantId and pidData are required for eKYC");
   }
 
-  logger.info(`[UPI Mock] eKYC completed for merchantId=${merchantId}`);
+  // Enforce flow order: registration OTP must be verified before eKYC
+  const upiEkyc = await UpiEkyc.findOne({ merchantId: String(merchantId).trim() });
+  if (!upiEkyc || upiEkyc.otpVerified !== true) {
+    throw fail(400, "Registration OTP must be verified before completing eKYC");
+  }
 
-  return {
-    status: true,
-    statuscode: "SUCCESS",
-    msg: "Merchant eKYC completed successfully (mock)",
-    message: "Merchant eKYC completed successfully (mock)",
+  const externalPayload = {
+    merchantId: String(merchantId).trim(),
+    pidData: typeof pidData === "string" ? pidData.trim() : pidData,
   };
+
+  return await merchantEKYC(externalPayload);
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 7. Get UPI State List (Mock)
+// 7. Get UPI State List
 // ─────────────────────────────────────────────────────────────────────────────
 
-const MOCK_STATES = [
-  { description: "Andhra Pradesh", code: "AP" },
-  { description: "Assam", code: "AS" },
-  { description: "Bihar", code: "BR" },
-  { description: "Chhattisgarh", code: "CG" },
-  { description: "Delhi", code: "DL" },
-  { description: "Goa", code: "GA" },
-  { description: "Gujarat", code: "GJ" },
-  { description: "Haryana", code: "HR" },
-  { description: "Himachal Pradesh", code: "HP" },
-  { description: "Jharkhand", code: "JH" },
-  { description: "Karnataka", code: "KA" },
-  { description: "Kerala", code: "KL" },
-  { description: "Madhya Pradesh", code: "MP" },
-  { description: "Maharashtra", code: "MH" },
-  { description: "Odisha", code: "OR" },
-  { description: "Punjab", code: "PB" },
-  { description: "Rajasthan", code: "RJ" },
-  { description: "Tamil Nadu", code: "TN" },
-  { description: "Telangana", code: "TG" },
-  { description: "Uttar Pradesh", code: "UP" },
-  { description: "Uttarakhand", code: "UK" },
-  { description: "West Bengal", code: "WB" },
-];
-
-// Normalize provider lookup payloads ({ code, description }[]) into our shape
-const normalizeLookupItems = (payload) => {
-  const list = Array.isArray(payload?.data)
-    ? payload.data
-    : Array.isArray(payload)
-      ? payload
-      : [];
+/** Normalize provider lookup items into { description, code } regardless of shape. */
+const normalizeLookupItems = (result) => {
+  const list = Array.isArray(result)
+    ? result
+    : Array.isArray(result?.data)
+      ? result.data
+      : Array.isArray(result?.states)
+        ? result.states
+        : Array.isArray(result?.districts)
+          ? result.districts
+          : Array.isArray(result?.results)
+            ? result.results
+            : [];
 
   return list
     .map((item) => ({
-      description: item?.description ?? item?.name ?? "",
-      code: item?.code ?? item?.stateCode ?? item?.districtCode ?? "",
+      description:
+        item?.description ?? item?.name ?? item?.stateName ?? item?.districtName ?? "",
+      code:
+        item?.code ?? item?.stateCode ?? item?.districtCode ?? "",
     }))
     .filter((item) => item.description || item.code);
 };
@@ -271,10 +428,9 @@ const paginateLookup = (items, { page = 1, limit = 20, search = "" } = {}) => {
   const total = filtered.length;
   const startIndex = (page - 1) * limit;
   const endIndex = startIndex + limit;
-  const paginated = filtered.slice(startIndex, endIndex);
 
   return {
-    data: paginated,
+    data: filtered.slice(startIndex, endIndex),
     pagination: {
       page,
       limit,
@@ -287,75 +443,17 @@ const paginateLookup = (items, { page = 1, limit = 20, search = "" } = {}) => {
 };
 
 const getUpiStateListService = async ({ page = 1, limit = 20, search = "" } = {}) => {
-  let states = null;
-
-  try {
-    const providerRes = await getUpiStateList();
-    states = normalizeLookupItems(providerRes);
-  } catch (err) {
-    logger.warn(`[UPI StateList] Provider call failed, using fallback: ${err?.message || err}`);
-  }
-
-  if (!states || states.length === 0) {
-    states = [...MOCK_STATES];
-  }
-
-  return paginateLookup(states, { page, limit, search });
+  const result = await getUpiStateList();
+  return paginateLookup(normalizeLookupItems(result), { page, limit, search });
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 8. Get UPI District List (Mock)
+// 8. Get UPI District List
 // ─────────────────────────────────────────────────────────────────────────────
-
-const MOCK_DISTRICTS = {
-  RJ: [
-    { description: "Jaipur", code: "RJ01" },
-    { description: "Jodhpur", code: "RJ02" },
-    { description: "Udaipur", code: "RJ03" },
-    { description: "Kota", code: "RJ04" },
-    { description: "Ajmer", code: "RJ05" },
-  ],
-  DL: [
-    { description: "New Delhi", code: "DL01" },
-    { description: "South Delhi", code: "DL02" },
-    { description: "North Delhi", code: "DL03" },
-  ],
-  MH: [
-    { description: "Mumbai", code: "MH01" },
-    { description: "Pune", code: "MH02" },
-    { description: "Nagpur", code: "MH03" },
-  ],
-  KA: [
-    { description: "Bengaluru", code: "KA01" },
-    { description: "Mysuru", code: "KA02" },
-    { description: "Mangaluru", code: "KA03" },
-  ],
-  UP: [
-    { description: "Lucknow", code: "UP01" },
-    { description: "Kanpur", code: "UP02" },
-    { description: "Varanasi", code: "UP03" },
-  ],
-};
 
 const getUpiDistrictService = async ({ stateCode, page = 1, limit = 20, search = "" } = {}) => {
-  let districts = null;
-
-  try {
-    // Provider accepts the state code as a form field; send common key variants
-    const providerRes = await getUpiDistrict({ statecode: stateCode, stateCode });
-    districts = normalizeLookupItems(providerRes);
-  } catch (err) {
-    logger.warn(`[UPI District] Provider call failed for stateCode=${stateCode}, using fallback: ${err?.message || err}`);
-  }
-
-  if (!districts || districts.length === 0) {
-    districts = MOCK_DISTRICTS[String(stateCode).toUpperCase()] || [
-      { description: "Default District", code: `${stateCode}01` },
-      { description: "Central District", code: `${stateCode}02` },
-    ];
-  }
-
-  return paginateLookup(districts, { page, limit, search });
+  const result = await getUpiDistrict({ stateCode: String(stateCode).trim() });
+  return paginateLookup(normalizeLookupItems(result), { page, limit, search });
 };
 
 // ─────────────────────────────────────────────────────────────────────────────

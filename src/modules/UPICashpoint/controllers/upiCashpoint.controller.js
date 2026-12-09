@@ -33,32 +33,34 @@ const initiateUpiCashpointController = asyncHandler(async (req, res) => {
     req.user?.userId ||
     "HAPPY_PAY_MERCHANT";
 
-  // Check eKYC status before initiating payment - eKYC must be COMPLETED
+  let upiEkyc = null;
   if (userId || merchantLoginId) {
-    const upiEkyc = await UpiEkyc.findOne({
+    upiEkyc = await UpiEkyc.findOne({
       $or: [
         ...(userId ? [{ userId }] : []),
         ...(merchantLoginId ? [{ merchantId: String(merchantLoginId).trim() }] : []),
       ],
     });
 
-    // if (!upiEkyc || upiEkyc.eKYCStatus !== "COMPLETED") {
-    //   return res.status(403).json(
-    //     ApiResponse.error(
-    //       "Merchant eKYC verification is required before initiating payments.",
-    //       null,
-    //       null,
-    //       403
-    //     )
-    //   );
-    // }
+    if (!upiEkyc || upiEkyc.eKYCStatus !== "COMPLETED") {
+      return res.status(403).json(
+        ApiResponse.error(
+          "Merchant eKYC verification is required before initiating payments.",
+          null,
+          null,
+          403
+        )
+      );
+    }
   }
 
   const txnid = req.body.txnid || generate15CharTxnId("TXN");
   const payload = {
     ...req.body,
     txnid,
-    merchantLoginId: String(merchantLoginId).trim(),
+    userId: upiEkyc?.userId || userId,
+    // Prefer the merchantId issued by the provider during registration
+    merchantLoginId: String(upiEkyc?.merchantId || merchantLoginId).trim(),
   };
 
   const result = await initiateUpiCashpointService(payload);
@@ -207,16 +209,25 @@ const sellerOnboardingController = asyncHandler(async (req, res) => {
     merchantId,
   } = req.body;
 
-  const result = await sellerOnboardingService({
-    osVersion,
-    osType,
-    appVersion,
-    deviceFingerprint,
-    ipaddress,
-    longitude,
-    latitude,
-    merchantId,
-  });
+  const clientIp =
+    req.headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
+    req.socket?.remoteAddress ||
+    req.ip ||
+    "127.0.0.1";
+
+  const result = await sellerOnboardingService(
+    {
+      osVersion,
+      osType,
+      appVersion,
+      deviceFingerprint,
+      ipaddress,
+      longitude,
+      latitude,
+      merchantId,
+    },
+    clientIp
+  );
 
   return res.status(200).json(
     ApiResponse.success(
