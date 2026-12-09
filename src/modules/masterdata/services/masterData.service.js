@@ -34,10 +34,14 @@ const generateCodeFromName = async (Model, name) => {
 };
 
 const createMasterData = async (Model, payload) => {
-  const { name, code, description } = payload;
+  const { name, code, description, isActive } = payload;
 
   if (!name || !name.trim()) {
     throw ApiError.badRequest("Name is required");
+  }
+
+  if (isActive !== undefined && typeof isActive !== "boolean") {
+    throw ApiError.badRequest("isActive must be a boolean");
   }
 
   const existing = await findByName(Model, name);
@@ -62,6 +66,10 @@ const createMasterData = async (Model, payload) => {
 
     ...(description && {
       description: description.trim(),
+    }),
+
+    ...(typeof isActive === "boolean" && {
+      isActive,
     }),
   });
 };
