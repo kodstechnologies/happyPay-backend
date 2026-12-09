@@ -88,6 +88,8 @@ export const getAllFundRequestsController = asyncHandler(async (req, res) => {
     status: req.query.status,
     userId: req.query.userId,
     retailerId: req.query.retailerId,
+    page: req.query.page,
+    limit: req.query.limit,
   };
 
   const result = await getAllFundRequests(filters);

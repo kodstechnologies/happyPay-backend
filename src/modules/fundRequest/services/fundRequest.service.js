@@ -186,11 +186,12 @@ export const getFundRequestsByRetailerId = async (retailerId, filters = {}) => {
  */
 export const getAllFundRequests = async (filters = {}) => {
   try {
-    const fundRequests = await fundRequestRepository.findAll(filters);
+    const { requests, pagination } = await fundRequestRepository.findAll(filters);
 
     return ApiResponse.success(
-      fundRequests,
-      "Fund requests retrieved successfully"
+      requests,
+      "Fund requests retrieved successfully",
+      { pagination }
     );
   } catch (error) {
     console.error("Error fetching fund requests:", error);

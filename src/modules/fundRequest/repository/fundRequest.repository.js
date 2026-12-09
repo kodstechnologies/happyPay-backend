@@ -81,7 +81,7 @@ class FundRequestRepository {
   }
 
   /**
-   * Find all fund requests with status filter (for admin)
+   * Find all fund requests with status filter (for admin) — paginated
    */
   async findAll(filters = {}) {
     const query = {};
@@ -98,11 +98,30 @@ class FundRequestRepository {
       query.retailerId = filters.retailerId;
     }
 
-    return await FundRequest.find(query)
-      .sort({ createdAt: -1 })
-      .populate("userId", "firstName lastName email mobile retailerId selfie")
-      .populate("reviewedBy", "firstName lastName email")
-      .populate(BANK_POPULATE);
+    const page = parseInt(filters.page) || 1;
+    const limit = Math.min(parseInt(filters.limit) || 10, 100);
+    const skip = (page - 1) * limit;
+
+    const [requests, total] = await Promise.all([
+      FundRequest.find(query)
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .populate("userId", "firstName lastName email mobile retailerId selfie")
+        .populate("reviewedBy", "firstName lastName email")
+        .populate(BANK_POPULATE),
+      FundRequest.countDocuments(query),
+    ]);
+
+    return {
+      requests,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
   }
 
   /**
