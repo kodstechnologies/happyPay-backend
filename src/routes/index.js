@@ -33,6 +33,7 @@ import pricingRoutes from "../modules/pricing/routes/pricing.routes.js";
 import webhookRoutes from "../modules/webhooks/routes/webhook.routes.js";
 import bankMasterRoutes from "../modules/bankMaster/routes/bankMaster.routes.js";
 import adminBankMasterRoutes from "../modules/bankMaster/routes/adminBankMaster.routes.js";
+import apiLogsAdminRoutes from "../modules/apiLogs/routes/apiLogs.routes.js";
 
 
 router.use("/api/v1/otp", otpRoutes);
@@ -75,5 +76,8 @@ router.use("/api/admin/banners", authMiddleware, requireAdmin, bannerRoutes);
 
 router.use("/api/v1/banks", bankMasterRoutes);
 router.use("/api/admin/banks", adminBankMasterRoutes);
+
+// Admin API error logs — who called what, our response, provider response
+router.use("/api/v1/admin/api-logs", apiLogsAdminRoutes);
 
 export default router;

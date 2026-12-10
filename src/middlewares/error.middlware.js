@@ -1,5 +1,58 @@
 import env from "../config/env.js";
 import logger from "../utils/logger.js";
+import ApiErrorLog from "../modules/apiLogs/model/apiErrorLog.model.js";
+
+const SENSITIVE_KEY = /mpin|otp|password|pin|secret|token|authorization/i;
+
+const sanitizeBody = (body) => {
+  if (!body || typeof body !== "object") return body ?? null;
+  const clean = Array.isArray(body) ? [] : {};
+  for (const [key, value] of Object.entries(body)) {
+    if (SENSITIVE_KEY.test(key)) {
+      clean[key] = "***";
+    } else if (value && typeof value === "object" && !Array.isArray(value)) {
+      clean[key] = sanitizeBody(value);
+    } else {
+      clean[key] = value;
+    }
+  }
+  return clean;
+};
+
+const persistErrorLog = (req, statusCode, message, response, error) => {
+  try {
+    const u = req.user || {};
+    const role =
+      u.roleName ||
+      (u.adminId ? "admin" : u.distributorId ? "distributor" : u.retailerId || u.userId ? "retailer" : "guest");
+    const providerResponse =
+      error?.providerData ||
+      error?.providerInitResponse ||
+      error?.providerResponse ||
+      error?.response?.data ||
+      null;
+    ApiErrorLog.create({
+      userId: u.userId || u.retailerId || u.id || null,
+      adminId: u.adminId || null,
+      userName: u.fullName || u.name || "",
+      userMobile: u.mobile || u.phone || "",
+      userEmail: u.email || "",
+      role,
+      method: req.method,
+      url: req.originalUrl || req.url,
+      ip: req.ip || req.headers?.["x-forwarded-for"] || "",
+      userAgent: String(req.headers?.["user-agent"] || "").slice(0, 300),
+      statusCode,
+      errorMessage: message,
+      requestBody: sanitizeBody(req.body),
+      apiResponse: response,
+      providerResponse,
+      stack: String(error?.stack || "").slice(0, 4000),
+    }).catch(() => {});
+  } catch {
+    // never let logging break the error response
+  }
+};
 
 const errorMiddleware = (error, req, res, next) => {
   let statusCode = error.statusCode || 500;
@@ -73,6 +126,8 @@ const errorMiddleware = (error, req, res, next) => {
     ...(errors.length > 0 && { errors }),
     ...(env.NODE_ENV === "development" && statusCode >= 500 && { stack: error.stack }),
   };
+
+  persistErrorLog(req, statusCode, message, response, error);
 
   return res.status(statusCode).json(response);
 };
