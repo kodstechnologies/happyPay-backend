@@ -68,6 +68,19 @@ export const getSettlementBankInfoController = asyncHandler(async (req, res) => 
  */
 export const initiateSettlementPayoutController = asyncHandler(async (req, res) => {
   const userId = req.user?.userId || req.user?.id;
+
+  console.log("========== [Settlement Payout] Request received ==========");
+  console.log("userId:", userId);
+  console.log("Frontend payload:", JSON.stringify(req.body, null, 2));
+  console.log("bank_name / bank / bankCode:", {
+    bank_name: req.body?.bank_name,
+    bankName: req.body?.bankName,
+    bank: req.body?.bank,
+    bankCode: req.body?.bankCode,
+    bankMasterId: req.body?.bankMasterId,
+  });
+  console.log("===========================================================");
+
   const result = await initiateSettlementPayoutService(userId, req.body);
 
   return res.status(200).json(

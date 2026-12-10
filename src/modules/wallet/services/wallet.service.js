@@ -495,22 +495,29 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
   // already holds the legacy payout code — fall through unchanged.
   let resolvedBankCode = String(payload.bank_name || "").trim();
 
-  console.log("payload.bankMasterId", payload.bankMasterId);
-  console.log("payload.bank_name", payload.bank_name);
-  console.log("resolvedBankCode", resolvedBankCode);
+  console.log("========== [Settlement Payout] Bank resolution ==========");
+  console.log("payload.bankMasterId:", payload.bankMasterId);
+  console.log("payload.bank_name:", payload.bank_name);
+  console.log("payload.bank / payload.bankCode:", payload.bank, payload.bankCode);
+  console.log("resolvedBankCode (before BankMaster lookup):", resolvedBankCode);
   if (payload.bankMasterId) {
     try {
       const bmResolved = await resolveBankForPayout(String(payload.bankMasterId));
       if (bmResolved?.bankCode) {
         resolvedBankCode = String(bmResolved.bankCode).trim();
         console.log(`[Payout] Resolved bank code from BankMaster ${payload.bankMasterId}: ${resolvedBankCode}`);
+      } else {
+        console.log(`[Payout] BankMaster ${payload.bankMasterId} returned no bankCode:`, bmResolved);
       }
     } catch (bmErr) {
       // Bank Master resolution failed — either not found or payout disabled.
       // Surface a clear error rather than silently falling back.
+      console.log(`[Payout] BankMaster resolution failed for ${payload.bankMasterId}:`, bmErr?.message);
       throw ApiError.badRequest(bmErr?.message || "Bank is not enabled for payout transactions");
     }
   }
+  console.log("Final resolvedBankCode sent to provider:", resolvedBankCode);
+  console.log("==========================================================");
 
   // Validate that we have a usable bank code after resolution
   if (!resolvedBankCode) {
@@ -544,6 +551,11 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
     txnid: txnid,
     outlet_id: outletId,
   };
+
+  console.log("[Payout] providerPayload.bank_name:", providerPayload.bank_name);
+  console.log("[Payout] providerPayload.ifsc:", providerPayload.ifsc);
+  console.log("[Payout] providerPayload.account_number:", providerPayload.account_number);
+  console.log("[Payout] providerPayload.amount:", providerPayload.amount);
 
   // 4. Calculate pricing/commission using pricing engine
   console.log("===== PAYOUT PRICING CALCULATION START =====");
