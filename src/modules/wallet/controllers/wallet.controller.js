@@ -72,6 +72,13 @@ export const initiateSettlementPayoutController = asyncHandler(async (req, res) 
   console.log("========== [Settlement Payout] Request received ==========");
   console.log("userId:", userId);
   console.log("Frontend payload:", JSON.stringify(req.body, null, 2));
+  console.log("Beneficiary details:", {
+    beneficiary_name: req.body?.beneficiary_name,
+    benMobile: req.body?.benMobile,
+    account_number: req.body?.account_number,
+    ifsc: req.body?.ifsc,
+    amount: req.body?.amount,
+  });
   console.log("bank_name / bank / bankCode:", {
     bank_name: req.body?.bank_name,
     bankName: req.body?.bankName,

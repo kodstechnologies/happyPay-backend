@@ -553,6 +553,8 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
   };
 
   console.log("[Payout] providerPayload.bank_name:", providerPayload.bank_name);
+  console.log("[Payout] providerPayload.beneficiary_name:", providerPayload.beneficiary_name);
+  console.log("[Payout] providerPayload.benMobile:", providerPayload.benMobile);
   console.log("[Payout] providerPayload.ifsc:", providerPayload.ifsc);
   console.log("[Payout] providerPayload.account_number:", providerPayload.account_number);
   console.log("[Payout] providerPayload.amount:", providerPayload.amount);
