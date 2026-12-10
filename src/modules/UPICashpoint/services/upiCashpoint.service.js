@@ -22,6 +22,7 @@ import {
 import User from "../../auth/model/user.model.js";
 import UpiTransaction from "../models/upiTransaction.model.js";
 import UpiEkyc from "../models/upiEkyc.model.js";
+import { resolveBankForPayout } from "../../bankMaster/services/bankMaster.service.js";
 import { generate15CharTxnId } from "../../../utils/generateTxnId.js";
 import logger from "../../../utils/logger.js";
 
@@ -225,8 +226,19 @@ const merchantRegistrationService = async ({ userId, overrides = {}, clientIp = 
   const resolvedMothername = String(overrides.mothername || retailer.motherName || "").trim();
   const resolvedShopname   = String(overrides.shopname   || shop.name            || "").trim();
   const resolvedStateFinal = String(resolvedState).trim();
-  // Provider expects a bank CODE (e.g. "SBI"), not the full name — prefer bank_code over name
-  const resolvedBankname   = String(overrides.bankname || primaryBank.bank_code || primaryBank.name || "").trim();
+  // Provider expects a bank CODE (e.g. "SBI"), not the full name.
+  // Newer bank records store bankMasterId instead of bank_code — resolve the
+  // authoritative payout code from BankMaster (same as settlement payout).
+  let resolvedBankCode = String(primaryBank.bank_code || "").trim();
+  if (!resolvedBankCode && primaryBank.bankMasterId) {
+    try {
+      const bmResolved = await resolveBankForPayout(String(primaryBank.bankMasterId));
+      resolvedBankCode = String(bmResolved?.bankCode || "").trim();
+    } catch (bmErr) {
+      logger.warn(`[UPI Cashpoint] BankMaster resolution failed for ${primaryBank.bankMasterId}: ${bmErr?.message}`);
+    }
+  }
+  const resolvedBankname = String(overrides.bankname || resolvedBankCode || "").trim();
 
   // Pre-flight validation: surface missing required fields before hitting external API
   const missingFields = [];
