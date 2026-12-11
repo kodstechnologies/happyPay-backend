@@ -180,8 +180,11 @@ const resolveAepsReferenceKey = async ({
   outletId,
   providedReferenceKey,
   fetchIfMissing = true,
+  forceRefresh = false,
 }) => {
-  if (!isBlank(providedReferenceKey)) {
+  // Prefer client-provided key unless caller explicitly asks for a fresh one
+  // (e.g. after provider returns "invalid reference key").
+  if (!forceRefresh && !isBlank(providedReferenceKey)) {
     return String(providedReferenceKey).trim();
   }
 
@@ -190,7 +193,7 @@ const resolveAepsReferenceKey = async ({
     existing = await findAepsEkycByOutletId(outletId);
   }
 
-  if (!isBlank(existing?.referenceKey)) {
+  if (!forceRefresh && !isBlank(existing?.referenceKey)) {
     return String(existing.referenceKey).trim();
   }
 
@@ -199,7 +202,7 @@ const resolveAepsReferenceKey = async ({
     : existing?.outletId;
 
   if (!fetchIfMissing || isBlank(resolvedOutletId)) {
-    return null;
+    return forceRefresh ? null : (!isBlank(existing?.referenceKey) ? String(existing.referenceKey).trim() : null);
   }
 
   // Attempt to fetch/generate referenceKey via provider doEkyc and backfill AepsEkyc

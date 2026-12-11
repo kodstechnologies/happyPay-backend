@@ -463,13 +463,7 @@ const doBioEkycController = asyncHandler(async (req, res) => {
   console.log("payload:", payload);
   console.log("=======================================");
 
-  let result;
-  try {
-    result = await doBioEkyc(payload);
-  } catch (error) {
-    console.log("doBioEkyc error:", error);
-
-    // Check for AEPS activation pending or already completed
+  const readProviderMessage = (error) => {
     const providerData = error?.providerData || error?.response?.data;
     let actualMessage =
       error?.message ||
@@ -486,81 +480,138 @@ const doBioEkycController = asyncHandler(async (req, res) => {
       }
     }
 
-    const errFields = extractProviderEkycFields(providerData || error);
-    const effectiveRefKey = errFields.referenceKey || inputRefKey;
-    const effectiveWadh = errFields.pidOptionWadh || payload.pidOptionWadh;
-    const errAction = normalizeAction(errFields.action);
-    const errInnerStatus = String(errFields.innerStatus || errFields.status || "").trim().toUpperCase();
-    const lowerMessage = typeof actualMessage === "string" ? actualMessage.toLowerCase() : "";
+    return {
+      providerData,
+      actualMessage,
+      lowerMessage: typeof actualMessage === "string" ? actualMessage.toLowerCase() : "",
+    };
+  };
 
-    if (
-      errAction === "NO-ACTION-REQUIRED" ||
-      errInnerStatus === "APPROVED" ||
-      lowerMessage.includes("already completed") ||
-      lowerMessage.includes("no action required")
-    ) {
-      const saved = await persistAepsEkycState({
+  const isInvalidReferenceKeyMessage = (lowerMessage) =>
+    lowerMessage.includes("invalid reference") ||
+    lowerMessage.includes("invalid ref key") ||
+    lowerMessage.includes("reference key is invalid") ||
+    lowerMessage.includes("referencekey is invalid") ||
+    lowerMessage.includes("invalid referencekey");
+
+  let result;
+  let workingRefKey = inputRefKey;
+  try {
+    result = await doBioEkyc(payload);
+  } catch (firstError) {
+    console.log("doBioEkyc error:", firstError);
+
+    const firstParsed = readProviderMessage(firstError);
+    let error = firstError;
+    let providerData = firstParsed.providerData;
+    let actualMessage = firstParsed.actualMessage;
+    let lowerMessage = firstParsed.lowerMessage;
+
+    // Stale session keys are common after "activation pending". Refresh once and retry.
+    if (isInvalidReferenceKeyMessage(lowerMessage)) {
+      console.log("[doBioEkyc] Invalid reference key — forcing fresh key from doEkyc and retrying once");
+      const freshKey = await resolveAepsReferenceKey({
         userId,
-        outletId: payload.outlet_id,
-        referenceKey: effectiveRefKey,
-        pidOptionWadh: effectiveWadh,
-        eKYCStatus: "COMPLETED",
-        eKYCRejectionReason: null,
+        outletId: req.body.outlet_id,
+        providedReferenceKey: null,
+        forceRefresh: true,
       });
 
-      return res.status(200).json(
-        ApiResponse.success(
-          {
-            provider: providerData,
-            ekyc: saved,
-            referenceKey: effectiveRefKey || saved?.referenceKey || null,
-          },
-          "Biometric eKYC completed successfully"
-        )
-      );
+      if (freshKey && freshKey !== workingRefKey) {
+        workingRefKey = freshKey;
+        payload.referenceKey = freshKey;
+        payload.referencekey = freshKey;
+        console.log("[doBioEkyc] Retrying with refreshed referenceKey:", freshKey);
+        try {
+          result = await doBioEkyc(payload);
+          error = null;
+        } catch (retryError) {
+          console.log("doBioEkyc retry error:", retryError);
+          error = retryError;
+          const retryParsed = readProviderMessage(retryError);
+          providerData = retryParsed.providerData;
+          actualMessage = retryParsed.actualMessage;
+          lowerMessage = retryParsed.lowerMessage;
+        }
+      }
     }
 
-    // Check if error is about AEPS activation pending
-    if (
-      lowerMessage.includes("aeps activation pending") ||
-      lowerMessage.includes("activation is pending") ||
-      lowerMessage.includes("pending at the bank") ||
-      lowerMessage.includes("pending from the bank")
-    ) {
-      await persistAepsEkycState({
-        userId,
-        outletId: payload.outlet_id,
-        referenceKey: effectiveRefKey,
-        pidOptionWadh: effectiveWadh,
-        eKYCStatus: "PENDING",
-        eKYCRejectionReason: actualMessage,
-      });
+    if (error) {
+      const errFields = extractProviderEkycFields(providerData || error);
+      const effectiveRefKey = errFields.referenceKey || workingRefKey;
+      const effectiveWadh = errFields.pidOptionWadh || payload.pidOptionWadh;
+      const errAction = normalizeAction(errFields.action);
+      const errInnerStatus = String(errFields.innerStatus || errFields.status || "").trim().toUpperCase();
 
-      return res.status(400).json(
-        ApiResponse.error(
-          "AEPS activation is pending from the bank",
-          {
-            provider: providerData,
-            status: "PENDING",
-            eKYCStatus: "PENDING",
-            referenceKey: effectiveRefKey || null,
-          },
-          null,
-          400
-        )
-      );
+      if (
+        errAction === "NO-ACTION-REQUIRED" ||
+        errInnerStatus === "APPROVED" ||
+        lowerMessage.includes("already completed") ||
+        lowerMessage.includes("no action required")
+      ) {
+        const saved = await persistAepsEkycState({
+          userId,
+          outletId: payload.outlet_id,
+          referenceKey: effectiveRefKey,
+          pidOptionWadh: effectiveWadh,
+          eKYCStatus: "COMPLETED",
+          eKYCRejectionReason: null,
+        });
+
+        return res.status(200).json(
+          ApiResponse.success(
+            {
+              provider: providerData,
+              ekyc: saved,
+              referenceKey: effectiveRefKey || saved?.referenceKey || null,
+            },
+            "Biometric eKYC completed successfully"
+          )
+        );
+      }
+
+      // Check if error is about AEPS activation pending
+      if (
+        lowerMessage.includes("aeps activation pending") ||
+        lowerMessage.includes("activation is pending") ||
+        lowerMessage.includes("pending at the bank") ||
+        lowerMessage.includes("pending from the bank")
+      ) {
+        await persistAepsEkycState({
+          userId,
+          outletId: payload.outlet_id,
+          referenceKey: effectiveRefKey,
+          pidOptionWadh: effectiveWadh,
+          eKYCStatus: "PENDING",
+          eKYCRejectionReason: actualMessage,
+        });
+
+        return res.status(400).json(
+          ApiResponse.error(
+            "AEPS activation is pending from the bank",
+            {
+              provider: providerData,
+              status: "PENDING",
+              eKYCStatus: "PENDING",
+              referenceKey: effectiveRefKey || null,
+            },
+            null,
+            400
+          )
+        );
+      }
+
+      if (effectiveRefKey || effectiveWadh) {
+        await persistAepsEkycState({
+          userId,
+          outletId: payload.outlet_id,
+          referenceKey: effectiveRefKey,
+          pidOptionWadh: effectiveWadh,
+        });
+      }
+
+      throw error;
     }
-
-    if (effectiveRefKey || effectiveWadh) {
-      await persistAepsEkycState({
-        userId,
-        outletId: payload.outlet_id,
-        referenceKey: effectiveRefKey,
-        pidOptionWadh: effectiveWadh,
-      });
-    }
-
-    throw error;
   }
 
   console.log("====================================result", result);
@@ -570,6 +621,7 @@ const doBioEkycController = asyncHandler(async (req, res) => {
   const referenceKey =
     fields.referenceKey ||
     payload.referenceKey ||
+    workingRefKey ||
     inputRefKey;
   const pidOptionWadh =
     fields.pidOptionWadh ||
