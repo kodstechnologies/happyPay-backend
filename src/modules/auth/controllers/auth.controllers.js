@@ -552,13 +552,10 @@ const getRetailerProfileController = asyncHandler(async (req, res) => {
   );
 });
 
-// Only bank-account fields are editable via this endpoint — all other profile
-// details (personal info, shop details, documents) are locked after registration.
-const RETAILER_PROFILE_ALLOWED_KEYS = new Set([
+// Only ADDING a new bank account is allowed via this endpoint — bank edits,
+// deletes, set-primary, and all other profile details are rejected.
+const ADD_BANK_ALLOWED_KEYS = new Set([
   "action",
-  "bankId",
-  "targetBankId",
-  "setPrimaryBankId",
   "isNewBank",
   "accountNumber",
   "confirmAccountNumber",
@@ -580,12 +577,30 @@ const updateRetailerProfileController = asyncHandler(async (req, res) => {
     );
   }
 
+  const isAddBankRequest =
+    req.body?.action === "ADD_BANK" ||
+    req.body?.isNewBank === true ||
+    req.body?.isNewBank === "true";
+
+  if (!isAddBankRequest) {
+    return res.status(403).json(
+      ApiResponse.error(
+        "Only adding a new bank account is allowed. Bank edits and profile updates are disabled.",
+        null,
+        null,
+        403
+      )
+    );
+  }
+
   const sanitizedBody = {};
   for (const [key, value] of Object.entries(req.body || {})) {
-    if (RETAILER_PROFILE_ALLOWED_KEYS.has(key)) {
+    if (ADD_BANK_ALLOWED_KEYS.has(key)) {
       sanitizedBody[key] = value;
     }
   }
+  sanitizedBody.action = "ADD_BANK";
+  sanitizedBody.isNewBank = true;
 
   const files = uploadedRetailerFiles(req.files);
   try {
