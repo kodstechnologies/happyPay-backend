@@ -552,6 +552,26 @@ const getRetailerProfileController = asyncHandler(async (req, res) => {
   );
 });
 
+// Only bank-account fields are editable via this endpoint — all other profile
+// details (personal info, shop details, documents) are locked after registration.
+const RETAILER_PROFILE_ALLOWED_KEYS = new Set([
+  "action",
+  "bankId",
+  "targetBankId",
+  "setPrimaryBankId",
+  "isNewBank",
+  "accountNumber",
+  "confirmAccountNumber",
+  "ifscCode",
+  "bankName",
+  "bank_code",
+  "bank_id",
+  "bankMasterId",
+  "branchName",
+  "accountType",
+  "isPrimary",
+]);
+
 const updateRetailerProfileController = asyncHandler(async (req, res) => {
   const retailerId = req.user?.userId;
   if (!retailerId) {
@@ -560,11 +580,18 @@ const updateRetailerProfileController = asyncHandler(async (req, res) => {
     );
   }
 
+  const sanitizedBody = {};
+  for (const [key, value] of Object.entries(req.body || {})) {
+    if (RETAILER_PROFILE_ALLOWED_KEYS.has(key)) {
+      sanitizedBody[key] = value;
+    }
+  }
+
   const files = uploadedRetailerFiles(req.files);
   try {
     const updatedRetailer = await updateRetailerProfileService(
       retailerId,
-      req.body,
+      sanitizedBody,
       req.files || {}
     );
 

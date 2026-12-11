@@ -78,16 +78,17 @@ router.get("/pincode/validate/:pincode", validatePincodeController);
 router.get("/retailer/details/:retailerId", getRetailerDetails);
 router.get("/retailer/auth/me", authMiddleware, getAuthenticatedRetailer);
 router.get("/retailer/profile", authMiddleware, getRetailerProfileController);
-// router.patch("/retailer/profile", authMiddleware, uploadRetailerProfileDocuments, uploadRegistrationFilesToS3("happypay/retailers/profile"), updateRetailerProfileController);
+
+router.patch("/retailer/profile", authMiddleware, uploadRetailerProfileDocuments, uploadRegistrationFilesToS3("happypay/retailers/profile"), updateRetailerProfileController);
 
 
-router.patch("/retailer/profile", authMiddleware, (_req, res) => {
-  return res.status(403).json({
-    success: false,
-    statusCode: 403,
-    message: "This API is disabled",
-  });
-});
+// router.patch("/retailer/profile", authMiddleware, (_req, res) => {
+//   return res.status(403).json({
+//     success: false,
+//     statusCode: 403,
+//     message: "This API is disabled",
+//   });
+// });
 router.get("/retailer/kyc-details", authMiddleware, getRetailerKycDetailsController);
 router.post("/retailer/kyc/reupload", authMiddleware, uploadRetailerProfileDocuments, uploadRegistrationFilesToS3("happypay/retailers/kyc"), reuploadRetailerKycDocumentsController);
 
