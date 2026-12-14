@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 import env from "../../../config/env.js";
 import ApiResponse from "../../../utils/ApiResponse.js";
 import User from "../model/user.model.js";
@@ -677,22 +678,17 @@ const sendForgotPasswordOtp = async ({ mobile }) => {
    Forgot Password — Verify OTP & Reset
 ============================== */
 
-const resetPasswordWithOtp = async ({ mobile, otp, newPassword }) => {
+const verifyForgotPasswordOtp = async ({ mobile, otp }) => {
   assertRetailerMobile(mobile);
 
   const normalizedMobile = String(mobile).trim();
   const normalizedOtp = String(otp || "").trim();
-  const normalizedPassword = String(newPassword || "");
 
   if (!normalizedOtp || !/^[0-9]{4}$/.test(normalizedOtp)) {
     badRequest("Please enter the valid 4-digit OTP");
   }
 
-  if (normalizedPassword.length < 8 || !/(?=.*[a-zA-Z])(?=.*\d)/.test(normalizedPassword)) {
-    badRequest("Password must be at least 8 characters and contain a letter and a number");
-  }
-
-  const user = await User.findOne({ mobile: normalizedMobile }).select("+password");
+  const user = await findRetailerByMobile(normalizedMobile);
   if (!user) {
     const error = new Error("Retailer not registered. Please register first.");
     error.statusCode = 404;
@@ -723,6 +719,52 @@ const resetPasswordWithOtp = async ({ mobile, otp, newPassword }) => {
   }
 
   await markOtpVerified(otpRecord._id);
+
+  // Short-lived reset token — only usable for the password reset call
+  const resetToken = jwt.sign(
+    { mobile: normalizedMobile, purpose: "password-reset" },
+    env.JWT_ACCESS_SECRET,
+    { expiresIn: "10m" }
+  );
+
+  return { mobile: normalizedMobile, resetToken };
+};
+
+const resetPasswordWithToken = async ({ mobile, resetToken, newPassword }) => {
+  assertRetailerMobile(mobile);
+
+  const normalizedMobile = String(mobile).trim();
+  const normalizedPassword = String(newPassword || "");
+
+  if (!resetToken) {
+    badRequest("Reset token is required. Please verify the OTP first.");
+  }
+
+  if (normalizedPassword.length < 8 || !/(?=.*[a-zA-Z])(?=.*\d)/.test(normalizedPassword)) {
+    badRequest("Password must be at least 8 characters and contain a letter and a number");
+  }
+
+  let payload;
+  try {
+    payload = jwt.verify(String(resetToken), env.JWT_ACCESS_SECRET);
+  } catch {
+    const error = new Error("Reset token is invalid or has expired. Please verify the OTP again.");
+    error.statusCode = 401;
+    throw error;
+  }
+
+  if (payload.purpose !== "password-reset" || payload.mobile !== normalizedMobile) {
+    const error = new Error("Reset token does not match this mobile number.");
+    error.statusCode = 401;
+    throw error;
+  }
+
+  const user = await User.findOne({ mobile: normalizedMobile });
+  if (!user) {
+    const error = new Error("Retailer not registered. Please register first.");
+    error.statusCode = 404;
+    throw error;
+  }
 
   user.password = await bcrypt.hash(normalizedPassword, 10);
   await user.save();
@@ -1172,7 +1214,8 @@ export {
   verifyRetailerLoginOtp,
   loginRetailerWithPassword,
   sendForgotPasswordOtp,
-  resetPasswordWithOtp,
+  verifyForgotPasswordOtp,
+  resetPasswordWithToken,
   retailerLogout,
   retailerRegister,
   reapplyForKyc,

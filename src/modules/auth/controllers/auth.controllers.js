@@ -4,7 +4,8 @@ import {
   verifyRetailerLoginOtp as verifyRetailerLoginOtpService,
   loginRetailerWithPassword as loginRetailerWithPasswordService,
   sendForgotPasswordOtp as sendForgotPasswordOtpService,
-  resetPasswordWithOtp as resetPasswordWithOtpService,
+  verifyForgotPasswordOtp as verifyForgotPasswordOtpService,
+  resetPasswordWithToken as resetPasswordWithTokenService,
   retailerLogout,
   retailerRegister,
   reapplyForKyc,
@@ -338,7 +339,13 @@ const loginRetailerWithPassword = async (req, res) => {
 
 const sendForgotPasswordOtp = async (req, res) => {
   try {
+    if (!req.body || typeof req.body !== "object") {
+      return res.status(400).json(ApiResponse.error("Request body is required"));
+    }
     const { mobile } = req.body;
+    if (!mobile) {
+      return res.status(400).json(ApiResponse.error("Mobile number is required"));
+    }
     const data = await sendForgotPasswordOtpService({ mobile });
     return res.status(200).json(ApiResponse.success(data, "OTP sent successfully"));
   } catch (error) {
@@ -348,10 +355,43 @@ const sendForgotPasswordOtp = async (req, res) => {
   }
 };
 
-const resetPasswordWithOtp = async (req, res) => {
+const verifyForgotPasswordOtp = async (req, res) => {
   try {
-    const { mobile, otp, newPassword } = req.body;
-    const data = await resetPasswordWithOtpService({ mobile, otp, newPassword });
+    if (!req.body || typeof req.body !== "object") {
+      return res.status(400).json(ApiResponse.error("Request body is required"));
+    }
+    const { mobile, otp } = req.body;
+    if (!mobile) {
+      return res.status(400).json(ApiResponse.error("Mobile number is required"));
+    }
+    if (!otp) {
+      return res.status(400).json(ApiResponse.error("OTP is required"));
+    }
+    const data = await verifyForgotPasswordOtpService({ mobile, otp });
+    return res.status(200).json(ApiResponse.success(data, "OTP verified successfully"));
+  } catch (error) {
+    return res
+      .status(error.statusCode || 500)
+      .json(ApiResponse.error(error.message || "OTP verification failed"));
+  }
+};
+
+const resetPasswordWithToken = async (req, res) => {
+  try {
+    if (!req.body || typeof req.body !== "object") {
+      return res.status(400).json(ApiResponse.error("Request body is required"));
+    }
+    const { mobile, resetToken, newPassword } = req.body;
+    if (!mobile) {
+      return res.status(400).json(ApiResponse.error("Mobile number is required"));
+    }
+    if (!resetToken) {
+      return res.status(400).json(ApiResponse.error("Reset token is required. Please verify the OTP first."));
+    }
+    if (!newPassword) {
+      return res.status(400).json(ApiResponse.error("New password is required"));
+    }
+    const data = await resetPasswordWithTokenService({ mobile, resetToken, newPassword });
     return res.status(200).json(ApiResponse.success(data, "Password reset successfully"));
   } catch (error) {
     return res
@@ -1113,7 +1153,8 @@ export {
   verifyRetailerLoginOtp,
   loginRetailerWithPassword,
   sendForgotPasswordOtp,
-  resetPasswordWithOtp,
+  verifyForgotPasswordOtp,
+  resetPasswordWithToken,
   logoutRetailer,
   registerRetailer,
   refreshAccessTokenController,
