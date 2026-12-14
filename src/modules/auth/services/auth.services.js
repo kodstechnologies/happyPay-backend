@@ -759,11 +759,15 @@ const resetPasswordWithToken = async ({ mobile, resetToken, newPassword }) => {
     throw error;
   }
 
-  const user = await User.findOne({ mobile: normalizedMobile });
+  const user = await User.findOne({ mobile: normalizedMobile }).select("+password");
   if (!user) {
     const error = new Error("Retailer not registered. Please register first.");
     error.statusCode = 404;
     throw error;
+  }
+
+  if (user.password && (await bcrypt.compare(normalizedPassword, user.password))) {
+    badRequest("New password must be different from your current password");
   }
 
   user.password = await bcrypt.hash(normalizedPassword, 10);
