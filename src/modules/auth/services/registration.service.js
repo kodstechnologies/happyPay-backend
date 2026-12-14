@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import bcrypt from "bcrypt";
 import onboardMerchant, { payBill } from "../../external/services/provider.service.js";
 import Category from "../../masterdata/model/catagory.model.js";
 import PropertyType from "../../masterdata/model/propertyType.model.js";
@@ -703,6 +704,11 @@ const updateAboutDetails = async (body = {}, files = {}) => {
   if (selfie) user.selfie = selfie;
   if (body.fatherName !== undefined) user.fatherName = body.fatherName ? body.fatherName.trim() : "";
   if (body.motherName !== undefined) user.motherName = body.motherName ? body.motherName.trim() : "";
+
+  // Hash and store login password (validated by Joi: 8+ chars, letter+number, confirm match)
+  if (body.password) {
+    user.password = await bcrypt.hash(String(body.password), 10);
+  }
 
   // Update registration progress
   user.registrationStatus = "IN_PROGRESS";

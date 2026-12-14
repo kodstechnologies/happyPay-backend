@@ -586,6 +586,10 @@ const userSchema = new mongoose.Schema(
       type: String,
       trim: true
     },
+    password: {
+      type: String,
+      select: false,
+    },
     isActive: {
       type: Boolean,
       default: true,

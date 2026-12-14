@@ -2,6 +2,9 @@ import { asyncHandler } from '../../../utils/asyncHandler.js';
 import {
   sendRetailerLoginOtp as sendRetailerLoginOtpService,
   verifyRetailerLoginOtp as verifyRetailerLoginOtpService,
+  loginRetailerWithPassword as loginRetailerWithPasswordService,
+  sendForgotPasswordOtp as sendForgotPasswordOtpService,
+  resetPasswordWithOtp as resetPasswordWithOtpService,
   retailerLogout,
   retailerRegister,
   reapplyForKyc,
@@ -264,6 +267,98 @@ const verifyRetailerLoginOtp = async (req, res) => {
   }
 };
 
+const loginRetailerWithPassword = async (req, res) => {
+  try {
+    const {
+      mobile,
+      password,
+      fcmToken,
+      deviceId,
+      platform,
+      deviceName,
+    } = req.body;
+
+    const data = await loginRetailerWithPasswordService({
+      mobile,
+      password,
+      fcmToken,
+      deviceId,
+      platform,
+      deviceName,
+    });
+
+    if (data?.user) {
+      const primaryRoleName = resolvePrimaryRoleName(data.user.roles);
+      data.role = primaryRoleName ? { name: primaryRoleName } : null;
+    }
+
+    if (data?.accessToken) {
+      const isProduction = process.env.NODE_ENV === "production";
+      const cookieOptions = {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: isProduction ? "none" : "lax",
+      };
+
+      res.cookie("accessToken", data.accessToken, {
+        ...cookieOptions,
+        maxAge: 15 * 60 * 1000,
+      });
+
+      if (data?.refreshToken) {
+        res.cookie("refreshToken", data.refreshToken, {
+          ...cookieOptions,
+          maxAge: 30 * 24 * 60 * 60 * 1000,
+        });
+      }
+
+      res.cookie("token", data.accessToken, {
+        ...cookieOptions,
+        maxAge: 15 * 60 * 1000,
+      });
+    }
+
+    return res.status(200).json(
+      ApiResponse.success(
+        data,
+        "Login successful"
+      )
+    );
+  } catch (error) {
+    return res
+      .status(error.statusCode || 500)
+      .json(
+        ApiResponse.error(
+          error.message || "Login failed"
+        )
+      );
+  }
+};
+
+
+const sendForgotPasswordOtp = async (req, res) => {
+  try {
+    const { mobile } = req.body;
+    const data = await sendForgotPasswordOtpService({ mobile });
+    return res.status(200).json(ApiResponse.success(data, "OTP sent successfully"));
+  } catch (error) {
+    return res
+      .status(error.statusCode || 500)
+      .json(ApiResponse.error(error.message || "Failed to send OTP"));
+  }
+};
+
+const resetPasswordWithOtp = async (req, res) => {
+  try {
+    const { mobile, otp, newPassword } = req.body;
+    const data = await resetPasswordWithOtpService({ mobile, otp, newPassword });
+    return res.status(200).json(ApiResponse.success(data, "Password reset successfully"));
+  } catch (error) {
+    return res
+      .status(error.statusCode || 500)
+      .json(ApiResponse.error(error.message || "Failed to reset password"));
+  }
+};
 
 const logoutRetailer = async (
   req,
@@ -1016,6 +1111,9 @@ export {
   sendRetailerLoginOtp,
   resendRetailerLoginOtp,
   verifyRetailerLoginOtp,
+  loginRetailerWithPassword,
+  sendForgotPasswordOtp,
+  resetPasswordWithOtp,
   logoutRetailer,
   registerRetailer,
   refreshAccessTokenController,

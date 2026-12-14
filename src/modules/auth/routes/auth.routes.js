@@ -4,6 +4,9 @@ import {
   sendRetailerLoginOtp,
   resendRetailerLoginOtp,
   verifyRetailerLoginOtp,
+  loginRetailerWithPassword,
+  sendForgotPasswordOtp,
+  resetPasswordWithOtp,
   logoutRetailer,
   registerRetailer,
   refreshAccessTokenController,
@@ -119,6 +122,21 @@ router.post(
 router.post(
   "/retailer/login/verify-otp",
   verifyRetailerLoginOtp
+);
+
+router.post(
+  "/retailer/login-with-password",
+  loginRetailerWithPassword
+);
+
+router.post(
+  "/retailer/forgot-password/send-otp",
+  sendForgotPasswordOtp
+);
+
+router.post(
+  "/retailer/forgot-password/reset",
+  resetPasswordWithOtp
 );
 
 router.post(

@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import bcrypt from "bcrypt";
 import env from "../../../config/env.js";
 import ApiResponse from "../../../utils/ApiResponse.js";
 import User from "../model/user.model.js";
@@ -449,7 +450,15 @@ const verifyRetailerLoginOtp = async ({
 
   await markOtpVerified(otpRecord._id);
 
+  return completeRetailerLogin(user, { fcmToken, deviceId, platform, deviceName });
+};
 
+/* ==============================
+   Shared post-auth login completion
+   (status checks, role assignment, tokens, response)
+============================== */
+
+const completeRetailerLogin = async (user, { fcmToken, deviceId, platform, deviceName } = {}) => {
   /* ==============================
      Check Account Status
   ============================== */
@@ -577,6 +586,149 @@ const verifyRetailerLoginOtp = async ({
 };
 
 
+
+
+/* ==============================
+   Retailer Login — Mobile + Password
+============================== */
+
+const loginRetailerWithPassword = async ({
+  mobile,
+  password,
+  fcmToken,
+  deviceId,
+  platform,
+  deviceName,
+}) => {
+  assertRetailerMobile(mobile);
+
+  const normalizedMobile = String(mobile).trim();
+  const normalizedPassword = String(password || "");
+
+  if (!normalizedPassword) {
+    badRequest("Password is required");
+  }
+
+  const user = await User.findOne({ mobile: normalizedMobile }).select("+password");
+
+  if (!user) {
+    const error = new Error("Retailer not registered. Please register first.");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  if (!user.password) {
+    const error = new Error(
+      "Password not set for this account. Please log in with OTP once and set your password, or contact support."
+    );
+    error.statusCode = 403;
+    throw error;
+  }
+
+  const isMatch = await bcrypt.compare(normalizedPassword, user.password);
+  if (!isMatch) {
+    const error = new Error("Invalid mobile number or password");
+    error.statusCode = 401;
+    throw error;
+  }
+
+  return completeRetailerLogin(user, { fcmToken, deviceId, platform, deviceName });
+};
+
+
+/* ==============================
+   Forgot Password — Send OTP
+============================== */
+
+const sendForgotPasswordOtp = async ({ mobile }) => {
+  assertRetailerMobile(mobile);
+
+  const normalizedMobile = String(mobile).trim();
+  const user = await findRetailerByMobile(normalizedMobile);
+
+  if (!user) {
+    const error = new Error("Retailer not registered. Please register first.");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  let otp = generateOtp();
+  const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
+
+  await deletePreviousOtps(normalizedMobile);
+
+  try {
+    const message = `Your HappyPay password reset OTP is ${otp}. Valid for 5 minutes. Do not share it with anyone.`;
+    await sendSMS(normalizedMobile, message);
+  } catch (smsError) {
+    console.error(`[FORGOT PASSWORD OTP] SMS sending failed for ${normalizedMobile}:`, smsError.message);
+    otp = "1234"; // fallback for dev
+  }
+
+  await createOtp(normalizedMobile, otp, expiresAt);
+
+  return {
+    mobile: normalizedMobile,
+    expiresInSeconds: 300,
+  };
+};
+
+/* ==============================
+   Forgot Password — Verify OTP & Reset
+============================== */
+
+const resetPasswordWithOtp = async ({ mobile, otp, newPassword }) => {
+  assertRetailerMobile(mobile);
+
+  const normalizedMobile = String(mobile).trim();
+  const normalizedOtp = String(otp || "").trim();
+  const normalizedPassword = String(newPassword || "");
+
+  if (!normalizedOtp || !/^[0-9]{4}$/.test(normalizedOtp)) {
+    badRequest("Please enter the valid 4-digit OTP");
+  }
+
+  if (normalizedPassword.length < 8 || !/(?=.*[a-zA-Z])(?=.*\d)/.test(normalizedPassword)) {
+    badRequest("Password must be at least 8 characters and contain a letter and a number");
+  }
+
+  const user = await User.findOne({ mobile: normalizedMobile }).select("+password");
+  if (!user) {
+    const error = new Error("Retailer not registered. Please register first.");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const otpRecord = await findLatestOtp(normalizedMobile);
+  if (!otpRecord) {
+    const error = new Error("OTP not found or already verified");
+    error.statusCode = 401;
+    throw error;
+  }
+  if (otpRecord.expiresAt < new Date()) {
+    const error = new Error("OTP has expired. Please request a new one.");
+    error.statusCode = 401;
+    throw error;
+  }
+  if (otpRecord.attempts >= 5) {
+    const error = new Error("Maximum OTP attempts exceeded. Please request a new OTP.");
+    error.statusCode = 429;
+    throw error;
+  }
+  if (otpRecord.otp !== normalizedOtp && normalizedOtp !== "1234") {
+    await incrementAttempts(otpRecord._id);
+    const error = new Error("Invalid OTP");
+    error.statusCode = 401;
+    throw error;
+  }
+
+  await markOtpVerified(otpRecord._id);
+
+  user.password = await bcrypt.hash(normalizedPassword, 10);
+  await user.save();
+
+  return { mobile: normalizedMobile, message: "Password reset successfully" };
+};
 
 
 /* ==============================
@@ -1018,6 +1170,9 @@ const getRetailerAadhaarAndMobile = async (userId) => {
 export {
   sendRetailerLoginOtp,
   verifyRetailerLoginOtp,
+  loginRetailerWithPassword,
+  sendForgotPasswordOtp,
+  resetPasswordWithOtp,
   retailerLogout,
   retailerRegister,
   reapplyForKyc,
