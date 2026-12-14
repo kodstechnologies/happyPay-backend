@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import bcrypt from "bcrypt";
+import bcrypt from "bcrypt"; // eslint-disable-line @typescript-eslint/no-unused-vars
 import onboardMerchant, { payBill } from "../../external/services/provider.service.js";
 import Category from "../../masterdata/model/catagory.model.js";
 import PropertyType from "../../masterdata/model/propertyType.model.js";
@@ -705,10 +705,8 @@ const updateAboutDetails = async (body = {}, files = {}) => {
   if (body.fatherName !== undefined) user.fatherName = body.fatherName ? body.fatherName.trim() : "";
   if (body.motherName !== undefined) user.motherName = body.motherName ? body.motherName.trim() : "";
 
-  // Hash and store login password (validated by Joi: 8+ chars, letter+number, confirm match)
-  if (body.password) {
-    user.password = await bcrypt.hash(String(body.password), 10);
-  }
+  // Password is collected at the send-otp step (stored hashed on the OTP
+  // record) and applied to the user when the OTP is verified — not here.
 
   // Update registration progress
   user.registrationStatus = "IN_PROGRESS";

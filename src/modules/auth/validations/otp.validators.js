@@ -23,6 +23,18 @@ const sendOtpSchema = Joi.object({
   userId: Joi.string().trim().allow("", null).optional(),
   isUpdate: Joi.boolean().optional(),
   currentMobile: Joi.string().trim().pattern(/^[6-9]\d{9}$/).optional(),
+  // Optional — only sent during registration's first step; stored hashed on
+  // the OTP record and applied to the user when the OTP is verified.
+  password: Joi.string().min(8).optional().allow("", null),
+  confirmPassword: Joi.string().optional().allow("", null),
+}).custom((value, helpers) => {
+  if (value.password && value.password !== value.confirmPassword) {
+    return helpers.error("any.custom", { message: "Passwords do not match" });
+  }
+  if (value.password && (!/[a-zA-Z]/.test(value.password) || !/\d/.test(value.password))) {
+    return helpers.error("any.custom", { message: "Password must contain a letter and a number" });
+  }
+  return value;
 });
 
 const verifyOtpSchema = Joi.object({

@@ -33,6 +33,11 @@ const otpSchema = new mongoose.Schema(
       enum: ["retailer", "distributor"],
       default: "retailer",
     },
+
+    passwordHash: {
+      type: String,
+      default: null,
+    },
   },
   {
     timestamps: true,

@@ -18,7 +18,7 @@ import {
     return Math.floor(1000 + Math.random() * 9000).toString();
   };
   
-  const sendOtp = async (mobile, role = "retailer") => {
+  const sendOtp = async (mobile, role = "retailer", passwordHash = null) => {
     // Generate OTP
     let otp = generateOtp();
 
@@ -41,7 +41,7 @@ import {
     }
 
     // Save new OTP with role (either generated or fallback)
-    await createOtp(mobile, otp, expiresAt, role);
+    await createOtp(mobile, otp, expiresAt, role, passwordHash);
 
     return {
       message: "OTP sent successfully",
@@ -90,6 +90,12 @@ import {
         await user.save();
       }
       user = await verifyMobile(user._id);
+    }
+
+    // Apply the password collected at send-otp time (registration first step)
+    if (otpRecord.passwordHash && user && !user.password) {
+      user.password = otpRecord.passwordHash;
+      await user.save();
     }
 
     // Ensure distributor role users always have a distributor ID

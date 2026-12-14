@@ -1,6 +1,6 @@
 import Otp from "../model/otp.model.js";
 
-const createOtp = async (mobile, otp, expiresAt, role = "retailer") => {
+const createOtp = async (mobile, otp, expiresAt, role = "retailer", passwordHash = null) => {
   const testOtp = process.env.NODE_ENV === "development"
     ? String(otp).length === 4
       ? "1234"
@@ -14,6 +14,7 @@ const createOtp = async (mobile, otp, expiresAt, role = "retailer") => {
     otp: testOtp,
     expiresAt,
     role,
+    passwordHash,
   });
 };
 

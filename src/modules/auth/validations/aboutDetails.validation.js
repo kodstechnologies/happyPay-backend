@@ -128,30 +128,6 @@ const aboutDetailsSchema = Joi.object({
     }),
 
 
-  password: Joi.string()
-    .trim()
-    .min(8)
-    .max(72)
-    .pattern(/^(?=.*[a-zA-Z])(?=.*\d)/)
-    .required()
-    .messages({
-      "any.required": "Password is required",
-      "string.empty": "Password is required",
-      "string.min": "Password must be at least 8 characters",
-      "string.max": "Password must not exceed 72 characters",
-      "string.pattern.base": "Password must contain at least one letter and one number",
-    }),
-
-  confirmPassword: Joi.string()
-    .trim()
-    .valid(Joi.ref("password"))
-    .required()
-    .messages({
-      "any.required": "Confirm password is required",
-      "string.empty": "Confirm password is required",
-      "any.only": "Passwords do not match",
-    }),
-
   // Note: File field (selfie) is handled by multer middleware and available in req.files, not req.body
 });
 

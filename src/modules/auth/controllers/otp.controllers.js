@@ -1,6 +1,12 @@
 import * as otpService from "../services/otp.services.js";
 import { findByMobile } from "../repository/user.repository.js";
 import ApiResponse from "../../../utils/ApiResponse.js";
+import bcrypt from "bcrypt";
+
+const hashRegistrationPassword = async (password) => {
+  if (!password) return null;
+  return bcrypt.hash(String(password), 10);
+};
 
 const sendOtp = async (req, res, next) => {
   try {
@@ -15,7 +21,7 @@ const sendOtp = async (req, res, next) => {
       return res.status(response.statusCode).json(response);
     }
 
-    const { mobile, role, userId, isUpdate } = req.body;
+    const { mobile, role, userId, isUpdate, password } = req.body;
 
     // Check if mobile is present
     if (!mobile) {
@@ -60,7 +66,8 @@ const sendOtp = async (req, res, next) => {
       return res.status(response.statusCode).json(response);
     }
 
-    const result = await otpService.sendOtp(mobile, role);
+    const passwordHash = await hashRegistrationPassword(password);
+    const result = await otpService.sendOtp(mobile, role, passwordHash);
 
     const response = ApiResponse.success(
       result,
@@ -86,7 +93,7 @@ const resendOtp = async (req, res, next) => {
       return res.status(response.statusCode).json(response);
     }
 
-    const { mobile, role } = req.body;
+    const { mobile, role, password } = req.body;
 
     if (!mobile) {
       const response = ApiResponse.error(
@@ -115,7 +122,8 @@ const resendOtp = async (req, res, next) => {
       return res.status(response.statusCode).json(response);
     }
 
-    const result = await otpService.sendOtp(mobile, role);
+    const passwordHash = await hashRegistrationPassword(password);
+    const result = await otpService.sendOtp(mobile, role, passwordHash);
 
     const response = ApiResponse.success(
       result,
