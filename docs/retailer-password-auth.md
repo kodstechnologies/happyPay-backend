@@ -185,6 +185,7 @@ Login Page
 
 ## Notes
 
-- Password is collected during registration in the **About Retailer** step (`PATCH /api/v1/auth/registration/about`, fields `password` + `confirmPassword`, bcrypt-hashed before save).
+- Password is collected during registration in the **About Retailer** step — see `retailer-registration.md` for `PATCH /registration/about` (`password` + `confirmPassword`, bcrypt-hashed before save).
 - The OTP-based login endpoints (`/retailer/login/send-otp`, `/retailer/login/verify-otp`) still exist unchanged.
 - `resetToken` is a JWT signed with `JWT_ACCESS_SECRET`, payload `{ mobile, purpose: "password-reset" }`, expiry `10m`.
+- Legacy users without a password (`hasPassword: false` in current-step — see `retailer-registration.md`): `login-with-password` returns 403 "Password not set for this account" — they can use forgot-password (OTP → reset) or OTP login to regain access.

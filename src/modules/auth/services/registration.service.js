@@ -961,6 +961,7 @@ const getCurrentRegistrationStep = async (params = {}) => {
   // If mobile is provided, find user by mobile
   if (mobile) {
     user = await User.findOne({ mobile })
+      .select("+password")
       .populate('shop.category', 'name')
       .populate('shop.propertyType', 'name')
       .populate('businessProofType', 'name')
@@ -968,6 +969,7 @@ const getCurrentRegistrationStep = async (params = {}) => {
   } else {
     // Otherwise, find by userId
     user = await User.findById(userId)
+      .select("+password")
       .populate('shop.category', 'name')
       .populate('shop.propertyType', 'name')
       .populate('businessProofType', 'name')
@@ -992,6 +994,7 @@ const getCurrentRegistrationStep = async (params = {}) => {
     outletId,
     adminApproved: user.adminApproved,
     eKYCStatus,
+    hasPassword: !!user.password,
 
     // All filled information
     filledData: {
