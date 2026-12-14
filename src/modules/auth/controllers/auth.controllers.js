@@ -1083,7 +1083,7 @@ const getRetailerKycDetailsController = asyncHandler(async (req, res) => {
     );
   }
 
-  const data = await getRetailerKycDetailsService(retailerId);
+  const data = await getRetailerKycDetailsService(retailerId, req.user?.email || null);
   return res.status(200).json(
     ApiResponse.success(
       data,

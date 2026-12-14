@@ -1844,19 +1844,30 @@ const updateRetailerProfileService = async (retailerId, body = {}, files = {}) =
   };
 };
 
-const getRetailerKycDetailsService = async (retailerId) => {
+const getRetailerKycDetailsService = async (retailerId, fallbackEmail = null) => {
   if (!retailerId) {
     const error = new Error("Retailer ID is required");
     error.statusCode = 400;
     throw error;
   }
 
-  const retailer = await User.findById(retailerId)
+  let retailer = await User.findById(retailerId)
     .select("-refreshTokens -devices -__v")
     .populate("shop.category", "name")
     .populate("shop.propertyType", "name")
     .populate("businessProofType", "name")
     .populate("AepsEkyc");
+
+  // Fallback: some tokens carry a userId that doesn't resolve (e.g. issued
+  // before the user doc was committed). Try the email claim from the JWT.
+  if (!retailer && fallbackEmail) {
+    retailer = await User.findOne({ email: fallbackEmail })
+      .select("-refreshTokens -devices -__v")
+      .populate("shop.category", "name")
+      .populate("shop.propertyType", "name")
+      .populate("businessProofType", "name")
+      .populate("AepsEkyc");
+  }
 
   if (!retailer) {
     const error = new Error("Retailer not found");
