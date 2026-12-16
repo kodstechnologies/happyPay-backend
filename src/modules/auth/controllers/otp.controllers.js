@@ -222,6 +222,7 @@ const verifyOtp = async (req, res, next) => {
     const responseData = {
       user: result.user ? {
         id: result.user._id,
+        _id: result.user._id,
         mobile: result.user.mobile,
         isMobileVerified: result.user.isMobileVerified,
         email: result.user.email,
