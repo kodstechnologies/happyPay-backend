@@ -498,10 +498,8 @@ const completeRetailerLogin = async (user, { fcmToken, deviceId, platform, devic
 
 
 
-  if (!user.roles || user.roles.length === 0) {
-    await user.assignRole("retailer", "Retailer");
-    await user.save();
-    await user.populate([
+  const populateRoles = () =>
+    user.populate([
       {
         path: "roles",
         populate: {
@@ -509,6 +507,23 @@ const completeRetailerLogin = async (user, { fcmToken, deviceId, platform, devic
         },
       },
     ]);
+
+  if (!user.roles || user.roles.length === 0) {
+    await user.assignRole("retailer", "Retailer");
+    await user.save();
+    await populateRoles();
+  }
+
+  // Retailers converted to distributors get a distributorId but may have no
+  // distributor Role assigned — ensure the role exists so login responses
+  // and RBAC resolve "distributor" correctly.
+  const hasDistributorRole = (user.roles || []).some(
+    (r) => (typeof r === "string" ? r : r?.slug || r?.name) === "distributor"
+  );
+  if (user.distributorId && !hasDistributorRole) {
+    await user.assignRole("distributor", "Distributor");
+    await user.save();
+    await populateRoles();
   }
 
   const access = resolveUserAccess(user);
