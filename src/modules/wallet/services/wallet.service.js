@@ -702,7 +702,11 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
         providerResponse: providerErrorData(payoutError),
         failureMessage,
       });
-      throw ApiError.badRequest(failureMessage);
+      const linkInProgressError = ApiError.badRequest(failureMessage);
+      linkInProgressError.isProviderError = true;
+      linkInProgressError.providerData = providerErrorData(payoutError);
+      linkInProgressError.providerResponse = providerErrorData(payoutError);
+      throw linkInProgressError;
     }
 
     txnid = generate15CharTxnId("TXN");
