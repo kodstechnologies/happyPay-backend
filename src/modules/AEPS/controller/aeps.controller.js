@@ -39,6 +39,60 @@ import { sendWalletTransferNotification } from "../../notifications/services/not
 import Transaction from "../../transaction/model/transaction.model.js";
 import Wallet from "../../wallet/model/wallet.model.js";
 
+const readAepsProviderMessage = (error) => {
+  const providerData = error?.providerData || error?.response?.data || error?.data;
+  let actualMessage =
+    error?.message ||
+    providerData?.msg ||
+    providerData?.message ||
+    providerData?.details?.msg ||
+    providerData?.details?.message;
+
+  if (typeof actualMessage === "object" && actualMessage !== null) {
+    try {
+      actualMessage = Object.values(actualMessage).flat().filter(Boolean).join(", ");
+    } catch {
+      actualMessage = JSON.stringify(actualMessage);
+    }
+  }
+
+  return {
+    providerData,
+    actualMessage,
+    lowerMessage: typeof actualMessage === "string" ? actualMessage.toLowerCase() : "",
+  };
+};
+
+const isStaleReferenceKeyMessage = (lowerMessage) => {
+  const msg = String(lowerMessage || "");
+  return (
+    msg.includes("reference key expired") ||
+    msg.includes("referencekey expired") ||
+    msg.includes("reference key is expired") ||
+    msg.includes("ref key expired") ||
+    msg.includes("expired reference") ||
+    msg.includes("invalid reference") ||
+    msg.includes("invalid ref key") ||
+    msg.includes("reference key is invalid") ||
+    msg.includes("referencekey is invalid") ||
+    msg.includes("invalid referencekey")
+  );
+};
+
+const extractProviderReferenceKey = (payload) => {
+  const fields = extractProviderEkycFields(payload);
+  if (fields.referenceKey) return fields.referenceKey;
+  return (
+    payload?.referenceKey ||
+    payload?.reference_key ||
+    payload?.refKey ||
+    payload?.data?.referenceKey ||
+    payload?.data?.reference_key ||
+    payload?.data?.refKey ||
+    null
+  );
+};
+
 /* ==============================
    Get Retailer KYC Details Controller
 ============================== */
@@ -1269,20 +1323,35 @@ const cashWithdrawController = async (req, res) => {
     // ───────────────────────────────────────────────────────────────────────
 
     const userId = req.user?.userId || req.user?._id || req.user?.id || req.body?.userId;
-    const resolvedReferenceKey =
-      Number(amount) > 4000
-        ? await resolveAepsReferenceKey({
-            userId,
-            outletId: outlet_id,
-            providedReferenceKey: referenceKey,
-          })
-        : referenceKey;
+    const isHighAmount = Number(amount) > 4000;
+
+    // Amounts above ₹4,000 must use the OTP session referenceKey from txnOtp.
+    // Do not silently substitute a stale eKYC key from DB if the client sent the OTP key.
+    let resolvedReferenceKey = referenceKey || null;
+    if (isHighAmount) {
+      resolvedReferenceKey = await resolveAepsReferenceKey({
+        userId,
+        outletId: outlet_id,
+        providedReferenceKey: referenceKey,
+      });
+
+      if (!resolvedReferenceKey) {
+        return res.status(400).json(
+          ApiResponse.error(
+            "OTP session reference key is missing. Please request OTP again and retry the withdrawal.",
+            null,
+            null,
+            400
+          )
+        );
+      }
+    }
 
     const txnid = generate15CharTxnId("TXN")
     // Prepare payload for provider API
     const payload = {
       outlet_id,
-      ...(resolvedReferenceKey ? { referenceKey: resolvedReferenceKey } : { referenceKey }),
+      ...(resolvedReferenceKey ? { referenceKey: resolvedReferenceKey } : {}),
       txnid,
       latitude,
       longitude,
@@ -1426,6 +1495,17 @@ const cashWithdrawController = async (req, res) => {
   } catch (error) {
     console.error("Cash Withdraw Error:", error);
 
+    const parsedError = readAepsProviderMessage(error);
+    const isHighAmountFail = Number(req.body?.amount || 0) > 4000;
+    const staleRefKey = isStaleReferenceKeyMessage(parsedError.lowerMessage);
+    const clientMessage =
+      isHighAmountFail && staleRefKey
+        ? "OTP session expired. Please request a new OTP and retry the withdrawal."
+        : parsedError.actualMessage ||
+          error.response?.data?.message ||
+          error.message ||
+          "Failed to complete cash withdrawal";
+
     // Best-effort: record a failed transaction when the provider call throws
     // (provider FAILED responses are thrown as errors upstream).
     try {
@@ -1445,8 +1525,8 @@ const cashWithdrawController = async (req, res) => {
               ? `•••• •••• ${String(req.body.aadhaar).slice(-4)}`
               : undefined,
           },
-          description: `AEPS Cash Withdrawal of ₹${failAmount.toFixed(2)} - Failed: ${error?.response?.data?.message || error?.message || "Provider error"}`,
-          failureReason: error?.response?.data?.message || error?.message || "Provider error",
+          description: `AEPS Cash Withdrawal of ₹${failAmount.toFixed(2)} - Failed: ${clientMessage}`,
+          failureReason: clientMessage,
           providerStatus: error?.response?.data?.status || error?.providerData?.status || null,
         });
       }
@@ -1458,9 +1538,7 @@ const cashWithdrawController = async (req, res) => {
       .status(error.statusCode || error.response?.status || 500)
       .json(
         ApiResponse.error(
-          error.response?.data?.message ||
-          error.message ||
-          "Failed to complete cash withdrawal",
+          clientMessage,
           error.response?.data || error.providerData || null,
           null,
           error.statusCode || error.response?.status || 500
@@ -1505,7 +1583,7 @@ const sendOtpController = async (req, res) => {
       );
     }
 
-    const resolvedReferenceKey = await resolveAepsReferenceKey({
+    let resolvedReferenceKey = await resolveAepsReferenceKey({
       userId,
       outletId: outlet_id,
       providedReferenceKey: referenceKey,
@@ -1526,21 +1604,49 @@ const sendOtpController = async (req, res) => {
 
     console.log("Send OTP Payload:", payload);
 
-    // Call provider API
-    const result = await sendOtp(payload);
+    let result;
+    try {
+      result = await sendOtp(payload);
+    } catch (otpError) {
+      const parsed = readAepsProviderMessage(otpError);
+      if (!isStaleReferenceKeyMessage(parsed.lowerMessage)) {
+        throw otpError;
+      }
+
+      console.log("[AEPS SendOtp] Stored referenceKey expired/invalid — refreshing via doEkyc and retrying");
+      const freshKey = await resolveAepsReferenceKey({
+        userId,
+        outletId: outlet_id,
+        providedReferenceKey: null,
+        forceRefresh: true,
+      });
+
+      if (!freshKey || freshKey === resolvedReferenceKey) {
+        throw otpError;
+      }
+
+      resolvedReferenceKey = freshKey;
+      payload.referenceKey = freshKey;
+      console.log("Send OTP retry payload with fresh referenceKey:", payload);
+      result = await sendOtp(payload);
+    }
 
     console.log("Send OTP Response:", result);
 
-    const providerRefKey =
-      result?.referenceKey ||
-      result?.reference_key ||
-      result?.refKey ||
-      result?.data?.referenceKey ||
-      result?.data?.reference_key ||
-      result?.data?.refKey ||
-      null;
+    // Prefer the OTP-session key returned by txnOtp. Falling back to the old
+    // eKYC key causes "reference key expired" on the subsequent cash-withdraw.
+    const providerRefKey = extractProviderReferenceKey(result);
+    const sessionReferenceKey = providerRefKey || resolvedReferenceKey || null;
 
-    const sessionReferenceKey = resolvedReferenceKey || providerRefKey || null;
+    if (sessionReferenceKey && userId) {
+      await persistAepsEkycState({
+        userId,
+        outletId: outlet_id,
+        referenceKey: sessionReferenceKey,
+      }).catch((persistErr) =>
+        console.error("[AEPS SendOtp] Failed to persist OTP session referenceKey:", persistErr?.message || persistErr)
+      );
+    }
 
     // Always surface the session referenceKey so the client can reuse it for
     // the subsequent cash-withdraw call (> ₹4000).
