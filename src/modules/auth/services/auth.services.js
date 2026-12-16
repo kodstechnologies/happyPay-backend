@@ -1239,6 +1239,8 @@ export {
 };
 
 
+import { resolveBankForPayout } from "../../bankMaster/services/bankMaster.service.js";
+
 const getRetailerDetailsService = async (retailerId, registrationStatus) => {
   if (!retailerId) {
     const error = new Error("Retailer ID is required");
@@ -1278,6 +1280,35 @@ const getRetailerDetailsService = async (retailerId, registrationStatus) => {
     throw error;
   }
 
+  // Attach the payout bank_code to each bank — stored bank_code wins,
+  // otherwise resolve it from BankMaster via bankMasterId (same logic as
+  // the settlement bank-info endpoint).
+  const rawBanks = Array.isArray(retailer.banks) ? retailer.banks : [];
+  const bankCodeMap = {};
+  const idsToResolve = rawBanks
+    .filter((b) => b?.bankMasterId && !b?.bank_code)
+    .map((b) => String(b.bankMasterId));
+  if (idsToResolve.length > 0) {
+    const results = await Promise.allSettled(
+      idsToResolve.map((id) => resolveBankForPayout(id))
+    );
+    results.forEach((result, idx) => {
+      if (result.status === "fulfilled" && result.value?.bankCode) {
+        bankCodeMap[idsToResolve[idx]] = result.value.bankCode;
+      }
+    });
+  }
+  const banksWithCode = rawBanks.map((b) => {
+    const obj = typeof b?.toObject === "function" ? b.toObject() : { ...b };
+    const bmId = obj.bankMasterId ? String(obj.bankMasterId) : "";
+    return {
+      ...obj,
+      bank_code: obj.bank_code || (bmId && bankCodeMap[bmId]) || "",
+    };
+  });
+  const primaryBank =
+    banksWithCode.find((b) => b.isPrimary) || banksWithCode[0] || null;
+
   return {
     id: retailer._id,
     retailerId: retailer.retailerId || null,
@@ -1315,9 +1346,9 @@ const getRetailerDetailsService = async (retailerId, registrationStatus) => {
     shopLocationPhoto: retailer.shopLocationPhoto,
     businessProofType: retailer.businessProofType,
     businessProofDocument: retailer.businessProofDocument,
-    banks: retailer.banks || [],
+    banks: banksWithCode,
     pendingBanks: retailer.pendingBanks || [],
-    primaryBank: retailer.banks?.find((b) => b.isPrimary) || retailer.banks?.[0] || null,
+    primaryBank,
     outletId: retailer.AepsEkyc?.outletId || null,
     eKYCStatus: retailer.AepsEkyc?.eKYCStatus || null,
     referenceKey: retailer.AepsEkyc?.referenceKey || null,
