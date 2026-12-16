@@ -19,12 +19,36 @@ const sanitizeBody = (body) => {
   return clean;
 };
 
-const persistErrorLog = (req, statusCode, message, response, error) => {
+const persistErrorLog = async (req, statusCode, message, response, error) => {
   try {
     const u = req.user || {};
     const role =
       u.roleName ||
       (u.adminId ? "admin" : u.distributorId ? "distributor" : u.retailerId || u.userId ? "retailer" : "guest");
+
+    // JWTs don't always carry mobile/name (admin tokens never do, retailer
+    // tokens only after the auth-middleware enrichment). Fall back to a DB
+    // lookup so the admin UI can always show who triggered the error.
+    let userName = u.fullName || u.name || "";
+    let userMobile = u.mobile || u.phone || "";
+    let userEmail = u.email || "";
+    const lookupId = u.userId || u.adminId || u.retailerId || u.id || null;
+    if (lookupId && (!userMobile || !userName)) {
+      try {
+        const [{ default: User }, { default: Admin }] = await Promise.all([
+          import("../modules/auth/model/user.model.js"),
+          import("../modules/admin/model/Admin.model.js"),
+        ]);
+        const doc =
+          (await User.findById(lookupId).select("fullName name mobile email").lean()) ||
+          (await Admin.findById(lookupId).select("name mobile email").lean());
+        if (doc) {
+          userName = userName || doc.fullName || doc.name || "";
+          userMobile = userMobile || doc.mobile || "";
+          userEmail = userEmail || doc.email || "";
+        }
+      } catch { /* lookup is best-effort */ }
+    }
     const providerResponse =
       error?.providerData ||
       error?.providerInitResponse ||
@@ -34,9 +58,9 @@ const persistErrorLog = (req, statusCode, message, response, error) => {
     ApiErrorLog.create({
       userId: u.userId || u.retailerId || u.id || null,
       adminId: u.adminId || null,
-      userName: u.fullName || u.name || "",
-      userMobile: u.mobile || u.phone || "",
-      userEmail: u.email || "",
+      userName,
+      userMobile,
+      userEmail,
       role,
       method: req.method,
       url: req.originalUrl || req.url,
@@ -127,7 +151,7 @@ const errorMiddleware = (error, req, res, next) => {
     ...(env.NODE_ENV === "development" && statusCode >= 500 && { stack: error.stack }),
   };
 
-  persistErrorLog(req, statusCode, message, response, error);
+  void persistErrorLog(req, statusCode, message, response, error);
 
   return res.status(statusCode).json(response);
 };

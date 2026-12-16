@@ -52,6 +52,14 @@ const authMiddleware = async (req, res, next) => {
     if (decoded.userId) {
       const user = await User.findById(decoded.userId);
       if (user) {
+        // Enrich req.user with profile fields (mobile/name) so downstream
+        // logging (e.g. API error logs) can display them — the JWT itself
+        // only carries userId/email/roles.
+        req.user.mobile = user.mobile || decoded.mobile || "";
+        req.user.phone = user.mobile || decoded.phone || "";
+        req.user.fullName = user.fullName || user.name || decoded.fullName || "";
+        req.user.name = user.fullName || user.name || decoded.name || "";
+
         if (user.status === "blocked") {
           return res.status(403).json({
             success: false,

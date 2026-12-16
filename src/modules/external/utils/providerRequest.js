@@ -50,7 +50,7 @@ const checkProviderError = (data) => {
   return null;
 };
 
-const postProviderForm = async (path, payload = {}) => {
+const postProviderForm = async (path, payload = {}, config = {}) => {
   try {
     const form = new FormData();
 
@@ -68,6 +68,7 @@ const postProviderForm = async (path, payload = {}) => {
 
     const response = await providerClient.post(path, form, {
       headers: form.getHeaders(),
+      timeout: config.timeout,
     });
 
     console.log(`[PROVIDER API RESPONSE] Path: ${path} | Status: ${response.status}`, response.data);

@@ -645,6 +645,21 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
   const providerErrorData = (error) =>
     error?.data || error?.providerData || error?.meta || null;
 
+  // Surface upstream provider failures distinctly so the client can show
+  // "Provider error: <reason>" instead of a generic internal message.
+  const asProviderError = (error, fallbackMessage) => {
+    const rawMessage = error?.message || fallbackMessage;
+    const err = new Error(`Provider error: ${rawMessage}`);
+    err.statusCode =
+      error?.statusCode && error.statusCode >= 400 && error.statusCode < 600
+        ? error.statusCode
+        : 502;
+    err.isProviderError = true;
+    err.providerData = providerErrorData(error);
+    err.providerResponse = providerErrorData(error);
+    return err;
+  };
+
   let providerResponse;
   try {
     providerResponse = await payoutSettlement(providerPayload);
@@ -654,7 +669,7 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
         providerResponse: providerErrorData(payoutError),
         failureMessage: payoutError?.message || "Settlement payout failed. Please try again.",
       });
-      throw payoutError;
+      throw asProviderError(payoutError, "Settlement payout failed. Please try again.");
     }
 
     console.log("[PAYOUT] Settlement account is not linked at the provider. Linking it now.");
@@ -675,7 +690,7 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
           providerResponse: providerErrorData(linkError),
           failureMessage: `Settlement account linking failed: ${linkError?.message || "please try again"}`,
         });
-        throw linkError;
+        throw asProviderError(linkError, "Settlement account linking failed. Please try again.");
       }
       console.log("[PAYOUT] Settlement account is already linked:", linkError.message);
     }
@@ -701,7 +716,7 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
         providerResponse: providerErrorData(retryError),
         failureMessage,
       });
-      throw ApiError.badRequest(failureMessage);
+      throw asProviderError(retryError, "Settlement payout failed. Please try again.");
     }
   }
 

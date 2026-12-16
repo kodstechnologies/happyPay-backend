@@ -408,9 +408,13 @@ const onboardMerchantService = async (userId) => {
   if (!onboardPayload.aadhaar) throw fail(400, "Retailer Aadhaar number is missing in database");
 
   let providerResult;
+  const onboardStart = Date.now();
+  console.log(`[ONBOARD] Calling provider merchant onboarding for user ${userId} at ${new Date().toISOString()}`);
   try {
     providerResult = await onboardMerchant(onboardPayload);
+    console.log(`[ONBOARD] Provider call completed in ${Date.now() - onboardStart}ms — status: ${providerResult?.status || providerResult?.msg || "unknown"}`);
   } catch (error) {
+    console.error(`[ONBOARD] Provider call failed after ${Date.now() - onboardStart}ms:`, error?.message);
     const rawStatus =
       error.statusCode ||
       error.response?.status ||

@@ -165,7 +165,7 @@ const verifyBiometric = doEkyc;
 
 // for AEPS5
 const onboardMerchant = (payload) =>
-  postProviderForm(PROVIDER_ROUTES.aeps.onboard, payload);
+  postProviderForm(PROVIDER_ROUTES.aeps.onboard, payload, { timeout: 60000 });
 
 // bbps services
 const billercategories = () =>
