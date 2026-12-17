@@ -295,6 +295,17 @@ const merchantRegistrationService = async ({ userId, overrides = {}, clientIp = 
     district:        String(overrides.district || shopAddress.districtName || shopAddress.city || "").trim(),
   };
 
+  // Debug: log the exact outbound payload + flag empty fields (provider
+  // returns "Decryption failed" when it receives empty/unexpected values)
+  const emptyFields = Object.entries(payload)
+    .filter(([, v]) => v === "" || v === null || v === undefined)
+    .map(([k]) => k);
+  console.log("========== [merchantRegistration Outbound Payload] ==========");
+  console.log(JSON.stringify(payload, null, 2));
+  if (emptyFields.length) {
+    console.warn(`[merchantRegistration] EMPTY FIELDS sent to provider: ${emptyFields.join(", ")}`);
+  }
+
   return await merchantRegistration(payload);
 };
 

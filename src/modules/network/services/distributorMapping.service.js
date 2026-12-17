@@ -24,6 +24,21 @@ export const getDistributorMappingOverview = async () => {
     mappings.map((m) => [String(m.retailerId), String(m.distributorId)])
   );
 
+  // Distributors referenced by active mappings must appear even if the
+  // user doc lacks a distributorId field — otherwise their mapped
+  // retailers become invisible (excluded from unassigned AND nested lists).
+  const mappedDistributorIds = [...new Set(mappings.map((m) => String(m.distributorId)))];
+  const knownDistributorIds = new Set(distributors.map((d) => String(d._id)));
+  const missingDistributorIds = mappedDistributorIds.filter(
+    (id) => !knownDistributorIds.has(id) && mongoose.Types.ObjectId.isValid(id)
+  );
+  if (missingDistributorIds.length) {
+    const extra = await User.find({ _id: { $in: missingDistributorIds } })
+      .select(userSelect)
+      .lean();
+    distributors.push(...extra);
+  }
+
   const retailerIds = [...mappingByRetailer.keys()];
   const mappedRetailers = retailerIds.length
     ? await User.find({ _id: { $in: retailerIds } }).select(userSelect).lean()
