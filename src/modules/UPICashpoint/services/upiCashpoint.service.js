@@ -366,7 +366,8 @@ const sellerOnboardingService = async (payload = {}, clientIp = "") => {
 
   const externalPayload = {
     osVersion: String(osVersion).trim(),
-    osType: String(osType).trim(),
+    // Provider only accepts ANDROID | IOS | IPADOS | WEB (uppercase)
+    osType: String(osType).trim().toUpperCase(),
     appVersion: String(appVersion).trim(),
     deviceFingerprint: String(deviceFingerprint).trim(),
     ipaddress: String(ipaddress || clientIp || "127.0.0.1").trim(),
