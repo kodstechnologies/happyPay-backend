@@ -401,6 +401,24 @@ const merchantEkycService = async ({ merchantId, pidData } = {}) => {
     throw fail(400, "Registration OTP must be verified before completing eKYC");
   }
 
+  // Debug: log pidData shape (never log the full XML — it's huge and contains
+  // encrypted biometric data). Helps diagnose "Invalid Wadh"/"token already used".
+  const pidStr = typeof pidData === "string" ? pidData : "";
+  const pidDocCount = (pidStr.match(/<PidData/g) || []).length;
+  console.log("========== [merchantEkyc pidData Debug] ==========");
+  console.log({
+    merchantId: String(merchantId).trim(),
+    eKYCStatus: upiEkyc.eKYCStatus || null,
+    otpVerified: upiEkyc.otpVerified === true,
+    pidType: typeof pidData,
+    pidLength: pidStr.length,
+    pidDocCount,
+    startsWithXml: pidStr.trimStart().startsWith("<?xml"),
+    startsWithPidData: pidStr.trimStart().startsWith("<PidData"),
+    head: pidStr.slice(0, 120),
+    tail: pidStr.slice(-120),
+  });
+
   const externalPayload = {
     merchantId: String(merchantId).trim(),
     pidData: typeof pidData === "string" ? pidData.trim() : pidData,
