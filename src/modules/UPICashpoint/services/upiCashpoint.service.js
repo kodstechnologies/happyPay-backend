@@ -381,6 +381,9 @@ const sellerOnboardingService = async (payload = {}, clientIp = "") => {
     merchantrefid: resolvedRefId,
   };
 
+  console.log("========== [sellerOnboarding provider payload] ==========");
+  console.log(JSON.stringify(externalPayload, null, 2));
+
   const result = await merchantRegistrationOnboarding(externalPayload);
 
   if (isSuccessResult(result)) {
