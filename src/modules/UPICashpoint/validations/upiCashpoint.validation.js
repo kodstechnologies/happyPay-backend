@@ -112,6 +112,8 @@ const sellerOnboardingSchema = Joi.object({
   longitude: longitudeRule,
   latitude: latitudeRule,
   merchantId: merchantIdRule,
+  merchantRefId: Joi.string().trim().optional().allow(""),
+  merchantrefid: Joi.string().trim().optional().allow(""),
 });
 
 const merchantRegistrationSchema = Joi.object({

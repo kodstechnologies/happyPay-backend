@@ -362,6 +362,8 @@ const sellerOnboardingService = async (payload = {}, clientIp = "") => {
     throw fail(400, "Merchant eKYC must be completed before seller onboarding");
   }
 
+  const resolvedRefId = String(payload.merchantRefId || payload.merchantrefid || generate15CharTxnId("MREF")).trim();
+
   const externalPayload = {
     osVersion: String(osVersion).trim(),
     osType: String(osType).trim(),
@@ -371,6 +373,11 @@ const sellerOnboardingService = async (payload = {}, clientIp = "") => {
     longitude: String(longitude).trim(),
     latitude: String(latitude).trim(),
     merchantId: String(merchantId).trim(),
+    // Provider requires a unique "merchant ref id" per seller-onboarding call.
+    // Accept an explicit one, otherwise generate a fresh ID each attempt.
+    // Both casings sent since the provider's exact field name is undocumented.
+    merchantRefId: resolvedRefId,
+    merchantrefid: resolvedRefId,
   };
 
   const result = await merchantRegistrationOnboarding(externalPayload);
