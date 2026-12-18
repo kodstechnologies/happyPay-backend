@@ -237,6 +237,9 @@ const sellerOnboardingController = asyncHandler(async (req, res) => {
   );
 });
 
+//test
+
+
 /**
  * Controller for Merchant eKYC
  * Strictly uses only merchantId and pidData
