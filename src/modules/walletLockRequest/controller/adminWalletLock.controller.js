@@ -41,7 +41,7 @@ export const lockUserWalletController = asyncHandler(async (req, res) => {
         lockReason: reason.trim(),
       },
     },
-    { new: true, upsert: true, setDefaultsOnInsert: true }
+    { returnDocument: "after", upsert: true, setDefaultsOnInsert: true }
   );
 
   // Create a lock request record for audit trail
@@ -100,7 +100,7 @@ export const unlockUserWalletController = asyncHandler(async (req, res) => {
         lockReason: null,
       },
     },
-    { new: true, upsert: true, setDefaultsOnInsert: true }
+    { returnDocument: "after", upsert: true, setDefaultsOnInsert: true }
   );
 
   // Update the latest approved lock request with unlock notes

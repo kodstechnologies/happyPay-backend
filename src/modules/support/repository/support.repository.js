@@ -133,7 +133,7 @@ const assignTicket = async (ticketId, adminId) => {
       status: "in_progress",
     },
     {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     }
   )
@@ -156,7 +156,7 @@ const updateTicketStatus = async (ticketId, status) => {
     { ticketNumber: ticketId },
     updateData,
     {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     }
   )

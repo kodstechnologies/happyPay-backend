@@ -135,10 +135,10 @@ const findRetailerById = (id) =>
     .lean();
 
 const updateRetailerKyc = (id, kycData) =>
-  User.findByIdAndUpdate(id, kycData, { new: true });
+  User.findByIdAndUpdate(id, kycData, { returnDocument: "after" });
 
 const updateRetailerAccountStatus = (id, updateData) =>
-  User.findByIdAndUpdate(id, updateData, { new: true })
+  User.findByIdAndUpdate(id, updateData, { returnDocument: "after" })
     .select(RETAILER_PROJECTION)
     .lean();
 

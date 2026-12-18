@@ -15,7 +15,7 @@ const getBannerById = async (id) => {
 };
 
 const updateBanner = async (id, updateData) => {
-  return await Banner.findByIdAndUpdate(id, updateData, { new: true, runValidators: true });
+  return await Banner.findByIdAndUpdate(id, updateData, { returnDocument: "after", runValidators: true });
 };
 
 const deleteBanner = async (id) => {

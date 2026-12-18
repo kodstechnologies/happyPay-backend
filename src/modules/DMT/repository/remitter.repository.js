@@ -46,7 +46,7 @@ export const upsertRemitter = async ({
     },
     {
       upsert: true,
-      new: true,
+      returnDocument: "after",
       setDefaultsOnInsert: true,
     }
   );
@@ -61,7 +61,7 @@ export const updateRemitterEkycStatus = async (mobile, status = "COMPLETED") => 
   return await Remitter.findOneAndUpdate(
     { mobile: String(mobile).trim() },
     { $set: { eKyc: status } },
-    { new: true }
+    { returnDocument: "after" }
   );
 };
 

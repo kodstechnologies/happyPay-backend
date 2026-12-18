@@ -83,7 +83,7 @@ const updateLastLogin = async (userId) => {
       lastLoginAt: new Date(),
     },
     {
-      new: true,
+      returnDocument: "after",
     }
   );
 };
@@ -105,7 +105,7 @@ const addRefreshToken = async (
       },
     },
     {
-      new: true,
+      returnDocument: "after",
     }
   );
 };
@@ -215,7 +215,7 @@ const removeRefreshToken = async ({
       },
     },
     {
-      new: true,
+      returnDocument: "after",
     }
   );
 };
@@ -238,7 +238,7 @@ const deactivateDevice = async (userId, deviceId) => {
       },
     },
     {
-      new: true,
+      returnDocument: "after",
     }
   );
 };
@@ -256,7 +256,7 @@ const updateKycStatusToPending = async (userId) => {
       kycRejectionReason: "",
     },
     {
-      new: true,
+      returnDocument: "after",
     }
   );
 };

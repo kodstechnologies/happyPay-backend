@@ -91,7 +91,7 @@ export const updateFundRequestBankService = async (id, patch = {}) => {
   const doc = await FundRequestBank.findByIdAndUpdate(
     id,
     { $set: update },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   );
 
   if (!doc) throw fail(404, "Fund request bank record not found");

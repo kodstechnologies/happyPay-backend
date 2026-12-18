@@ -114,7 +114,7 @@ class WalletLockRequestRepository {
     return await WalletLockRequest.findByIdAndUpdate(
       id,
       { $set: updateData },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     )
       .populate("userId", "firstName lastName email mobile retailerId")
       .populate("reviewedBy", "firstName lastName email");

@@ -54,7 +54,7 @@ const findOnePlan = async (query = {}, projection = null) => {
 };
 
 const updatePlan = async (id, updateData) => {
-  return await Plan.findByIdAndUpdate(id, updateData, { new: true, runValidators: true });
+  return await Plan.findByIdAndUpdate(id, updateData, { returnDocument: "after", runValidators: true });
 };
 
 const deletePlan = async (id) => {

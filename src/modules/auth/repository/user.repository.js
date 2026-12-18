@@ -139,7 +139,7 @@ const updateUser = async (userId, updateData) => {
   return await User.findByIdAndUpdate(
     userId,
     { $set: updateData },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   );
 };
 

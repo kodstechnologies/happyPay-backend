@@ -32,7 +32,7 @@ const markOtpVerified = async (otpId) => {
       isVerified: true,
     },
     {
-      new: true,
+      returnDocument: "after",
     }
   );
 };
@@ -44,7 +44,7 @@ const incrementAttempts = async (otpId) => {
       $inc: { attempts: 1 },
     },
     {
-      new: true,
+      returnDocument: "after",
     }
   );
 };

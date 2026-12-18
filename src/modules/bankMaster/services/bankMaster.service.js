@@ -73,7 +73,7 @@ export const syncBankMasterService = async () => {
             lastSyncedAt: new Date(),
           },
         },
-        { upsert: true, new: true, setDefaultsOnInsert: true }
+        { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
       );
 
       if (result) {
@@ -112,7 +112,7 @@ export const syncBankMasterService = async () => {
             lastSyncedAt: new Date(),
           },
         },
-        { upsert: true, new: true, setDefaultsOnInsert: true }
+        { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
       );
 
       if (result) {
@@ -217,7 +217,7 @@ export const updateBankService = async (id, patch = {}) => {
   const updated = await BankMaster.findByIdAndUpdate(
     id,
     { $set: update },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   );
 
   if (!updated) {

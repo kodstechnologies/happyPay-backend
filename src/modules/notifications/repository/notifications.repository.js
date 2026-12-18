@@ -61,7 +61,7 @@ const markAsRead = async ({
       readAt: new Date(),
     },
     {
-      new: true,
+      returnDocument: "after",
     }
   );
 };
@@ -94,7 +94,7 @@ const updateFcmStatus = async ({
       sentAt: new Date(),
     },
     {
-      new: true,
+      returnDocument: "after",
     }
   );
 };

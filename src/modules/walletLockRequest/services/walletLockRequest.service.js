@@ -235,7 +235,7 @@ export const approveWalletLockRequest = async (id, adminId, adminNotes = null) =
             lockReason: walletLockRequest.reason,
           },
         },
-        { new: true, upsert: true, setDefaultsOnInsert: true }
+        { returnDocument: "after", upsert: true, setDefaultsOnInsert: true }
       );
     } catch (walletError) {
       console.error("Failed to lock wallet:", walletError);
@@ -335,7 +335,7 @@ export const unlockWallet = async (id, adminId, adminNotes = null) => {
             lockReason: null,
           },
         },
-        { new: true, upsert: true, setDefaultsOnInsert: true }
+        { returnDocument: "after", upsert: true, setDefaultsOnInsert: true }
       );
     } catch (walletError) {
       console.error("Failed to unlock wallet:", walletError);

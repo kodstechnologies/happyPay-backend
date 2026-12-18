@@ -76,7 +76,7 @@ const updateById = async (Model, id, data) => {
     id,
     data,
     {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     }
   );

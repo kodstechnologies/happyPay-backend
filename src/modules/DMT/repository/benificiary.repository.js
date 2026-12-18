@@ -60,7 +60,7 @@ export const upsertBeneficiary = async ({
     const updated = await Benificiary.findByIdAndUpdate(
       existing._id,
       { $set: updateFields },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     return { beneficiary: updated, isNew: false };

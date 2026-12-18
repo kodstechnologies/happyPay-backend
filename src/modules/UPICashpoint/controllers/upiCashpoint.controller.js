@@ -350,7 +350,7 @@ const confirmPaymentController = asyncHandler(async (req, res) => {
   const txn = await UpiTransaction.findOneAndUpdate(
     { txnid: String(txnid).trim(), status: "INITIATED" },
     { status: "PAID" },
-    { new: true }
+    { returnDocument: "after" }
   );
 
   if (!txn) {
