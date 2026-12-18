@@ -59,12 +59,13 @@ const MAX_BANK_ACCOUNTS = 5;
 const findDuplicateBankAccount = (bankLists, { accountNumber, ifscCode }, excludeId) => {
   const acc = String(accountNumber || "").trim();
   const ifsc = String(ifscCode || "").trim().toUpperCase();
+  const exId = excludeId == null ? null : String(excludeId);
   if (!acc || !ifsc) return null;
 
   for (const list of bankLists) {
     const match = (list || []).find(
       (b) =>
-        (!excludeId || !b._id || b._id.toString() !== excludeId) &&
+        (!exId || !b._id || b._id.toString() !== exId) &&
         String(b.accountNumber || "").trim() === acc &&
         String(b.ifscCode || "").trim().toUpperCase() === ifsc
     );
