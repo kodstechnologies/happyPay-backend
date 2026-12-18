@@ -685,8 +685,11 @@ const updateAboutDetails = async (body = {}, files = {}) => {
 
   // Process form data (all already validated by Joi)
   const firstName = body.firstName;
+  const middleName = body.middleName || "";
   const lastName = body.lastName;
-  const fullName = body.fullName || `${firstName} ${lastName}`.trim();
+  const fullName =
+    body.fullName ||
+    `${firstName} ${middleName} ${lastName}`.replace(/\s+/g, " ").trim();
   const dob = body.dob || body.dateOfBirth;
   const parsedDob = toDateOnly(dob);
 
@@ -695,6 +698,7 @@ const updateAboutDetails = async (body = {}, files = {}) => {
 
   // Update user data
   user.firstName = firstName.trim();
+  if (body.middleName !== undefined) user.middleName = middleName.trim();
   user.lastName = lastName.trim();
   user.fullName = fullName.trim();
   user.dateOfBirth = new Date(parsedDob);
@@ -1025,6 +1029,7 @@ const getCurrentRegistrationStep = async (params = {}) => {
 
       // Personal/About details
       firstName: user.firstName || null,
+      middleName: user.middleName || null,
       lastName: user.lastName || null,
       fullName: user.fullName || null,
       fatherName: user.fatherName || null,

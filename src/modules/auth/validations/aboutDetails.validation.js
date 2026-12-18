@@ -33,6 +33,17 @@ const aboutDetailsSchema = Joi.object({
       "string.max": "First name must not exceed 100 characters",
     }),
 
+  middleName: Joi.string()
+    .trim()
+    .min(1)
+    .max(100)
+    .allow("")
+    .optional()
+    .messages({
+      "string.min": "Middle name must be at least 1 character",
+      "string.max": "Middle name must not exceed 100 characters",
+    }),
+
   lastName: Joi.string()
     .trim()
     .min(1)

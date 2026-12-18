@@ -886,7 +886,7 @@ const getDownlineRetailersController = asyncHandler(async (req, res) => {
   const [users, total] = await Promise.all([
     User.find(query)
       .select(
-        "fullName firstName lastName mobile email panNumber status adminApproved registrationStatus currentRegistrationStep shop createdAt aadhaarVerified aadhaarNumber isMobileVerified isEmailVerified selfie gender maritalStatus educationalQualification dateOfBirth fatherName motherName retailerId distributorId aadhaarConsent outletId"
+        "fullName firstName middleName lastName mobile email panNumber status adminApproved registrationStatus currentRegistrationStep shop createdAt aadhaarVerified aadhaarNumber isMobileVerified isEmailVerified selfie gender maritalStatus educationalQualification dateOfBirth fatherName motherName retailerId distributorId aadhaarConsent outletId"
       )
       .sort(sortOption)
       .skip(skip)
@@ -909,6 +909,7 @@ const getDownlineRetailersController = asyncHandler(async (req, res) => {
       retailerId: u.retailerId || null,
       distributorId: u.distributorId || null,
       firstName: u.firstName || null,
+      middleName: u.middleName || null,
       lastName: u.lastName || null,
       fullName: u.fullName || null,
       name: u.fullName || u.shop?.name || "Retailer",

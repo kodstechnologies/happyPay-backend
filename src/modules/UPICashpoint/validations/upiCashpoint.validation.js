@@ -139,6 +139,7 @@ const merchantRegistrationSchema = Joi.object({
   fathername: Joi.string().trim().optional(),
   mothername: Joi.string().trim().optional(),
   firstname: Joi.string().trim().optional(),
+  middlename: Joi.string().trim().optional(),
   lastname: Joi.string().trim().optional(),
   dob: Joi.string().trim().optional(),
   email: Joi.string().trim().email().optional().messages({

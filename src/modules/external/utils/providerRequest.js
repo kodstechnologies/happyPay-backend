@@ -82,6 +82,8 @@ const postProviderForm = async (path, payload = {}, config = {}) => {
     return response.data;
   } catch (error) {
     console.error(`[PROVIDER API ERROR] Path: ${path} | Error:`, error?.response?.data || error?.message || error);
+    error.providerRoute = path;
+    error.providerUrl = `${providerClient.defaults.baseURL || ""}${path}`;
     if (error?.response?.data) {
       const errData = error.response.data;
       let rawMsg = errData.msg || errData.message || errData.error;
@@ -117,6 +119,8 @@ const getProvider = async (path, config = {}) => {
     return response.data;
   } catch (error) {
     console.error(`[PROVIDER GET ERROR] Path: ${path} | Error:`, error?.response?.data || error?.message || error);
+    error.providerRoute = path;
+    error.providerUrl = `${providerClient.defaults.baseURL || ""}${path}`;
     if (error?.response?.data) {
       const errData = error.response.data;
       let rawMsg = errData.msg || errData.message || errData.error;

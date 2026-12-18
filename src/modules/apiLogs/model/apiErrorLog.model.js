@@ -24,6 +24,8 @@ const apiErrorLogSchema = new mongoose.Schema(
 
     // Upstream provider response (if the failure came from an external API)
     providerResponse: { type: mongoose.Schema.Types.Mixed, default: null },
+    providerRoute: { type: String, default: "" }, // e.g. /api/public/upi/ekyc
+    providerUrl: { type: String, default: "" },   // full URL incl. base
 
     stack: { type: String, default: "" },
   },

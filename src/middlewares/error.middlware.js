@@ -71,6 +71,8 @@ const persistErrorLog = async (req, statusCode, message, response, error) => {
       requestBody: sanitizeBody(req.body),
       apiResponse: response,
       providerResponse,
+      providerRoute: String(error?.providerRoute || "").slice(0, 300),
+      providerUrl: String(error?.providerUrl || "").slice(0, 500),
       stack: String(error?.stack || "").slice(0, 4000),
     }).catch(() => {});
   } catch {

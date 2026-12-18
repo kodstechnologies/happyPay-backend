@@ -262,6 +262,7 @@ const merchantRegistrationService = async ({ userId, overrides = {}, clientIp = 
     fathername:      lettersOnly(overrides.fathername || retailer.fatherName || ""),
     mothername:      lettersOnly(resolvedMothername),
     firstname:       lettersOnly(overrides.firstname || derivedFirstname || ""),
+    middlename:      lettersOnly(overrides.middlename || retailer.middleName || ""),
     lastname:        lettersOnly(overrides.lastname  || derivedLastname  || ""),
     dob:             String(resolvedDob).trim(),
     email:           String(overrides.email  || retailer.email  || "").trim(),

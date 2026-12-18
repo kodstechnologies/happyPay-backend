@@ -187,6 +187,11 @@ const userSchema = new mongoose.Schema(
       trim: true,
     },
 
+    middleName: {
+      type: String,
+      trim: true,
+    },
+
     lastName: {
       type: String,
       trim: true,

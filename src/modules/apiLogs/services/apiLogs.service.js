@@ -20,6 +20,8 @@ export const listApiErrorLogs = async ({ page = 1, limit = 20, search = "", stat
       { userName: rx },
       { userMobile: rx },
       { userEmail: rx },
+      { providerRoute: rx },
+      { providerUrl: rx },
     ];
   }
 
