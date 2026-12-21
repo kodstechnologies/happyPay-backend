@@ -43,6 +43,7 @@ import {
 
 import { checkEmailOtpVerified } from "../repository/emailOtp.repository.js";
 import sendSMS from "../../../utils/sendSMS.js";
+import { MTALKZ_LOGIN_OTP_TEMPLATE_ID } from "../../../config/index.js";
 import Wallet from "../../wallet/model/wallet.model.js";
 
 /**
@@ -275,8 +276,8 @@ const sendRetailerLoginOtp = async ({ mobile }) => {
 
   // Try to send SMS with the generated OTP
   try {
-    const message = `Your OTP for HappyPay login is ${otp}. Do not share this with anyone. Valid for 5 minutes.`;
-    await sendSMS(normalizedMobile, message);
+    const message = `Your OTP for Login is ${otp} valid for 5 minutes. Please do not share this with anyone else.- AYYAAND PAY`;
+    await sendSMS(normalizedMobile, message, MTALKZ_LOGIN_OTP_TEMPLATE_ID || undefined);
     console.log(`[RETAILER LOGIN OTP] SMS sent successfully to ${normalizedMobile} with OTP: ${otp}`);
   } catch (smsError) {
     console.error(`[RETAILER LOGIN OTP] SMS sending failed for ${normalizedMobile}:`, smsError.message);
