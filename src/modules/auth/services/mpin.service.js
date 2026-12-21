@@ -51,7 +51,6 @@ export const sendMpinOtpService = async (userId) => {
   try {
     const message = `Your HappyPay MPIN verification OTP is ${otp}. Do not share this with anyone. Valid for 5 minutes.`;
     await sendSMS(mobile, message);
-    console.log(`[MPIN OTP] SMS sent successfully to ${maskMobile(mobile)}`);
   } catch (smsError) {
     console.error(`[MPIN OTP] SMS sending failed for ${maskMobile(mobile)}:`, smsError.message);
     const error = new Error("Failed to send OTP SMS. Please try again.");

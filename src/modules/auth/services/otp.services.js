@@ -32,7 +32,6 @@ import {
     try {
       const message = `Your OTP for HappyPay verification is ${otp}. Do not share this with anyone. Valid for 5 minutes.`;
       await sendSMS(mobile, message);
-      console.log(`[OTP] SMS sent successfully to ${mobile} with OTP: ${otp}`);
     } catch (smsError) {
       console.error(`[OTP] SMS sending failed for ${mobile}:`, smsError.message);
       const error = new Error("Failed to send OTP SMS. Please try again.");
@@ -50,7 +49,6 @@ import {
   
   const verifyOtp = async (mobile, otp, distributorId = null) => {
     const otpRecord = await findLatestOtp(mobile);
-    console.log("otp is ",otp)
     if (!otpRecord) {
       throw new Error("OTP not found or expired");
     }

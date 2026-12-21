@@ -278,7 +278,6 @@ const sendRetailerLoginOtp = async ({ mobile }) => {
   try {
     const message = `Your OTP for Login is ${otp} valid for 5 minutes. Please do not share this with anyone else.- AYYAAND PAY`;
     await sendSMS(normalizedMobile, message, MTALKZ_LOGIN_OTP_TEMPLATE_ID || undefined);
-    console.log(`[RETAILER LOGIN OTP] SMS sent successfully to ${normalizedMobile} with OTP: ${otp}`);
   } catch (smsError) {
     console.error(`[RETAILER LOGIN OTP] SMS sending failed for ${normalizedMobile}:`, smsError.message);
     const error = new Error("Failed to send OTP SMS. Please try again.");
@@ -2194,7 +2193,6 @@ const sendRetailerMobileUpdateOtp = async ({ userId, newMobile, currentMobile })
   try {
     const message = `Your OTP for HappyPay mobile number update is ${otp}. Do not share this with anyone. Valid for 5 minutes.`;
     await sendSMS(normalizedMobile, message);
-    console.log(`[MOBILE UPDATE OTP] SMS sent successfully to ${normalizedMobile} with OTP: ${otp}`);
   } catch (smsError) {
     console.error(`[MOBILE UPDATE OTP] SMS sending failed for ${normalizedMobile}:`, smsError.message);
     const error = new Error("Failed to send OTP SMS. Please try again.");
@@ -2316,7 +2314,6 @@ const sendRetailerEmailUpdateOtp = async ({ userId, newEmail }) => {
   try {
     const { sendEmailOtp } = await import("./emailOtp.service.js");
     await sendEmailOtp(normalizedEmail);
-    console.log(`[EMAIL UPDATE OTP] Email sent successfully to ${normalizedEmail} with OTP: ${otp}`);
   } catch (emailError) {
     console.error(`[EMAIL UPDATE OTP] Email sending failed for ${normalizedEmail}:`, emailError.message);
     const error = new Error("Failed to send OTP email. Please try again.");

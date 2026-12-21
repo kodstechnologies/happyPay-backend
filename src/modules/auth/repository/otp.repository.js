@@ -1,8 +1,6 @@
 import Otp from "../model/otp.model.js";
 
 const createOtp = async (mobile, otp, expiresAt, role = "retailer", passwordHash = null) => {
-  console.log("Creating OTP", mobile, otp, expiresAt, role);
-
   return await Otp.create({
     mobile,
     otp: String(otp),

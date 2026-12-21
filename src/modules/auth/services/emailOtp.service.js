@@ -45,13 +45,6 @@ const sendEmailOtp = async (email) => {
     expiresAt,
   });
 
-  // Log email and OTP for all requests (for testing/debugging)
-  console.log(`\n======================================================`);
-  console.log(`[EMAIL OTP] Email: ${email}`);
-  console.log(`[EMAIL OTP] OTP: ${otp}`);
-  console.log(`[EMAIL OTP] Expires at: ${expiresAt.toISOString()}`);
-  console.log(`======================================================\n`);
-
   try {
     await transporter.sendMail({
       from: env.SMTP_FROM || `"HappyPay" <${env.SMTP_USER}>`,
@@ -116,7 +109,6 @@ const sendEmailOtp = async (email) => {
       </html>
     `,
     });
-    console.log(`[EMAIL OTP] Email sent successfully to ${email}`);
   } catch (mailError) {
     console.error("[EMAIL OTP] Failed to send OTP email via SMTP:", mailError.message);
 

@@ -64,8 +64,6 @@ const sendSMS = async (
 
         const result = response.data;
 
-        console.log("mTalkz SMS Response:", result);
-
         // Check provider response
         if (result?.status !== "OK") {
             throw new Error(
