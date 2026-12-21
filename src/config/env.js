@@ -30,6 +30,10 @@ const env = {
     RAZORPAY_KEY_SECRET: process.env.RAZORPAY_KEY_SECRET,
     SMS_AUTH_KEY: process.env.SMS_AUTH_KEY,
     SMS_SENDERID: process.env.SMS_SENDERID,
+    MTALKZ_API_KEY: process.env.MTALKZ_API_KEY,
+    MTALKZ_SENDER_ID: process.env.MTALKZ_SENDER_ID,
+    MTALKZ_PE_ID: process.env.MTALKZ_PE_ID,
+    MTALKZ_TEMPLATE_ID: process.env.MTALKZ_TEMPLATE_ID,
     // Settlement payout webhook
     PAYOUT_WEBHOOK_SECRET: process.env.PAYOUT_WEBHOOK_SECRET || "",
 }

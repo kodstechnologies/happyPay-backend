@@ -138,7 +138,7 @@ router.post(
 router.post(
   "/retailer/forgot-password/verify-otp",
   verifyForgotPasswordOtp
-);
+);  
 
 router.post(
   "/retailer/forgot-password/reset",

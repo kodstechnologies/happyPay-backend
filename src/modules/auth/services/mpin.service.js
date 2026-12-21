@@ -1,5 +1,6 @@
 import bcrypt from "bcrypt";
 import User from "../model/user.model.js";
+import sendSMS from "../../../utils/sendSMS.js";
 import {
   createOtp,
   findLatestOtp,
@@ -48,6 +49,17 @@ export const sendMpinOtpService = async (userId) => {
   await deletePreviousOtps(mobile);
   await createOtp(mobile, otp, expiresAt);
 
+  try {
+    const message = `Your HappyPay MPIN verification OTP is ${otp}. Do not share this with anyone. Valid for 5 minutes.`;
+    await sendSMS(mobile, message);
+    console.log(`[MPIN OTP] SMS sent successfully to ${maskMobile(mobile)}`);
+  } catch (smsError) {
+    console.error(`[MPIN OTP] SMS sending failed for ${maskMobile(mobile)}:`, smsError.message);
+    const error = new Error("Failed to send OTP SMS. Please try again.");
+    error.statusCode = 500;
+    throw error;
+  }
+
   return {
     success: true,
     message: `OTP sent successfully to registered mobile ${maskMobile(mobile)}`,
@@ -81,7 +93,7 @@ const verifyMpinOtpInternal = async (mobile, candidateOtp) => {
     throw error;
   }
 
-  const isTestOtp = process.env.NODE_ENV === "development" && normalizedOtp === "1234";
+  const isTestOtp = process.env.NODE_ENV === "development" && normalizedOtp === "8649";
   const isMatch = otpRecord.otp === normalizedOtp || isTestOtp;
 
   if (!isMatch) {
