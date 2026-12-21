@@ -50,7 +50,9 @@ const authMiddleware = async (req, res, next) => {
 
     // Check if user is blocked or suspended
     if (decoded.userId) {
-      const user = await User.findById(decoded.userId);
+      const user = await User.findById(decoded.userId)
+        .select("mobile fullName name status isActive AepsEkyc outletId referenceKey")
+        .populate("AepsEkyc", "outletId referenceKey");
       if (user) {
         // Enrich req.user with profile fields (mobile/name) so downstream
         // logging (e.g. API error logs) can display them — the JWT itself
@@ -59,6 +61,26 @@ const authMiddleware = async (req, res, next) => {
         req.user.phone = user.mobile || decoded.phone || "";
         req.user.fullName = user.fullName || user.name || decoded.fullName || "";
         req.user.name = user.fullName || user.name || decoded.name || "";
+
+        // Enrich with AEPS/DMT outlet credentials. These live on the
+        // AepsEkyc subdocument (or top-level user fields), not in the JWT,
+        // so controllers like DMT/BBPS that require outletid would 401
+        // without this.
+        const resolvedOutletId =
+          user.outletId ||
+          user.outletid ||
+          user.AepsEkyc?.outletId ||
+          user.AepsEkyc?.outletid ||
+          decoded.outletId ||
+          decoded.outletid ||
+          "";
+        req.user.outletId = resolvedOutletId;
+        req.user.outletid = resolvedOutletId;
+        req.user.referenceKey =
+          user.referenceKey ||
+          user.AepsEkyc?.referenceKey ||
+          decoded.referenceKey ||
+          "";
 
         if (user.status === "blocked") {
           return res.status(403).json({

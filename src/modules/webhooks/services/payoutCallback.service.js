@@ -226,9 +226,15 @@ export const processPayoutCallbackService = async (callbackBody = {}) => {
     `[PAYOUT_CALLBACK] Matched. internalTxnId=${internalTxnId} currentStatus=${txn.status}`
   );
 
-  // 3. Idempotency guard: terminal states must not be overwritten
+  // 3. Idempotency guard: terminal states must not be overwritten,
+  //    EXCEPT success → failed: providers can flip an approved payout to
+  //    FAILED later (bank host rejection). That must refund the wallet.
   const terminalStates = ["success", "failed", "reversed"];
   if (terminalStates.includes(txn.status)) {
+    if (txn.status === "success" && internalStatus === "failed") {
+      return await _processReversal(txn, callbackBody, { utr, operatorId, rawStatus });
+    }
+
     logger.warn(
       `[PAYOUT_CALLBACK] Duplicate callback for terminal transaction. ` +
       `internalTxnId=${internalTxnId} currentStatus=${txn.status} incomingStatus=${internalStatus}. Ignoring.`
@@ -597,6 +603,165 @@ const _processFailed = async (txn, callbackBody, { utr, operatorId, rawStatus })
     status: "failed",
     transactionId: internalTxnId,
     message: `Payout failed – ₹${netDebitAmount.toFixed(2)} hold released, amount available in wallet`,
+    failureReason,
+    ack: "ok",
+  };
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// REVERSAL handler — provider flips a SUCCESSFUL payout to FAILED
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * A payout that was finalized as SUCCESS (wallet already debited) later
+ * receives a FAILED callback — e.g. bank host rejected the transfer after
+ * initial approval. We credit netDebitAmount back to the wallet, mark the
+ * original transaction "reversed", and write an RFD audit entry.
+ */
+const _processReversal = async (txn, callbackBody, { utr, operatorId, rawStatus }) => {
+  const internalTxnId = txn.transactionId;
+  const netDebitAmount = Number(txn.netDebitAmount || txn.amount || 0);
+
+  logger.info(
+    `[PAYOUT_CALLBACK] Processing REVERSAL (success→failed). internalTxnId=${internalTxnId} refunding ₹${netDebitAmount}`
+  );
+
+  const failureReason =
+    callbackBody.failure_reason ||
+    callbackBody.error_message ||
+    callbackBody.error ||
+    callbackBody.msg ||
+    callbackBody.message ||
+    "Provider reversed a previously successful payout";
+
+  const session = await mongoose.startSession();
+  let retailerUserId;
+  let balanceAfter;
+
+  try {
+    await session.withTransaction(async () => {
+      // Re-verify the txn is still "success" inside the transaction —
+      // guards against concurrent callbacks.
+      const txnInSession = await Transaction.findOne({
+        _id: txn._id,
+        status: "success",
+      }).session(session);
+
+      if (!txnInSession) {
+        const err = new Error("ALREADY_PROCESSED");
+        err.code = "ALREADY_PROCESSED";
+        throw err;
+      }
+
+      const wallet = await Wallet.findById(txn.wallet).session(session);
+      if (!wallet) {
+        throw new Error("Wallet not found");
+      }
+
+      const balanceBefore = Number(wallet.balance || 0);
+      wallet.balance = Math.round((balanceBefore + netDebitAmount) * 100) / 100;
+      balanceAfter = wallet.balance;
+      await wallet.save({ session });
+
+      retailerUserId = wallet.user ? String(wallet.user) : null;
+
+      logger.info(
+        `[PAYOUT_CALLBACK] Reversal wallet credit. balance: ${balanceBefore}→${balanceAfter}`
+      );
+
+      // Refund audit entry — real credit this time.
+      const refundTxn = new Transaction({
+        wallet: wallet._id,
+        type: "credit",
+        amount: netDebitAmount,
+        balanceBefore,
+        balanceAfter,
+        service: "PAYOUT",
+        transactionId: generate15CharTxnId("RFD"),
+        status: "reversed",
+        description: `Refund for reversed payout (Ref: ${internalTxnId}). ${failureReason}`,
+        commissionEarned: 0,
+        charges: 0,
+        payee: txn.payee || {},
+      });
+      await refundTxn.save({ session });
+
+      // Mark original transaction as reversed with the provider's final payload
+      await Transaction.findByIdAndUpdate(
+        txn._id,
+        {
+          $set: {
+            status: "reversed",
+            providerStatus: rawStatus,
+            providerCallbackPayload: callbackBody,
+            callbackReceivedAt: new Date(),
+            failureReason,
+            balanceAfter,
+            ...(utr ? { utr } : {}),
+            ...(operatorId ? { operatorId } : {}),
+          },
+        },
+        { session }
+      );
+    });
+  } catch (err) {
+    if (err.code === "ALREADY_PROCESSED" || err.message === "ALREADY_PROCESSED") {
+      logger.warn(`[PAYOUT_CALLBACK] Concurrent REVERSAL – already processed. internalTxnId=${internalTxnId}`);
+      return {
+        processed: false,
+        status: "reversed",
+        transactionId: internalTxnId,
+        message: "Already processed",
+        ack: "duplicate",
+      };
+    }
+    logger.error(`[PAYOUT_CALLBACK] REVERSAL processing error. internalTxnId=${internalTxnId} error=${err.message}`);
+    throw err;
+  } finally {
+    session.endSession();
+  }
+
+  // Notify retailer of the refund (best-effort, outside session)
+  if (retailerUserId && netDebitAmount > 0) {
+    try {
+      const { sendWalletTransferNotification } = await import(
+        "../../notifications/services/notification.services.js"
+      );
+      await sendWalletTransferNotification({
+        recipientId: retailerUserId,
+        type: "WALLET_CREDIT",
+        title: "Settlement Reversed & Refunded",
+        body: `₹${netDebitAmount.toFixed(2)} has been refunded to your wallet. Your settlement (Ref: ${internalTxnId}) was reversed by the provider. Reason: ${failureReason}`,
+        data: {
+          service: "PAYOUT",
+          serviceName: "Settlement Refund",
+          amount: String(netDebitAmount),
+          transactionId: internalTxnId,
+          status: "reversed",
+          screen: "TRANSACTIONS",
+        },
+      });
+      logger.info(`[PAYOUT_CALLBACK] Reversal notification sent. userId=${retailerUserId} amount=₹${netDebitAmount}`);
+    } catch (notifErr) {
+      logger.error(`[PAYOUT_CALLBACK] Failed to send reversal notification. error=${notifErr.message}`);
+    }
+
+    _emitSocketEvent(retailerUserId, "payout:status", {
+      transactionId: internalTxnId,
+      status: "reversed",
+      amount: netDebitAmount,
+      failureReason,
+      balanceAfter,
+    });
+  }
+
+  logger.info(`[PAYOUT_CALLBACK] REVERSAL complete. internalTxnId=${internalTxnId} refunded=₹${netDebitAmount}`);
+
+  return {
+    processed: true,
+    status: "reversed",
+    transactionId: internalTxnId,
+    message: `Payout reversed by provider – ₹${netDebitAmount.toFixed(2)} refunded to wallet`,
     failureReason,
     ack: "ok",
   };
