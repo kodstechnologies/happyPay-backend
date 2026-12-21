@@ -19,6 +19,7 @@ import { generateAccessToken, generateRefreshToken } from "../../../utils/jwt.js
 import { resolveUserAccess } from "../../../utils/rbac.js";
 import env from "../../../config/env.js";
 import { saveAepsEkyc } from "../../AEPS/repository/aeps.repository.js";
+import { resolveOutletCredentials } from "../../../utils/resolveOutletCredentials.js";
 import "../../AEPS/model/aepsEkyc.model.js";
 import { validatePincode } from "./pincode.service.js";
 import DistributorMapping from "../../network/model/distributorMapping.model.js";
@@ -888,6 +889,7 @@ const updateBankDetailsAndOnboard = async (body = {}) => {
   // (e.g. /retailer/kyc-pending) immediately after registration.
   let accessToken = null;
   let refreshToken = null;
+  let outletId = null;
   try {
     await user.populate({
       path: "roles",
@@ -895,12 +897,15 @@ const updateBankDetailsAndOnboard = async (body = {}) => {
     });
 
     const access = resolveUserAccess(user);
-    const ekyc =
-      user.AepsEkyc && typeof user.AepsEkyc === "object"
-        ? user.AepsEkyc
-        : null;
-    const outletId = ekyc?.outletId || null;
-    const referenceKey = ekyc?.referenceKey || null;
+    const outletCreds = await resolveOutletCredentials({
+      userId: user._id,
+      userDoc: user,
+    });
+    outletId = outletCreds.outletId || null;
+    const referenceKey = outletCreds.referenceKey || null;
+    const ekycStatus =
+      (user.AepsEkyc && typeof user.AepsEkyc === "object" && user.AepsEkyc.eKYCStatus) ||
+      "PENDING";
 
     accessToken = generateAccessToken({
       userId: user._id.toString(),
@@ -909,7 +914,7 @@ const updateBankDetailsAndOnboard = async (body = {}) => {
       outletid: outletId,
       outletId,
       referenceKey,
-      eKYCStatus: ekyc?.eKYCStatus || "PENDING",
+      eKYCStatus: ekycStatus,
       roles: access.roles,
       permissions: access.permissions,
     });
@@ -936,7 +941,7 @@ const updateBankDetailsAndOnboard = async (body = {}) => {
 
   return {
     userId: user._id,
-    outletId: user.AepsEkyc?.outletId || null,
+    outletId: outletId || user.AepsEkyc?.outletId || null,
     user: buildRetailerResponse(user),
     registrationStatus: user.registrationStatus,
     currentRegistrationStep: user.currentRegistrationStep,

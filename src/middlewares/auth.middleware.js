@@ -1,5 +1,6 @@
 import { verifyAccessToken } from "../utils/jwt.js";
 import User from "../modules/auth/model/user.model.js";
+import { resolveOutletCredentials } from "../utils/resolveOutletCredentials.js";
 
 const parseCookieToken = (req) => {
   if (!req.headers.cookie) return null;
@@ -63,24 +64,18 @@ const authMiddleware = async (req, res, next) => {
         req.user.name = user.fullName || user.name || decoded.name || "";
 
         // Enrich with AEPS/DMT outlet credentials. These live on the
-        // AepsEkyc subdocument (or top-level user fields), not in the JWT,
+        // AepsEkyc record (or legacy user fields), not reliably on the JWT,
         // so controllers like DMT/BBPS that require outletid would 401
         // without this.
-        const resolvedOutletId =
-          user.outletId ||
-          user.outletid ||
-          user.AepsEkyc?.outletId ||
-          user.AepsEkyc?.outletid ||
-          decoded.outletId ||
-          decoded.outletid ||
-          "";
-        req.user.outletId = resolvedOutletId;
-        req.user.outletid = resolvedOutletId;
-        req.user.referenceKey =
-          user.referenceKey ||
-          user.AepsEkyc?.referenceKey ||
-          decoded.referenceKey ||
-          "";
+        const outletCreds = await resolveOutletCredentials({
+          userId: user._id,
+          userDoc: user,
+          jwtOutletId: decoded.outletId || decoded.outletid || "",
+          jwtReferenceKey: decoded.referenceKey || "",
+        });
+        req.user.outletId = outletCreds.outletId;
+        req.user.outletid = outletCreds.outletId;
+        req.user.referenceKey = outletCreds.referenceKey;
 
         if (user.status === "blocked") {
           return res.status(403).json({

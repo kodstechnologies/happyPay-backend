@@ -22,19 +22,62 @@ import {
   processServiceWalletTransaction,
 } from "../../wallet/services/wallet.service.js";
 import { calculateTransactionPricing } from "../../pricing/services/pricingEngine.service.js";
+import { resolveOutletCredentials } from "../../../utils/resolveOutletCredentials.js";
+import { onboardMerchantService } from "../../AEPS/services/aeps.service.js";
 
-const getAuthFields = (user) => {
-  const outletid = user?.outletid || user?.outletId ;
-  const referenceKey = user?.referenceKey ||" BQXXFJeYaKfVh8OZhKDBMEofllxIpAqbHGKW1+It8USaOGfFXXU7FNSReycNR8ce";
-  
-  if (!outletid) throw ApiError.unauthorized("Outlet ID is missing from user session.");
-  if (!referenceKey) throw ApiError.unauthorized("Reference Key is missing from user session.");
-  
+const clean = (value) => String(value ?? "").trim();
+
+const getAuthFields = async (user) => {
+  const userId = user?.userId || user?._id || user?.id;
+  let outletid = clean(user?.outletid || user?.outletId);
+  let referenceKey = clean(user?.referenceKey);
+
+  if ((!outletid || !referenceKey) && userId) {
+    const creds = await resolveOutletCredentials({
+      userId,
+      jwtOutletId: outletid,
+      jwtReferenceKey: referenceKey,
+    });
+    outletid = outletid || clean(creds.outletId);
+    referenceKey = referenceKey || clean(creds.referenceKey);
+  }
+
+  // Approved retailers can reach DMT before AEPS onboarding finished.
+  // Create the merchant outlet on demand so provider calls have an outletid.
+  if (!outletid && userId) {
+    const onboarded = await onboardMerchantService(userId);
+    outletid = clean(onboarded?.outletId);
+    referenceKey = referenceKey || clean(onboarded?.referenceKey);
+
+    const creds = await resolveOutletCredentials({
+      userId,
+      jwtOutletId: outletid,
+      jwtReferenceKey: referenceKey,
+    });
+    outletid = outletid || clean(creds.outletId);
+    referenceKey = referenceKey || clean(creds.referenceKey);
+  }
+
+  if (user) {
+    user.outletid = outletid;
+    user.outletId = outletid;
+    if (referenceKey) user.referenceKey = referenceKey;
+  }
+
+  if (!outletid) {
+    throw ApiError.badRequest(
+      "Outlet ID is missing. Complete AEPS merchant onboarding before using DMT."
+    );
+  }
+  if (!referenceKey) {
+    throw ApiError.unauthorized("Reference Key is missing from user session.");
+  }
+
   return { outletid, referenceKey };
 };
 
 export const getRemitterDetailsController = asyncHandler(async (req, res) => {
-  const authFields = getAuthFields(req.user);
+  const authFields = await getAuthFields(req.user);
   const payload = { 
     ...authFields,
     ...req.query, 
@@ -57,7 +100,7 @@ console.log("result===========", result);
 });
 
 export const registerRemitterController = asyncHandler(async (req, res) => {
-  const authFields = getAuthFields(req.user);
+  const authFields = await getAuthFields(req.user);
   const payload = {
     ...authFields,
     ...req.body,
@@ -74,7 +117,7 @@ export const registerRemitterController = asyncHandler(async (req, res) => {
 });
 
 export const verifyRemitterOtpController = asyncHandler(async (req, res) => {
-  const authFields = getAuthFields(req.user);
+  const authFields = await getAuthFields(req.user);
   const payload = {
     ...authFields,
     ...req.body,
@@ -91,7 +134,7 @@ export const verifyRemitterOtpController = asyncHandler(async (req, res) => {
 });
 
 export const performRemitterEkycController = asyncHandler(async (req, res) => {
-  const authFields = getAuthFields(req.user);
+  const authFields = await getAuthFields(req.user);
   const payload = {
     mobile: req.body.mobile,
     outletid: req.body?.outletid || req.user?.outletid || req.user?.outletId || authFields.outletid,
@@ -129,7 +172,7 @@ export const performRemitterEkycController = asyncHandler(async (req, res) => {
 export const fetchBeneficiariesController = asyncHandler(async (req, res) => {
   const payload = { 
     ...req.body,
-    ...getAuthFields(req.user)
+    ...await getAuthFields(req.user)
   };
   // fetchBeneficiaries call for get data from provider
   const result = await fetchBeneficiariesService(payload);
@@ -145,7 +188,7 @@ export const fetchBeneficiariesController = asyncHandler(async (req, res) => {
 });
 
 export const verifyBeneficiaryAccountController = asyncHandler(async (req, res) => {
-  const { outletid, referenceKey } = getAuthFields(req.user);
+  const { outletid, referenceKey } = await getAuthFields(req.user);
   const {
     accountNumber,
     bankIfsc,
@@ -176,7 +219,7 @@ export const verifyBeneficiaryAccountController = asyncHandler(async (req, res) 
 });
 
 export const addBeneficiaryController = asyncHandler(async (req, res) => {
-  const { outletid: sessionOutletId, referenceKey } = getAuthFields(req.user);
+  const { outletid: sessionOutletId, referenceKey } = await getAuthFields(req.user);
   const {
     bankId,
     outletid,
@@ -210,7 +253,7 @@ export const addBeneficiaryController = asyncHandler(async (req, res) => {
 });
 
 export const verifyBeneficiaryController = asyncHandler(async (req, res) => {
-  const { outletid: sessionOutletId, referenceKey: sessionRefKey } = getAuthFields(req.user);
+  const { outletid: sessionOutletId, referenceKey: sessionRefKey } = await getAuthFields(req.user);
   const { outletid, referenceKey, beneficiaryId, otp, remitterMobile } = req.body;
 
   const payload = {
@@ -231,7 +274,7 @@ export const verifyBeneficiaryController = asyncHandler(async (req, res) => {
 });
 
 export const deleteBeneficiaryController = asyncHandler(async (req, res) => {
-  const { outletid, referenceKey } = getAuthFields(req.user);
+  const { outletid, referenceKey } = await getAuthFields(req.user);
   const { beneficiaryId, remitterMobile, outletid: bodyOutletId } = req.body;
 
   const payload = {
@@ -251,7 +294,7 @@ export const deleteBeneficiaryController = asyncHandler(async (req, res) => {
 });
 
 export const verifyDeleteBeneficiaryOtpController = asyncHandler(async (req, res) => {
-  const { outletid, referenceKey } = getAuthFields(req.user);
+  const { outletid, referenceKey } = await getAuthFields(req.user);
   const { beneficiaryId, remitterMobile, otp, outletid: bodyOutletId, referenceKey: bodyRefKey } = req.body;
 
   const payload = {
@@ -276,7 +319,7 @@ export const verifyDeleteBeneficiaryOtpController = asyncHandler(async (req, res
 // =============================================================
 
 export const generateTransactionOtpController = asyncHandler(async (req, res) => {
-  const { outletid, referenceKey } = getAuthFields(req.user);
+  const { outletid, referenceKey } = await getAuthFields(req.user);
   const targetMobile = req.body.remitterMobile;
   const targetBeneId = req.body.beneficiaryId;
 
@@ -306,7 +349,7 @@ export const executeTransactionController = asyncHandler(async (req, res) => {
     await verifyWalletBalance(userId, transferAmount);
   }
 
-  const { outletid, referenceKey } = getAuthFields(req.user);
+  const { outletid, referenceKey } = await getAuthFields(req.user);
   const targetMobile = req.body.remitterMobile || req.body.mobile;
   const targetBeneId = req.body.bene_id || req.body.beneficiaryId;
   const targetTxnId = req.body.txnid || req.body.client_ref_id || `DMT_${Date.now()}`;
@@ -406,7 +449,7 @@ export const checkTransactionStatusController = asyncHandler(async (req, res) =>
     ...req.query, 
     ...req.params, 
     ...req.body,
-    ...getAuthFields(req.user)
+    ...await getAuthFields(req.user)
   };
   const result = await checkTransactionStatusService(payload);
 
