@@ -54,8 +54,9 @@ export const sendMpinOtpService = async (userId) => {
     console.log(`[MPIN OTP] SMS sent successfully to ${maskMobile(mobile)}`);
   } catch (smsError) {
     console.error(`[MPIN OTP] SMS sending failed for ${maskMobile(mobile)}:`, smsError.message);
-    console.log(`[MPIN OTP] Using fallback OTP '1234' for ${maskMobile(mobile)}`);
-    otp = "1234";
+    const error = new Error("Failed to send OTP SMS. Please try again.");
+    error.statusCode = 500;
+    throw error;
   }
 
   await createOtp(mobile, otp, expiresAt);
@@ -93,8 +94,7 @@ const verifyMpinOtpInternal = async (mobile, candidateOtp) => {
     throw error;
   }
 
-  const isTestOtp = process.env.NODE_ENV === "development" && normalizedOtp === "8649";
-  const isMatch = otpRecord.otp === normalizedOtp || isTestOtp;
+  const isMatch = otpRecord.otp === normalizedOtp;
 
   if (!isMatch) {
     await incrementAttempts(otpRecord._id);

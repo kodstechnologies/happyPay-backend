@@ -206,16 +206,13 @@ const verifyEmailOtp = async (email, otp, userId = null) => {
   }
 
   if (otpRecord.otp !== otp) {
-    // Check if it's the dummy OTP for testing
-    if (otp !== "1234") {
-      const error = new Error(
-        "Invalid OTP"
-      );
+    const error = new Error(
+      "Invalid OTP"
+    );
 
-      error.statusCode = 400;
+    error.statusCode = 400;
 
-      throw error;
-    }
+    throw error;
   }
 
   // Mark OTP as verified

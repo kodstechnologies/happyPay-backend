@@ -281,9 +281,9 @@ const sendRetailerLoginOtp = async ({ mobile }) => {
     console.log(`[RETAILER LOGIN OTP] SMS sent successfully to ${normalizedMobile} with OTP: ${otp}`);
   } catch (smsError) {
     console.error(`[RETAILER LOGIN OTP] SMS sending failed for ${normalizedMobile}:`, smsError.message);
-    console.log(`[RETAILER LOGIN OTP] Using fallback OTP '8649' for ${normalizedMobile}`);
-    // Fallback to static OTP if SMS fails
-    otp = "8649";
+    const error = new Error("Failed to send OTP SMS. Please try again.");
+    error.statusCode = 500;
+    throw error;
   }
 
   await createOtp(normalizedMobile, otp, expiresAt);
@@ -443,7 +443,7 @@ const verifyRetailerLoginOtp = async ({
     throw error;
   }
 
-  if (otpRecord.otp !== normalizedOtp && normalizedOtp !== "8649") {
+  if (otpRecord.otp !== normalizedOtp) {
     await incrementAttempts(otpRecord._id);
 
     const error = new Error("Invalid OTP");
@@ -680,7 +680,9 @@ const sendForgotPasswordOtp = async ({ mobile }) => {
     await sendSMS(normalizedMobile, message);
   } catch (smsError) {
     console.error(`[FORGOT PASSWORD OTP] SMS sending failed for ${normalizedMobile}:`, smsError.message);
-    otp = "8649"; // fallback for dev
+    const error = new Error("Failed to send OTP SMS. Please try again.");
+    error.statusCode = 500;
+    throw error;
   }
 
   await createOtp(normalizedMobile, otp, expiresAt);
@@ -728,7 +730,7 @@ const verifyForgotPasswordOtp = async ({ mobile, otp }) => {
     error.statusCode = 429;
     throw error;
   }
-  if (otpRecord.otp !== normalizedOtp && normalizedOtp !== "8649") {
+  if (otpRecord.otp !== normalizedOtp) {
     await incrementAttempts(otpRecord._id);
     const error = new Error("Invalid OTP");
     error.statusCode = 401;
@@ -2195,10 +2197,9 @@ const sendRetailerMobileUpdateOtp = async ({ userId, newMobile, currentMobile })
     console.log(`[MOBILE UPDATE OTP] SMS sent successfully to ${normalizedMobile} with OTP: ${otp}`);
   } catch (smsError) {
     console.error(`[MOBILE UPDATE OTP] SMS sending failed for ${normalizedMobile}:`, smsError.message);
-    console.log(`[MOBILE UPDATE OTP] Using fallback OTP '1234' for ${normalizedMobile}`);
-    otp = "1234";
-    user.pendingMobileUpdate.otp = otp;
-    await user.save();
+    const error = new Error("Failed to send OTP SMS. Please try again.");
+    error.statusCode = 500;
+    throw error;
   }
 
   return {
@@ -2243,8 +2244,8 @@ const verifyRetailerMobileUpdateOtp = async ({ userId, otp }) => {
     throw error;
   }
 
-  // Verify OTP (allow backdoor "1234")
-  if (pendingUpdate.otp !== otp && otp !== "1234") {
+  // Verify OTP
+  if (pendingUpdate.otp !== otp) {
     const error = new Error("Invalid OTP");
     error.statusCode = 400;
     throw error;
@@ -2318,10 +2319,9 @@ const sendRetailerEmailUpdateOtp = async ({ userId, newEmail }) => {
     console.log(`[EMAIL UPDATE OTP] Email sent successfully to ${normalizedEmail} with OTP: ${otp}`);
   } catch (emailError) {
     console.error(`[EMAIL UPDATE OTP] Email sending failed for ${normalizedEmail}:`, emailError.message);
-    console.log(`[EMAIL UPDATE OTP] Using fallback OTP '1234' for ${normalizedEmail}`);
-    otp = "1234";
-    user.pendingEmailUpdate.otp = otp;
-    await user.save();
+    const error = new Error("Failed to send OTP email. Please try again.");
+    error.statusCode = 500;
+    throw error;
   }
 
   return {
@@ -2366,8 +2366,8 @@ const verifyRetailerEmailUpdateOtp = async ({ userId, otp }) => {
     throw error;
   }
 
-  // Verify OTP (allow backdoor "1234")
-  if (pendingUpdate.otp !== otp && otp !== "1234") {
+  // Verify OTP
+  if (pendingUpdate.otp !== otp) {
     const error = new Error("Invalid OTP");
     error.statusCode = 400;
     throw error;

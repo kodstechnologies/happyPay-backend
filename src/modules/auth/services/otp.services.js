@@ -35,12 +35,12 @@ import {
       console.log(`[OTP] SMS sent successfully to ${mobile} with OTP: ${otp}`);
     } catch (smsError) {
       console.error(`[OTP] SMS sending failed for ${mobile}:`, smsError.message);
-      console.log(`[OTP] Using fallback OTP '1234' for ${mobile}`);
-      // Fallback to static OTP if SMS fails
-      otp = "1234";
+      const error = new Error("Failed to send OTP SMS. Please try again.");
+      error.statusCode = 500;
+      throw error;
     }
 
-    // Save new OTP with role (either generated or fallback)
+    // Save the dynamically generated OTP
     await createOtp(mobile, otp, expiresAt, role, passwordHash);
 
     return {
@@ -64,8 +64,8 @@ import {
       throw new Error("Maximum OTP attempts exceeded");
     }
 
-    // Wrong OTP - check if entered OTP matches stored OTP OR if it's the universal backdoor "1234"
-    if (otpRecord.otp !== otp && otp !== "1234") {
+    // Wrong OTP - check if entered OTP matches the stored OTP
+    if (otpRecord.otp !== otp) {
       await incrementAttempts(otpRecord._id);
       throw new Error("Invalid OTP");
     }
