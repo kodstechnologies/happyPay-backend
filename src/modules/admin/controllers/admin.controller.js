@@ -17,6 +17,7 @@ import {
   setRetailerAccountStatus,
   listAllTransactionsAdmin,
   listAepsCashWithdrawals,
+  listAepsTfaLogs,
   updateAdminDeviceToken,
   deleteRetailer as deleteRetailerService,
 } from "../services/admin.service.js";
@@ -179,6 +180,20 @@ export const getAepsCashWithdrawals = asyncHandler(async (req, res) => {
   const result = await listAepsCashWithdrawals(req.query);
   return res.status(200).json(
     ApiResponse.success(result, "AEPS cash withdrawals fetched successfully")
+  );
+});
+
+/**
+ * GET /api/admin/aeps/tfa-logs
+ *
+ * Returns paginated AEPS TFA (2FA) verification logs across all retailers,
+ * including raw provider request payload and response.
+ * Query params: status, startDate, endDate, search, page, limit.
+ */
+export const getAepsTfaLogs = asyncHandler(async (req, res) => {
+  const result = await listAepsTfaLogs(req.query);
+  return res.status(200).json(
+    ApiResponse.success(result, "AEPS TFA logs fetched successfully")
   );
 });
 

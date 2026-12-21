@@ -21,6 +21,7 @@ import { findRetailerById, listRetailers, updateRetailerKyc, updateRetailerAccou
 import Wallet from "../../wallet/model/wallet.model.js";
 import Admin from "../../auth/model/Admin.model.js";
 import Transaction from "../../transaction/model/transaction.model.js";
+import TfaLog from "../../AEPS/model/tfaLog.model.js";
 import { getRetailerTransactions } from "../../transaction/service/transaction.service.js";
 import {
   parsePagination,
@@ -960,6 +961,72 @@ const listAepsCashWithdrawals = async (options = {}) => {
   };
 };
 
+// ---------------------------------------------------------------------------
+// Admin: AEPS TFA (2FA) verification logs
+// ---------------------------------------------------------------------------
+
+/**
+ * Returns paginated AEPS TFA verification logs across all retailers,
+ * including the raw provider request payload and response.
+ *
+ * Supported query options: status, startDate, endDate, search, page, limit.
+ * Search matches mobile, name, outletId, aadhaar, device fields.
+ */
+const listAepsTfaLogs = async (options = {}) => {
+  const { page, limit, skip } = parsePagination(options);
+
+  const filter = {};
+
+  if (options.status && options.status !== "ALL") {
+    filter.status = String(options.status).trim().toLowerCase();
+  }
+
+  const createdAtRange = parseDateRange(options.startDate, options.endDate);
+  if (createdAtRange) {
+    filter.createdAt = createdAtRange;
+  }
+
+  const search = typeof options.search === "string" ? options.search.trim() : "";
+  if (search) {
+    const sanitized = escapeRegex(search.slice(0, 100));
+    const regex = new RegExp(sanitized, "i");
+
+    const matchingUsers = await User.find({
+      $or: [{ fullName: regex }, { mobile: regex }, { email: regex }],
+    })
+      .select("_id")
+      .lean();
+
+    filter.$or = [
+      { mobile: regex },
+      { fullName: regex },
+      { outletId: regex },
+      { aadhaar: regex },
+      { deviceName: regex },
+      { deviceMaker: regex },
+      { rdsId: regex },
+      { dpId: regex },
+      ...(matchingUsers.length ? [{ user: { $in: matchingUsers.map((u) => u._id) } }] : []),
+    ];
+  }
+
+  const [logs, total] = await Promise.all([
+    TfaLog.find(filter)
+      .select("-__v")
+      .populate({ path: "user", select: "fullName mobile email" })
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    TfaLog.countDocuments(filter),
+  ]);
+
+  return {
+    transactions: logs,
+    pagination: buildPaginationMetadata(total, page, limit),
+  };
+};
+
 const deleteRetailer = async (id, admin, req) => {
   const retailer = await User.findById(id);
   if (!retailer) {
@@ -1012,6 +1079,7 @@ export {
   setRetailerAccountStatus,
   listAllTransactionsAdmin,
   listAepsCashWithdrawals,
+  listAepsTfaLogs,
   updateAdminDeviceToken,
   deleteRetailer,
 };

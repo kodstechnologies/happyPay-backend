@@ -18,6 +18,7 @@ import {
   updateAccountStatus,
   getAllTransactionsAdmin,
   getAepsCashWithdrawals,
+  getAepsTfaLogs,
   updateDeviceToken,
   getAdminDashboard,
   deleteRetailer,
@@ -76,6 +77,11 @@ router.get("/transactions", authMiddleware, requireAdmin, getAllTransactionsAdmi
 // GET /api/admin/aeps/cash-withdrawals
 // Query: status, startDate, endDate, search, page, limit
 router.get("/aeps/cash-withdrawals", authMiddleware, requireAdmin, getAepsCashWithdrawals);
+
+// AEPS TFA (2FA) verification logs across all retailers (protected)
+// GET /api/admin/aeps/tfa-logs
+// Query: status, startDate, endDate, search, page, limit
+router.get("/aeps/tfa-logs", authMiddleware, requireAdmin, getAepsTfaLogs);
 
 // Distributor-retailer mapping (protected)
 // GET  /api/admin/distributor-mapping

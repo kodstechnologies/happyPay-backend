@@ -37,6 +37,7 @@ import {
 import { calculateTransactionPricing } from "../../pricing/services/pricingEngine.service.js";
 import { sendWalletTransferNotification } from "../../notifications/services/notification.services.js";
 import Transaction from "../../transaction/model/transaction.model.js";
+import TfaLog from "../model/tfaLog.model.js";
 import Wallet from "../../wallet/model/wallet.model.js";
 
 const readAepsProviderMessage = (error) => {
@@ -759,7 +760,62 @@ const verifyTfaController = async (req, res) => {
     }
 
     // Step 5: Verify TFA only when actcode is LOGINREQUIRED
-    const result = await verifyTfa(payload);
+    // Log every provider attempt (payload + response) for the admin TFA logs page.
+    const tfaUserIdForLog = req.user?.userId || req.user?._id || req.user?.id || null;
+    let tfaResult;
+    try {
+      tfaResult = await verifyTfa(payload);
+    } catch (tfaErr) {
+      await TfaLog.create({
+        user: tfaUserIdForLog,
+        mobile: req.user?.mobile || "",
+        fullName: req.user?.fullName || req.user?.name || "",
+        outletId: payload.outlet_id || "",
+        actcode,
+        aadhaar: aadhaar ? `•••• •••• ${String(aadhaar).slice(-4)}` : "",
+        status: "failed",
+        message: tfaErr?.response?.data?.message || tfaErr?.message || "Provider error",
+        requestPayload: payload,
+        providerResponse: tfaErr?.response?.data || tfaErr?.data || null,
+        deviceName: req.body?.deviceName || "",
+        deviceMaker: payload.mi || "",
+        rdsId: payload.rdsId || "",
+        dpId: payload.dpId || "",
+        srno: payload.srno || "",
+        ci: payload.ci || "",
+      }).catch((logErr) => console.error("[TFA] Failed to save TFA error log:", logErr?.message));
+      throw tfaErr;
+    }
+
+    const tfaResultData = tfaResult?.data || tfaResult || {};
+    const tfaFailed =
+      tfaResult?.success === false ||
+      String(tfaResultData?.status || "").toUpperCase() === "FAILED" ||
+      String(tfaResultData?.status || "").toUpperCase() === "ERROR";
+
+    await TfaLog.create({
+      user: tfaUserIdForLog,
+      mobile: req.user?.mobile || "",
+      fullName: req.user?.fullName || req.user?.name || "",
+      outletId: payload.outlet_id || "",
+      actcode,
+      aadhaar: aadhaar ? `•••• •••• ${String(aadhaar).slice(-4)}` : "",
+      status: tfaFailed ? "failed" : "success",
+      message:
+        (typeof tfaResultData?.msg === "string" && tfaResultData.msg) ||
+        (typeof tfaResultData?.message === "string" && tfaResultData.message) ||
+        (tfaFailed ? "TFA verification failed" : "TFA verified successfully"),
+      requestPayload: payload,
+      providerResponse: tfaResult || null,
+      deviceName: req.body?.deviceName || "",
+      deviceMaker: payload.mi || "",
+      rdsId: payload.rdsId || "",
+      dpId: payload.dpId || "",
+      srno: payload.srno || "",
+      ci: payload.ci || "",
+    }).catch((logErr) => console.error("[TFA] Failed to save TFA log:", logErr?.message));
+
+    const result = tfaResult;
 
     // Step 6: Deduct ₹1 from retailer wallet after successful TFA verification
     const userId = req.user?.userId || req.user?._id || req.user?.id;
