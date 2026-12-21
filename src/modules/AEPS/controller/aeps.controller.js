@@ -1420,6 +1420,7 @@ const cashWithdrawController = async (req, res) => {
           description: `AEPS Cash Withdrawal of ₹${withdrawAmount.toFixed(2)} - Failed: ${result?.msg || result?.message || result?.status || "Provider error"}`,
           failureReason: result?.msg || result?.message || result?.status || "Provider error",
           providerStatus: result?.status || null,
+          providerResponse: result || null,
         });
       } catch (recErr) {
         console.error("[AEPS] Failed-withdrawal record error:", recErr?.message || recErr);
@@ -1458,6 +1459,7 @@ const cashWithdrawController = async (req, res) => {
           },
           description: `AEPS Cash Withdrawal of ₹${withdrawAmount.toFixed(2)} from ${bankName}${aadharMasked ? ` (${aadharMasked})` : ""}`,
           status: "success",
+          providerResponse: result || null,
         });
 
         // Send notification about commission earned

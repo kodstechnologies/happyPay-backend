@@ -250,6 +250,7 @@ export const recordFailedServiceTransaction = async ({
   description = "",
   failureReason = null,
   providerStatus = null,
+  providerResponse = null,
   charges = 0,
 }) => {
   if (!userId) return null;
@@ -282,6 +283,7 @@ export const recordFailedServiceTransaction = async ({
     status: "failed",
     failureReason: failureReason || null,
     providerStatus: providerStatus || null,
+    providerInitResponse: providerResponse || null,
     charges: Math.max(0, Math.round(Number(charges || 0) * 100) / 100),
     description:
       description ||
@@ -969,6 +971,7 @@ export const processServiceWalletTransaction = async ({
   status = "success",
   netDebitOverride = null,
   netCreditOverride = null,
+  providerResponse = null,
 }) => {
   if (!userId) {
     throw ApiError.unauthorized("User ID is required for wallet transaction");
@@ -1005,6 +1008,19 @@ export const processServiceWalletTransaction = async ({
       : computedNetDebit;
 
   const resolvedTxnId = String(transactionId || generate15CharTxnId("TXN")).trim();
+
+  // Optional provider response metadata (AEPS/DMT/etc.) stored for admin audit views
+  const providerTxnId =
+    providerResponse?.txnid ||
+    providerResponse?.data?.txnid ||
+    providerResponse?.txn_id ||
+    providerResponse?.data?.txn_id ||
+    providerResponse?.transaction_id ||
+    providerResponse?.data?.transaction_id ||
+    null;
+  const providerStatus = providerResponse
+    ? String(providerResponse?.status || providerResponse?.data?.status || "").toUpperCase() || null
+    : null;
 
   // 1. Idempotency Guard: prevent duplicate debit/credit on network retries
   const existingTxn = await Transaction.findOne({ transactionId: resolvedTxnId });
@@ -1082,6 +1098,9 @@ export const processServiceWalletTransaction = async ({
         },
         service,
         transactionId: resolvedTxnId,
+        providerTxnId,
+        providerStatus,
+        providerInitResponse: providerResponse || null,
         status: status || "success",
         description: description || `${service} ${type === "credit" ? "Credit" : "Debit"} of ₹${numAmount}`,
         commissionEarned: numCommission,
@@ -1180,6 +1199,9 @@ export const processServiceWalletTransaction = async ({
       },
       service,
       transactionId: resolvedTxnId,
+      providerTxnId,
+      providerStatus,
+      providerInitResponse: providerResponse || null,
       status: status || "success",
       description: description || `${service} ${type === "credit" ? "Credit" : "Debit"} of ₹${numAmount}`,
       commissionEarned: numCommission,

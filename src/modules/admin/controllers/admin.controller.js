@@ -16,6 +16,7 @@ import {
   getAdminDistributorSubRetailers,
   setRetailerAccountStatus,
   listAllTransactionsAdmin,
+  listAepsCashWithdrawals,
   updateAdminDeviceToken,
   deleteRetailer as deleteRetailerService,
 } from "../services/admin.service.js";
@@ -164,6 +165,20 @@ export const getAllTransactionsAdmin = asyncHandler(async (req, res) => {
   const result = await listAllTransactionsAdmin(req.query);
   return res.status(200).json(
     ApiResponse.success(result, "Transactions fetched successfully")
+  );
+});
+
+/**
+ * GET /api/admin/aeps/cash-withdrawals
+ *
+ * Returns paginated AEPS cash withdrawal transactions across all retailers,
+ * including the raw provider response. Query params: status, startDate,
+ * endDate, search, page, limit.
+ */
+export const getAepsCashWithdrawals = asyncHandler(async (req, res) => {
+  const result = await listAepsCashWithdrawals(req.query);
+  return res.status(200).json(
+    ApiResponse.success(result, "AEPS cash withdrawals fetched successfully")
   );
 });
 

@@ -17,6 +17,7 @@ import {
   getDistributorSubRetailersAdmin,
   updateAccountStatus,
   getAllTransactionsAdmin,
+  getAepsCashWithdrawals,
   updateDeviceToken,
   getAdminDashboard,
   deleteRetailer,
@@ -70,6 +71,11 @@ router.get("/retailers/:id/sub-retailers", authMiddleware, requireAdmin, getDist
 // GET /api/admin/transactions
 // Query: service, status, type, startDate, endDate, search, page, limit
 router.get("/transactions", authMiddleware, requireAdmin, getAllTransactionsAdmin);
+
+// AEPS cash withdrawal responses across all retailers (protected)
+// GET /api/admin/aeps/cash-withdrawals
+// Query: status, startDate, endDate, search, page, limit
+router.get("/aeps/cash-withdrawals", authMiddleware, requireAdmin, getAepsCashWithdrawals);
 
 // Distributor-retailer mapping (protected)
 // GET  /api/admin/distributor-mapping

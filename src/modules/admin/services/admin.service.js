@@ -24,6 +24,8 @@ import Transaction from "../../transaction/model/transaction.model.js";
 import { getRetailerTransactions } from "../../transaction/service/transaction.service.js";
 import {
   parsePagination,
+  parseDateRange,
+  escapeRegex,
   buildPaginationMetadata,
   buildTransactionFilter,
 } from "../../../utils/queryHelpers.js";
@@ -852,6 +854,112 @@ const listAllTransactionsAdmin = async (options = {}) => {
   };
 };
 
+// ---------------------------------------------------------------------------
+// Admin: AEPS cash withdrawal responses
+// ---------------------------------------------------------------------------
+
+/**
+ * Returns paginated AEPS cash-withdrawal transactions across all retailers,
+ * including the raw provider response stored in `providerInitResponse`.
+ *
+ * Cash withdrawals (both the direct "Cash Withdrawal" and "Bal + Withdrawal"
+ * flows) are recorded as Transaction docs with service="AEPS" and a
+ * description containing "Cash Withdrawal".
+ *
+ * Supported query options (all optional):
+ *   status     — pending | success | failed | reversed
+ *   startDate  — ISO date string (YYYY-MM-DD, inclusive)
+ *   endDate    — ISO date string (YYYY-MM-DD, inclusive)
+ *   search     — matches transactionId, description, payee fields, and
+ *                retailer name/mobile/email (resolved via wallet -> user)
+ *   page       — 1-based page number (default 1)
+ *   limit      — page size, max 100 (default 10)
+ *
+ * @param {Object} options - query-string parameters from the controller
+ * @returns {{ transactions: Object[], pagination: Object }}
+ */
+const listAepsCashWithdrawals = async (options = {}) => {
+  const { page, limit, skip } = parsePagination(options);
+
+  const filter = {
+    service: "AEPS",
+    description: { $regex: /cash withdrawal/i },
+  };
+
+  if (options.status && options.status !== "ALL") {
+    filter.status = String(options.status).trim().toLowerCase();
+  }
+
+  const createdAtRange = parseDateRange(options.startDate, options.endDate);
+  if (createdAtRange) {
+    filter.createdAt = createdAtRange;
+  }
+
+  const search = typeof options.search === "string" ? options.search.trim() : "";
+  if (search) {
+    const sanitized = escapeRegex(search.slice(0, 100));
+    const regex = new RegExp(sanitized, "i");
+
+    // Also match retailer identity fields (name/mobile/email) by resolving
+    // matching users -> wallets first.
+    const matchingUsers = await User.find({
+      $or: [
+        { fullName: regex },
+        { mobile: regex },
+        { email: regex },
+      ],
+    })
+      .select("_id")
+      .lean();
+
+    const matchingWallets = matchingUsers.length
+      ? await Wallet.find({ user: { $in: matchingUsers.map((u) => u._id) } })
+          .select("_id")
+          .lean()
+      : [];
+
+    filter.$and = [
+      {
+        $or: [
+          { transactionId: regex },
+          { providerTxnId: regex },
+          { description: regex },
+          { "payee.accountHolderName": regex },
+          { "payee.name": regex },
+          { "payee.bankName": regex },
+          { "payee.aadharNumber": regex },
+          ...(matchingWallets.length
+            ? [{ wallet: { $in: matchingWallets.map((w) => w._id) } }]
+            : []),
+        ],
+      },
+    ];
+  }
+
+  const [transactions, total] = await Promise.all([
+    Transaction.find(filter)
+      .select("-__v")
+      .populate({
+        path: "wallet",
+        select: "user",
+        populate: {
+          path: "user",
+          select: "fullName mobile email",
+        },
+      })
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    Transaction.countDocuments(filter),
+  ]);
+
+  return {
+    transactions,
+    pagination: buildPaginationMetadata(total, page, limit),
+  };
+};
+
 const deleteRetailer = async (id, admin, req) => {
   const retailer = await User.findById(id);
   if (!retailer) {
@@ -903,6 +1011,7 @@ export {
   getAdminDistributorSubRetailers,
   setRetailerAccountStatus,
   listAllTransactionsAdmin,
+  listAepsCashWithdrawals,
   updateAdminDeviceToken,
   deleteRetailer,
 };
