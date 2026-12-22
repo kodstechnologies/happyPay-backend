@@ -48,7 +48,7 @@ router.post("/ekyc", authMiddleware, upload.none(), validate(merchantEkycSchema,
 // Initiate Payment (generate QR)
 router.post("/initiate-payment", authMiddleware, validate(initiateUpiCashpointSchema, "body"), initiateUpiCashpointController);
 
-// Confirm payment received (mark transaction as PAID)
+// Confirm payment received (mark transaction as PAID) 
 router.post("/confirm-payment", authMiddleware, confirmPaymentController);
 
 // My transactions list
