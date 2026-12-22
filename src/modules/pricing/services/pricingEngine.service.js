@@ -7,14 +7,17 @@ import DistributorMapping from "../../network/model/distributorMapping.model.js"
 const round2 = (val) => Math.round((Number(val) || 0) * 100) / 100;
 
 // Statutory deductions applied on commission payouts:
-// TDS @ 0.5% and GST @ 18% of the gross commission amount.
+// TDS @ 0.5% on all services; GST @ 18% only on DMT and PAYOUT commissions.
 const TDS_RATE = 0.005;
 const GST_RATE = 0.18;
+const GST_APPLICABLE_SERVICES = ["DMT", "PAYOUT"];
 
-const computeCommissionDeductions = (grossCommission) => {
+const computeCommissionDeductions = (grossCommission, service = "") => {
   const gross = round2(grossCommission);
   const tds = round2(gross * TDS_RATE);
-  const gst = round2(gross * GST_RATE);
+  const gst = GST_APPLICABLE_SERVICES.includes(String(service || "").trim().toUpperCase())
+    ? round2(gross * GST_RATE)
+    : 0;
   const net = round2(Math.max(0, gross - tds - gst));
   return { gross, tds, gst, net };
 };
@@ -341,8 +344,8 @@ export const calculateTransactionPricing = async ({
 
     // 6b. Statutory deductions on commissions: TDS 0.5% + GST 18% of gross commission.
     // The net (post-deduction) commission is what actually gets credited to wallets.
-    const retailerDeduction = computeCommissionDeductions(finalRetailerCommission);
-    const distributorDeduction = computeCommissionDeductions(finalDistributorCommission);
+    const retailerDeduction = computeCommissionDeductions(finalRetailerCommission, service);
+    const distributorDeduction = computeCommissionDeductions(finalDistributorCommission, service);
 
     const netRetailerCommission = retailerDeduction.net;
     const netDistributorCommission = distributorDeduction.net;
