@@ -166,7 +166,7 @@ export const calculateTransactionPricing = async ({
     // Prefer an exact (case-sensitive) serviceId match so duplicate
     // serviceIds that differ only by case (e.g. "payout" vs "PAYOUT")
     // resolve to the intended service instead of the first normalized hit.
-    const serviceCandidates = plan.services.filter((s) => {
+    let serviceCandidates = plan.services.filter((s) => {
       const sIdNorm = normalizeName(s.serviceId);
       const sIdSanitized = sanitizeForMatch(s.serviceId);
       return (
@@ -176,6 +176,34 @@ export const calculateTransactionPricing = async ({
           s.serviceId.toString() === String(service).trim())
       );
     });
+
+    // Plans store serviceId as a ServiceConfig ObjectId — resolve the
+    // incoming service name to its ServiceConfig doc and match by _id/name.
+    if (serviceCandidates.length === 0) {
+      const ServiceConfigModel = mongoose.models.ServiceConfig;
+      if (ServiceConfigModel) {
+        const serviceName = String(service).trim();
+        const serviceConfig = await ServiceConfigModel.findOne({
+          $or: [
+            { name: new RegExp(`^${serviceName}$`, "i") },
+            { serviceName: new RegExp(`^${serviceName}$`, "i") },
+            ...(mongoose.Types.ObjectId.isValid(serviceName)
+              ? [{ _id: serviceName }]
+              : []),
+          ],
+        }).lean();
+
+        if (serviceConfig) {
+          const configIdStr = serviceConfig._id.toString();
+          const configName = normalizeName(serviceConfig.name || serviceConfig.serviceName);
+          serviceCandidates = plan.services.filter(
+            (s) =>
+              String(s.serviceId) === configIdStr ||
+              normalizeName(s.serviceId) === configName
+          );
+        }
+      }
+    }
 
     const matchedService =
       serviceCandidates.find(
