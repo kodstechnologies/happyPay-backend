@@ -2191,8 +2191,8 @@ const sendRetailerMobileUpdateOtp = async ({ userId, newMobile, currentMobile })
 
   // Try to send SMS
   try {
-    const message = `Your OTP for HappyPay mobile number update is ${otp}. Do not share this with anyone. Valid for 5 minutes.`;
-    await sendSMS(normalizedMobile, message);
+    const message = `Your OTP for Login is ${otp} valid for 5 minutes. Please do not share this with anyone else.- AYYAAND PAY`;
+    await sendSMS(normalizedMobile, message, MTALKZ_LOGIN_OTP_TEMPLATE_ID || undefined);
   } catch (smsError) {
     console.error(`[MOBILE UPDATE OTP] SMS sending failed for ${normalizedMobile}:`, smsError.message);
     const error = new Error("Failed to send OTP SMS. Please try again.");
