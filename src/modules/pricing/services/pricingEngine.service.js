@@ -6,6 +6,19 @@ import DistributorMapping from "../../network/model/distributorMapping.model.js"
 
 const round2 = (val) => Math.round((Number(val) || 0) * 100) / 100;
 
+// Statutory deductions applied on commission payouts:
+// TDS @ 0.5% and GST @ 18% of the gross commission amount.
+const TDS_RATE = 0.005;
+const GST_RATE = 0.18;
+
+const computeCommissionDeductions = (grossCommission) => {
+  const gross = round2(grossCommission);
+  const tds = round2(gross * TDS_RATE);
+  const gst = round2(gross * GST_RATE);
+  const net = round2(Math.max(0, gross - tds - gst));
+  return { gross, tds, gst, net };
+};
+
 const normalizeName = (name) => String(name || "").trim().toLowerCase();
 const sanitizeForMatch = (name) => normalizeName(name).replace(/[^a-z0-9]/g, "");
 
@@ -102,6 +115,14 @@ export const calculateTransactionPricing = async ({
     hasDistributor: false,
     netCreditAmount: numAmount,
     netDebitAmount: numAmount,
+    retailerCommissionGross: 0,
+    retailerTds: 0,
+    retailerGst: 0,
+    retailerNetCommission: 0,
+    distributorCommissionGross: 0,
+    distributorTds: 0,
+    distributorGst: 0,
+    distributorNetCommission: 0,
     commissionBreakdown: {
       providerCharge: 0,
       adminCommission: 0,
@@ -110,6 +131,12 @@ export const calculateTransactionPricing = async ({
       totalCommission: 0,
       totalChargesDeducted: 0,
       distributorId: null,
+      retailerTds: 0,
+      retailerGst: 0,
+      retailerNetCommission: 0,
+      distributorTds: 0,
+      distributorGst: 0,
+      distributorNetCommission: 0,
     },
   };
 
@@ -284,12 +311,20 @@ export const calculateTransactionPricing = async ({
     // 6. Rule: Admin commission is also deducted from retailer wallet alongside provider charge
     const totalChargesDeducted = round2(providerCharge + finalAdminCommission);
 
+    // 6b. Statutory deductions on commissions: TDS 0.5% + GST 18% of gross commission.
+    // The net (post-deduction) commission is what actually gets credited to wallets.
+    const retailerDeduction = computeCommissionDeductions(finalRetailerCommission);
+    const distributorDeduction = computeCommissionDeductions(finalDistributorCommission);
+
+    const netRetailerCommission = retailerDeduction.net;
+    const netDistributorCommission = distributorDeduction.net;
+
     // 7. Net Amounts for Wallet
     // For credit transactions (e.g. AEPS Cash Withdrawal): principal + commission - total charges
-    const netCreditAmount = round2(numAmount + finalRetailerCommission - totalChargesDeducted);
+    const netCreditAmount = round2(numAmount + netRetailerCommission - totalChargesDeducted);
 
     // For debit transactions (e.g. DMT, BBPS, CMS): principal + total charges - commission
-    const netDebitAmount = round2(numAmount + totalChargesDeducted - finalRetailerCommission);
+    const netDebitAmount = round2(numAmount + totalChargesDeducted - netRetailerCommission);
 
     console.log("[PRICING DEBUG] Transaction Details:", {
       service,
@@ -322,6 +357,15 @@ export const calculateTransactionPricing = async ({
       hasDistributor: Boolean(distributorId),
       netCreditAmount,
       netDebitAmount,
+      // Statutory deduction breakdown (TDS 0.5% + GST 18% on gross commission)
+      retailerCommissionGross: retailerDeduction.gross,
+      retailerTds: retailerDeduction.tds,
+      retailerGst: retailerDeduction.gst,
+      retailerNetCommission,
+      distributorCommissionGross: distributorDeduction.gross,
+      distributorTds: distributorDeduction.tds,
+      distributorGst: distributorDeduction.gst,
+      distributorNetCommission,
       commissionBreakdown: {
         providerCharge,
         adminCommission: finalAdminCommission,
@@ -330,6 +374,12 @@ export const calculateTransactionPricing = async ({
         totalCommission,
         totalChargesDeducted,
         distributorId: distributorId || null,
+        retailerTds: retailerDeduction.tds,
+        retailerGst: retailerDeduction.gst,
+        retailerNetCommission,
+        distributorTds: distributorDeduction.tds,
+        distributorGst: distributorDeduction.gst,
+        distributorNetCommission,
       },
     };
   } catch (error) {

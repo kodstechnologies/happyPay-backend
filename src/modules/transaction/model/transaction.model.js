@@ -144,6 +144,12 @@ const transactionSchema = new mongoose.Schema(
       retailerCommission: { type: Number, default: 0 },
       totalCommission: { type: Number, default: 0 },
       totalChargesDeducted: { type: Number, default: 0 },
+      retailerTds: { type: Number, default: 0 },
+      retailerGst: { type: Number, default: 0 },
+      retailerNetCommission: { type: Number, default: 0 },
+      distributorTds: { type: Number, default: 0 },
+      distributorGst: { type: Number, default: 0 },
+      distributorNetCommission: { type: Number, default: 0 },
       distributorId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",

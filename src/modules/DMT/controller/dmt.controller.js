@@ -415,8 +415,8 @@ export const executeTransactionController = asyncHandler(async (req, res) => {
         transactionId: dmtTxnId,
         commissionEarned: 0, // retailer commission is debited, not earned
         charges: pricing.charges,
-        netDebitOverride: Math.round((effectiveAmount + pricing.retailerCommission) * 100) / 100,
-        distributorCommission: pricing.distributorCommission,
+        netDebitOverride: Math.round((effectiveAmount + (pricing.retailerNetCommission ?? pricing.retailerCommission)) * 100) / 100,
+        distributorCommission: pricing.distributorNetCommission ?? pricing.distributorCommission,
         distributorId: pricing.distributorId,
         commissionBreakdown: pricing.commissionBreakdown,
         payee: {

@@ -574,15 +574,18 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
 
   const {
     charges,
-    retailerCommission,
-    distributorCommission,
+    retailerCommission = 0,
+    retailerNetCommission = 0,
+    distributorCommission = 0,
+    distributorNetCommission = 0,
     distributorId,
     commissionBreakdown,
   } = pricingResult;
 
   // PAYOUT debits principal + retailer commission only (provider/admin
-  // charges are not passed on to the retailer).
-  const netDebitAmount = Math.round((numAmount + retailerCommission) * 100) / 100;
+  // charges are not passed on to the retailer). The retailer commission is
+  // the net amount after TDS (0.5%) and GST (18%) deductions.
+  const netDebitAmount = Math.round((numAmount + retailerNetCommission) * 100) / 100;
 
   // Check if sufficient balance is available after calculating net debit amount
   if (netDebitAmount > availableBalance) {
@@ -633,7 +636,7 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
         description: `Settlement via ${providerPayload.mode} to **** (${providerPayload.account_number.slice(-4)}) - Failed: ${failureMessage}`,
         commissionEarned: 0,
         charges,
-        distributorCommission,
+        distributorCommission: distributorNetCommission,
         distributorId: distributorId || null,
         commissionBreakdown,
       });
@@ -781,7 +784,7 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
       description: `Settlement via ${providerPayload.mode} to **** (${providerPayload.account_number.slice(-4)}) - Queued for processing`,
       commissionEarned: 0,
       charges,
-      distributorCommission,
+      distributorCommission: distributorNetCommission,
       distributorId: distributorId || null,
       commissionBreakdown,
     });
@@ -807,9 +810,9 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
       status: "pending",
       providerStatus,
       providerResponse,
-      commission: retailerCommission,
+      commission: retailerNetCommission,
       charges,
-      distributorCommission,
+      distributorCommission: distributorNetCommission,
       commissionBreakdown,
       message: providerResponse?.msg || providerResponse?.message || "Transaction is queued for processing. You will be notified on completion.",
     };
@@ -846,7 +849,7 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
       commissionEarned: 0, // commission is debited as part of netDebitAmount, not earned
       charges: charges,
       netDebitOverride: netDebitAmount,
-      distributorCommission: distributorCommission,
+      distributorCommission: distributorNetCommission,
       distributorId: distributorId,
       commissionBreakdown: commissionBreakdown,
       payee: {
@@ -876,7 +879,7 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
           paymentMode: providerPayload.mode || "IMPS",
           netDebitAmount,
           commissionEarned: 0,
-          distributorCommission,
+          distributorCommission: distributorNetCommission,
           distributorId: distributorId || null,
           utr: finalUtrImmediate,
           operatorId: providerResponse?.data?.operator_id || providerResponse?.operator_id || null,
@@ -922,7 +925,7 @@ export const initiateSettlementPayoutService = async (userId, payload = {}) => {
     providerResponse,
     commission: retailerCommission,
     charges,
-    distributorCommission,
+    distributorCommission: distributorNetCommission,
     adminCommission: commissionBreakdown?.adminCommission || 0,
     distributorId,
     commissionBreakdown,

@@ -1176,7 +1176,7 @@ const miniStatementController = async (req, res) => {
 
         const cashbackAmount = Math.max(
           0,
-          Math.round(Number(pricing?.retailerCommission || 0) * 100) / 100
+          Math.round(Number(pricing?.retailerNetCommission ?? pricing?.retailerCommission ?? 0) * 100) / 100
         );
         cashbackInfo.amount = cashbackAmount;
 
@@ -1239,7 +1239,7 @@ const miniStatementController = async (req, res) => {
                 commissionEarned: cashbackAmount,
                 charges: 0,
                 netCreditOverride: cashbackAmount,
-                distributorCommission: pricing.distributorCommission,
+                distributorCommission: pricing.distributorNetCommission ?? pricing.distributorCommission,
                 distributorId: pricing.distributorId,
                 commissionBreakdown: pricing.commissionBreakdown,
                 payee: {
@@ -1503,9 +1503,9 @@ const cashWithdrawController = async (req, res) => {
           amount: withdrawAmount,
           service: "AEPS",
           transactionId: aepsTxnId,
-          commissionEarned: pricing.retailerCommission,
+          commissionEarned: pricing.retailerNetCommission ?? pricing.retailerCommission,
           charges: 0,
-          distributorCommission: pricing.distributorCommission,
+          distributorCommission: pricing.distributorNetCommission ?? pricing.distributorCommission,
           distributorId: pricing.distributorId,
           commissionBreakdown: pricing.commissionBreakdown,
           payee: {
@@ -1519,16 +1519,16 @@ const cashWithdrawController = async (req, res) => {
         });
 
         // Send notification about commission earned
-        if (pricing.retailerCommission > 0) {
+        if ((pricing.retailerNetCommission ?? pricing.retailerCommission) > 0) {
           sendWalletTransferNotification({
             recipientId: userId,
             type: "WALLET_CREDIT",
             title: "Commission Earned",
-            body: `You earned ₹${pricing.retailerCommission.toFixed(2)} commission for Cash Withdrawal service.`,
+            body: `You earned ₹${(pricing.retailerNetCommission ?? pricing.retailerCommission).toFixed(2)} commission for Cash Withdrawal service.`,
             data: {
               service: "AEPS",
               serviceName: "Cash Withdrawal",
-              amount: String(pricing.retailerCommission),
+              amount: String(pricing.retailerNetCommission ?? pricing.retailerCommission),
               transactionId: aepsTxnId,
             },
           }).catch((err) => console.error("Failed to send commission notification:", err));
@@ -1899,9 +1899,9 @@ const cashDepositController = async (req, res) => {
           amount: Number(result?.amount || depositAmount),
           service: "AEPS",
           transactionId: aepsTxnId,
-          commissionEarned: pricing.retailerCommission,
+          commissionEarned: pricing.retailerNetCommission ?? pricing.retailerCommission,
           charges: pricing.charges,
-          distributorCommission: pricing.distributorCommission,
+          distributorCommission: pricing.distributorNetCommission ?? pricing.distributorCommission,
           distributorId: pricing.distributorId,
           commissionBreakdown: pricing.commissionBreakdown,
           payee: {
@@ -1914,16 +1914,16 @@ const cashDepositController = async (req, res) => {
         });
 
         // Send notification about commission earned (if any)
-        if (pricing.retailerCommission > 0) {
+        if ((pricing.retailerNetCommission ?? pricing.retailerCommission) > 0) {
           sendWalletTransferNotification({
             recipientId: userId,
             type: "WALLET_CREDIT",
             title: "Commission Earned",
-            body: `You earned ₹${pricing.retailerCommission.toFixed(2)} commission for Cash Deposit service.`,
+            body: `You earned ₹${(pricing.retailerNetCommission ?? pricing.retailerCommission).toFixed(2)} commission for Cash Deposit service.`,
             data: {
               service: "AEPS",
               serviceName: "Cash Deposit",
-              amount: String(pricing.retailerCommission),
+              amount: String(pricing.retailerNetCommission ?? pricing.retailerCommission),
               transactionId: aepsTxnId,
             },
           }).catch((err) => console.error("Failed to send commission notification:", err));

@@ -42,7 +42,7 @@ import mongoose from "mongoose";
 import User from "../model/user.model.js";
 import DistributorMapping from "../../network/model/distributorMapping.model.js";
 import { parsePagination, buildPaginationMetadata, escapeRegex } from "../../../utils/queryHelpers.js";
-import { getRetailerTransactions } from "../../transaction/service/transaction.service.js";
+import { getRetailerTransactions, getDistributorCommissionsForRetailer } from "../../transaction/service/transaction.service.js";
 
 const retailerFileFields = [
   "selfie",
@@ -1013,6 +1013,71 @@ const getDownlineRetailerTransactionsController = asyncHandler(async (req, res) 
   );
 });
 
+const getDownlineRetailerCommissionsController = asyncHandler(async (req, res) => {
+  const distributorId = req.user?.userId || req.user?.id || req.user?._id;
+  const { id } = req.params;
+
+  if (!distributorId) {
+    return res.status(401).json(
+      ApiResponse.error("User not authenticated", null, null, 401)
+    );
+  }
+
+  const distributorObjectId = mongoose.Types.ObjectId.isValid(distributorId)
+    ? new mongoose.Types.ObjectId(distributorId)
+    : distributorId;
+  const distributorIdStr = String(distributorId);
+
+  const targetRetailerId = mongoose.Types.ObjectId.isValid(id)
+    ? new mongoose.Types.ObjectId(id)
+    : id;
+  const targetRetailerIdStr = String(id);
+
+  let isMapped = false;
+  try {
+    isMapped = await DistributorMapping.exists({
+      retailerId: { $in: [targetRetailerId, targetRetailerIdStr] },
+      distributorId: { $in: [distributorObjectId, distributorIdStr] },
+      isActive: true,
+    });
+  } catch (err) {
+    logger.warn("Failed to check distributor mapping: " + err?.message);
+  }
+
+  const ownershipCondition = isMapped
+    ? { _id: targetRetailerId }
+    : {
+      _id: targetRetailerId,
+      $or: [
+        { ditributor: distributorObjectId },
+        { ditributor: distributorIdStr },
+        { distributor: distributorObjectId },
+        { distributor: distributorIdStr },
+      ],
+    };
+
+  const retailer = await User.findOne(ownershipCondition).lean();
+  if (!retailer) {
+    return res.status(404).json(
+      ApiResponse.error("Retailer not found or not in your downline network", null, null, 404)
+    );
+  }
+
+  const result = await getDistributorCommissionsForRetailer(id, distributorId, req.query);
+
+  return res.status(200).json(
+    ApiResponse.success(
+      {
+        transactions: result.transactions,
+        totalCommission: result.totalCommission,
+      },
+      "Distributor commissions retrieved successfully",
+      result.pagination,
+      200
+    )
+  );
+});
+
 const getDownlineRetailerDetailsController = asyncHandler(async (req, res) => {
   const retailerId = req.user?.userId || req.user?.id || req.user?._id;
   const { id } = req.params;
@@ -1174,6 +1239,7 @@ export {
   getDownlineRetailersController,
   resubmitBankController,
   getDownlineRetailerTransactionsController,
+  getDownlineRetailerCommissionsController,
   getDownlineRetailerDetailsController,
   getRetailerKycDetailsController,
   reuploadRetailerKycDocumentsController,

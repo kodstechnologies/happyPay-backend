@@ -172,9 +172,9 @@ const payBillController = asyncHandler(async (req, res) => {
         amount: billAmount,
         service: "BBPS",
         transactionId: trnId,
-        commissionEarned: pricing.retailerCommission,
+        commissionEarned: pricing.retailerNetCommission ?? pricing.retailerCommission,
         charges: pricing.charges,
-        distributorCommission: pricing.distributorCommission,
+        distributorCommission: pricing.distributorNetCommission ?? pricing.distributorCommission,
         distributorId: pricing.distributorId,
         commissionBreakdown: pricing.commissionBreakdown,
         payee: {

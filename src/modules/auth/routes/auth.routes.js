@@ -25,6 +25,7 @@ import {
   validatePincodeController,
   getDownlineRetailersController,
   getDownlineRetailerTransactionsController,
+  getDownlineRetailerCommissionsController,
   getDownlineRetailerDetailsController,
   getRetailerKycDetailsController,
   reuploadRetailerKycDocumentsController,
@@ -106,6 +107,7 @@ router.post("/retailer/mpin/verify", authMiddleware, validateVerifyMpin, verifyM
 router.get("/retailer/downline-retailers", authMiddleware, getDownlineRetailersController);
 router.get("/retailer/downline-retailers/:id", authMiddleware, getDownlineRetailerDetailsController);
 router.get("/retailer/downline-retailers/:id/transactions", authMiddleware, getDownlineRetailerTransactionsController);
+router.get("/retailer/downline-retailers/:id/commissions", authMiddleware, getDownlineRetailerCommissionsController);
 
 // Bank resubmission route for retailers
 router.patch("/retailer/banks/:pendingBankId/resubmit", authMiddleware, resubmitBankController);
