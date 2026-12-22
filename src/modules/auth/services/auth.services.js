@@ -2298,8 +2298,8 @@ const sendRetailerEmailUpdateOtp = async ({ userId, newEmail }) => {
     throw error;
   }
 
-  // Generate and send OTP
-  let otp = generateOtp();
+  // Static email OTP for send/verify
+  let otp = "1234";
   const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
 
   // Store pending email update in a temporary field
