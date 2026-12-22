@@ -51,6 +51,7 @@ router.post("/initiate-payment", authMiddleware, validate(initiateUpiCashpointSc
 // Confirm payment received (mark transaction as PAID) 
 router.post("/confirm-payment", authMiddleware, confirmPaymentController);
 
+//test
 // My transactions list
 router.get("/my-transactions", authMiddleware, getMyTransactionsController);
 
