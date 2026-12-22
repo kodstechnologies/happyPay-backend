@@ -389,11 +389,11 @@ export const calculateTransactionPricing = async ({
       retailerCommissionGross: retailerDeduction.gross,
       retailerTds: retailerDeduction.tds,
       retailerGst: retailerDeduction.gst,
-      retailerNetCommission,
+      retailerNetCommission: netRetailerCommission,
       distributorCommissionGross: distributorDeduction.gross,
       distributorTds: distributorDeduction.tds,
       distributorGst: distributorDeduction.gst,
-      distributorNetCommission,
+      distributorNetCommission: netDistributorCommission,
       commissionBreakdown: {
         providerCharge,
         adminCommission: finalAdminCommission,
@@ -404,10 +404,10 @@ export const calculateTransactionPricing = async ({
         distributorId: distributorId || null,
         retailerTds: retailerDeduction.tds,
         retailerGst: retailerDeduction.gst,
-        retailerNetCommission,
+        retailerNetCommission: netRetailerCommission,
         distributorTds: distributorDeduction.tds,
         distributorGst: distributorDeduction.gst,
-        distributorNetCommission,
+        distributorNetCommission: netDistributorCommission,
       },
     };
   } catch (error) {
