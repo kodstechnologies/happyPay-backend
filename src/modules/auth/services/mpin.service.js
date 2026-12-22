@@ -1,6 +1,7 @@
 import bcrypt from "bcrypt";
 import User from "../model/user.model.js";
 import sendSMS from "../../../utils/sendSMS.js";
+import { MTALKZ_LOGIN_OTP_TEMPLATE_ID } from "../../../config/index.js";
 import {
   createOtp,
   findLatestOtp,
@@ -49,8 +50,8 @@ export const sendMpinOtpService = async (userId) => {
   await deletePreviousOtps(mobile);
 
   try {
-    const message = `Your HappyPay MPIN verification OTP is ${otp}. Do not share this with anyone. Valid for 5 minutes.`;
-    await sendSMS(mobile, message);
+    const message = `Your OTP for Login is ${otp} valid for 5 minutes. Please do not share this with anyone else.- AYYAAND PAY`;
+    await sendSMS(mobile, message, MTALKZ_LOGIN_OTP_TEMPLATE_ID || undefined);
   } catch (smsError) {
     console.error(`[MPIN OTP] SMS sending failed for ${maskMobile(mobile)}:`, smsError.message);
     const error = new Error("Failed to send OTP SMS. Please try again.");
