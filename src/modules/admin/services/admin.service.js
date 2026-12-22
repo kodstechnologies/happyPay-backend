@@ -371,9 +371,9 @@ const getRetailer = async (id) => {
     ? "distributor"
     : retailer.roles?.[0]?.slug || retailer.role || "retailer";
 
-  // Wallet lock status lives on the Wallet document (not the User)
+  // Wallet lock status and balance live on the Wallet document (not the User)
   const wallet = await Wallet.findOne({ user: id })
-    .select("isWalletLocked")
+    .select("isWalletLocked balance")
     .lean();
   return {
     ...retailer,
@@ -381,6 +381,8 @@ const getRetailer = async (id) => {
     role: roleSlug,
     kycStatus: retailer.adminApproved || retailer.kycStatus || "pending",
     isWalletLocked: wallet?.isWalletLocked || false,
+    walletBalance: wallet?.balance ?? 0,
+    balance: wallet?.balance ?? 0,
   };
 };
 
