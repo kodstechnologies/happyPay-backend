@@ -23,7 +23,7 @@ import {
 } from "../../wallet/services/wallet.service.js";
 import { calculateTransactionPricing } from "../../pricing/services/pricingEngine.service.js";
 import { resolveOutletCredentials } from "../../../utils/resolveOutletCredentials.js";
-import { onboardMerchantService } from "../../AEPS/services/aeps.service.js";
+import { onboardMerchantService, resolveAepsReferenceKey } from "../../AEPS/services/aeps.service.js";
 
 const clean = (value) => String(value ?? "").trim();
 
@@ -69,8 +69,28 @@ const getAuthFields = async (user) => {
       "Outlet ID is missing. Complete AEPS merchant onboarding before using DMT."
     );
   }
+
+  // Outlet can exist before AEPS eKYC stores a referenceKey. DMT provider
+  // calls still need one, so resolve/fetch it the same way AEPS does.
+  if (!referenceKey && userId) {
+    referenceKey = clean(
+      await resolveAepsReferenceKey({
+        userId,
+        outletId: outletid,
+        providedReferenceKey: referenceKey,
+        fetchIfMissing: true,
+      })
+    );
+  }
+
   if (!referenceKey) {
-    throw ApiError.unauthorized("Reference Key is missing from user session.");
+    throw ApiError.badRequest(
+      "AEPS reference key is missing for this outlet. Complete AEPS eKYC and try DMT again."
+    );
+  }
+
+  if (user) {
+    user.referenceKey = referenceKey;
   }
 
   return { outletid, referenceKey };
@@ -84,6 +104,7 @@ export const getRemitterDetailsController = asyncHandler(async (req, res) => {
     ...req.params, 
     ...req.body,
     outletid: req.user?.outletid || req.user?.outletId || authFields.outletid,
+    referenceKey: req.body?.referenceKey || authFields.referenceKey,
   };
   const result = await getRemitterDetailsService(payload);
 console.log("result===========", result);
@@ -138,7 +159,7 @@ export const performRemitterEkycController = asyncHandler(async (req, res) => {
   const payload = {
     mobile: req.body.mobile,
     outletid: req.body?.outletid || req.user?.outletid || req.user?.outletId || authFields.outletid,
-    referenceKey: req.body?.referenceKey ,
+    referenceKey: req.body?.referenceKey || authFields.referenceKey,
     latitude: req.body.latitude,
     longitude: req.body.longitude,
     txnid: req.body.txnid,

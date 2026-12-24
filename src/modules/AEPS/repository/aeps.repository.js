@@ -56,5 +56,41 @@ const findAepsEkycByOutletId = async (outletId) => {
   return AepsEkyc.findOne({ outletId: String(outletId).trim() });
 };
 
-export { findRetailerById, saveAepsEkyc, findAepsEkycByUserId, findAepsEkycByOutletId };
+const findStoredReferenceKeyByOutletId = async (outletId) => {
+  if (!outletId || String(outletId).trim() === "") return null;
+
+  const docs = await AepsEkyc.find({
+    outletId: String(outletId).trim(),
+    referenceKey: { $exists: true, $nin: [null, ""] },
+  })
+    .sort({ updatedAt: -1 })
+    .select("userId outletId referenceKey pidOptionWadh updatedAt")
+    .lean();
+
+  if (!docs.length) return null;
+
+  const keys = [
+    ...new Set(
+      docs
+        .map((doc) => String(doc.referenceKey || "").trim())
+        .filter(Boolean)
+    ),
+  ];
+  const latestKey = String(docs[0].referenceKey || "").trim();
+  if (!latestKey) return null;
+
+  return {
+    referenceKey: latestKey,
+    pidOptionWadh: docs[0].pidOptionWadh || null,
+    unique: keys.length === 1,
+  };
+};
+
+export {
+  findRetailerById,
+  saveAepsEkyc,
+  findAepsEkycByUserId,
+  findAepsEkycByOutletId,
+  findStoredReferenceKeyByOutletId,
+};
 

@@ -3,6 +3,7 @@ import {
   saveAepsEkyc,
   findAepsEkycByUserId,
   findAepsEkycByOutletId,
+  findStoredReferenceKeyByOutletId,
 } from "../repository/aeps.repository.js";
 import { doEkyc, getLoginStatus, onboardMerchant } from "../../external/services/provider.service.js";
 import User from "../../auth/model/user.model.js";
@@ -201,8 +202,31 @@ const resolveAepsReferenceKey = async ({
     ? String(outletId).trim()
     : existing?.outletId;
 
+  const applyStoredOutletKey = async () => {
+    if (forceRefresh || isBlank(resolvedOutletId)) return null;
+    const stored = await findStoredReferenceKeyByOutletId(resolvedOutletId);
+    if (isBlank(stored?.referenceKey)) return null;
+
+    // Persist only when every stored copy of this outlet key agrees.
+    // Conflicting historical keys are used for the current request only.
+    if (stored.unique) {
+      await persistAepsEkycState({
+        userId: userId || existing?.userId,
+        outletId: resolvedOutletId,
+        referenceKey: stored.referenceKey,
+        pidOptionWadh: existing?.pidOptionWadh || stored.pidOptionWadh,
+        eKYCStatus: existing?.eKYCStatus,
+      });
+    }
+
+    return String(stored.referenceKey).trim();
+  };
+
   if (!fetchIfMissing || isBlank(resolvedOutletId)) {
-    return forceRefresh ? null : (!isBlank(existing?.referenceKey) ? String(existing.referenceKey).trim() : null);
+    if (!forceRefresh && !isBlank(existing?.referenceKey)) {
+      return String(existing.referenceKey).trim();
+    }
+    return (await applyStoredOutletKey()) || null;
   }
 
   // Attempt to fetch/generate referenceKey via provider doEkyc and backfill AepsEkyc
@@ -228,7 +252,9 @@ const resolveAepsReferenceKey = async ({
       });
     }
 
-    return fields.referenceKey || null;
+    if (!isBlank(fields.referenceKey)) {
+      return String(fields.referenceKey).trim();
+    }
   } catch (error) {
     const providerData = error?.providerData || error?.response?.data || error?.data;
     const fields = extractProviderEkycFields(providerData);
@@ -251,8 +277,12 @@ const resolveAepsReferenceKey = async ({
       });
     }
 
-    return fields.referenceKey || null;
+    if (!isBlank(fields.referenceKey)) {
+      return String(fields.referenceKey).trim();
+    }
   }
+
+  return (await applyStoredOutletKey()) || null;
 };
 
 const recordEkycOutlet = async ({ userId, outletId, referenceKey, pidOptionWadh, eKYCStatus }) => {
