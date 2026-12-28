@@ -9,6 +9,7 @@
  * Flow order is enforced: register → OTP verify → eKYC → seller onboarding → payment.
  */
 
+import crypto from "crypto";
 import {
   initiateUpiCashpointPayment,
   merchantRegistration,
@@ -362,14 +363,23 @@ const sellerOnboardingService = async (payload = {}, clientIp = "") => {
     throw fail(400, "Merchant eKYC must be completed before seller onboarding");
   }
 
+  // Provider requires a unique "merchant ref id" per seller-onboarding call.
+  // Generate a fresh ID each attempt when the client doesn't supply one.
+  // Both casings sent since the provider's exact field name is undocumented.
   const resolvedRefId = String(payload.merchantRefId || payload.merchantrefid || generate15CharTxnId("MREF")).trim();
+
+  // Device fingerprint: use the client-supplied value when present,
+  // otherwise generate a random 32-char hex fingerprint server-side.
+  const resolvedDeviceFingerprint =
+    String(deviceFingerprint || "").trim() ||
+    crypto.randomBytes(16).toString("hex");
 
   const externalPayload = {
     osVersion: String(osVersion).trim(),
     // Provider only accepts ANDROID | IOS | IPADOS | WEB (uppercase)
     osType: String(osType).trim().toUpperCase(),
     appVersion: String(appVersion).trim(),
-    deviceFingerprint: String(deviceFingerprint).trim(),
+    deviceFingerprint: resolvedDeviceFingerprint,
     ipaddress: String(ipaddress || clientIp || "127.0.0.1").trim(),
     longitude: String(longitude).trim(),
     latitude: String(latitude).trim(),

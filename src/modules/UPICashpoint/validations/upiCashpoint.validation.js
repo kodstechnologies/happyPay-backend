@@ -102,9 +102,8 @@ const sellerOnboardingSchema = Joi.object({
     "any.required": "appVersion is required",
     "string.empty": "appVersion cannot be empty",
   }),
-  deviceFingerprint: Joi.string().trim().required().messages({
-    "any.required": "deviceFingerprint is required",
-    "string.empty": "deviceFingerprint cannot be empty",
+  deviceFingerprint: Joi.string().trim().optional().allow("").messages({
+    "string.base": "deviceFingerprint must be a string",
   }),
   ipaddress: Joi.string().trim().optional().allow("").messages({
     "string.base": "ipaddress must be a string",
