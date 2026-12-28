@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { normalizeServiceAccess } from "../../../utils/serviceAccess.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import env from "../../../config/env.js";
@@ -590,6 +591,7 @@ const completeRetailerLogin = async (user, { fcmToken, deviceId, platform, devic
       AepsEkyc: aepsEkycObj,
       UpiEkyc: upiEkycObj,
       walletLock: walletLockState,
+      serviceAccess: normalizeServiceAccess(user.serviceAccess),
       retailerId: user.retailerId || null,
       distributorId: user.distributorId || null,
       roles: access.roles,
@@ -1004,6 +1006,9 @@ const retailerRegister = async (data) => {
       },
     ],
   };
+
+  // Service access is admin-controlled; new accounts start with the defaults.
+  delete mappedData.serviceAccess;
 
   // Create new user with registration details
   const user = await createRetailer(mappedData);
@@ -1507,7 +1512,7 @@ const getAuthenticatedRetailerService = async (retailerId) => {
 
   const retailer = await User.findById(retailerId)
     .select(
-      "_id mobile email fullName retailerId distributorId registrationStatus currentRegistrationStep adminApproved kycStatus isMobileVerified isEmailVerified status isActive roles permissions AepsEkyc UpiEkyc MPIN"
+      "_id mobile email fullName retailerId distributorId registrationStatus currentRegistrationStep adminApproved kycStatus isMobileVerified isEmailVerified status isActive roles permissions AepsEkyc UpiEkyc MPIN serviceAccess"
     )
     .populate([
       {
@@ -1590,6 +1595,7 @@ const getAuthenticatedRetailerService = async (retailerId) => {
     isActive: !!retailer.isActive,
     isMpinSet: Boolean(retailer.MPIN),
     walletLock: walletLockState,
+    serviceAccess: normalizeServiceAccess(retailer.serviceAccess),
   };
 };
 

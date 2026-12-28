@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import env from "../../../config/env.js";
 import transporter from "../../../config/mail.js";
 import ApiError from "../../../utils/ApiError.js";
+import { SERVICE_ACCESS_KEYS, normalizeServiceAccess } from "../../../utils/serviceAccess.js";
 import { generateAccessToken, generateRefreshToken } from "../../../utils/jwt.js";
 import {
   createAdmin,
@@ -380,10 +381,62 @@ const getRetailer = async (id) => {
     id: retailer._id.toString(),
     role: roleSlug,
     kycStatus: retailer.adminApproved || retailer.kycStatus || "pending",
+    serviceAccess: normalizeServiceAccess(retailer.serviceAccess),
     isWalletLocked: wallet?.isWalletLocked || false,
     walletBalance: wallet?.balance ?? 0,
     balance: wallet?.balance ?? 0,
   };
+};
+
+const updateRetailerServiceAccess = async (id, payload = {}, admin = {}, req = null) => {
+  const source = payload?.serviceAccess ?? payload;
+  if (!source || typeof source !== "object" || Array.isArray(source)) {
+    throw ApiError.badRequest("serviceAccess must be an object");
+  }
+
+  const updates = {};
+  const changed = [];
+  for (const [group, value] of Object.entries(source)) {
+    const entries =
+      value && typeof value === "object" && !Array.isArray(value)
+        ? Object.entries(value).map(([child, enabled]) => [`${group}.${child}`, enabled])
+        : [[group, value]];
+
+    for (const [key, enabled] of entries) {
+      if (!SERVICE_ACCESS_KEYS.includes(key)) {
+        throw ApiError.badRequest(`Unknown service: ${key}`);
+      }
+      if (typeof enabled !== "boolean") {
+        throw ApiError.badRequest(`${key} must be true or false`);
+      }
+      updates[`serviceAccess.${key}`] = enabled;
+      changed.push(`${key}=${enabled ? "enabled" : "disabled"}`);
+    }
+  }
+
+  if (!changed.length) throw ApiError.badRequest("No service access changes provided");
+
+  const retailer = await findRetailerById(id);
+  if (!retailer) throw ApiError.notFound("Retailer not found");
+
+  const updated = await User.findByIdAndUpdate(
+    id,
+    { $set: updates },
+    { returnDocument: "after", runValidators: true }
+  )
+    .select("serviceAccess")
+    .lean();
+
+  await createAdminAuditLog({
+    action: "Updated Retailer Service Access",
+    entity: "Retailer",
+    entityId: retailer._id,
+    description: `Admin updated service access for ${retailer.fullName || retailer.mobile || id}: ${changed.join(", ")}`,
+    admin,
+    req,
+  }).catch((err) => console.error("Audit log failed for service access update:", err?.message));
+
+  return { id: String(retailer._id), serviceAccess: normalizeServiceAccess(updated?.serviceAccess) };
 };
 
 const updateRetailerKycStatus = async (id, status, reason = "") => {
@@ -1035,6 +1088,17 @@ const deleteRetailer = async (id, admin, req) => {
     throw ApiError.notFound("Retailer not found");
   }
 
+  // Block deletion while the retailer still holds wallet funds
+  const retailerWallet = await Wallet.findOne({
+    $or: [{ user: id }, { "user._id": id }],
+  }).select("balance holdBalance");
+  const walletBalance = Number(retailerWallet?.balance || 0);
+  if (walletBalance > 0) {
+    throw ApiError.badRequest(
+      `Cannot delete retailer: wallet balance of ₹${walletBalance.toFixed(2)} is still available. Withdraw or transfer the funds first.`
+    );
+  }
+
   const retailerName = retailer.fullName || retailer.name || retailer.mobile || String(id);
 
   // Remove dependent records first
@@ -1073,6 +1137,7 @@ export {
   resetAdminPassword,
   getRetailers,
   getRetailer,
+  updateRetailerServiceAccess,
   updateRetailerKycStatus,
   updateRetailerProfile,
   listAdminAuditLogs,

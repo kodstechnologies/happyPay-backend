@@ -1,6 +1,7 @@
 import { Router } from "express";
 import multer from "multer";
 import authMiddleware from "../../../middlewares/auth.middleware.js";
+import { checkServiceAccess } from "../../../middlewares/serviceAccess.middleware.js";
 import validate from "../../../middlewares/validate.middleware.js";
 import {
   initiateUpiCashpointController,
@@ -46,7 +47,7 @@ router.post("/seller-onboarding", authMiddleware, validate(sellerOnboardingSchem
 router.post("/ekyc", authMiddleware, upload.none(), validate(merchantEkycSchema, "body"), merchantEkycController);
 
 // Initiate Payment (generate QR)
-router.post("/initiate-payment", authMiddleware, validate(initiateUpiCashpointSchema, "body"), initiateUpiCashpointController);
+router.post("/initiate-payment", authMiddleware, checkServiceAccess("upiCashpoint"), validate(initiateUpiCashpointSchema, "body"), initiateUpiCashpointController);
 
 // Confirm payment received (mark transaction as PAID) 
 router.post("/confirm-payment", authMiddleware, confirmPaymentController);

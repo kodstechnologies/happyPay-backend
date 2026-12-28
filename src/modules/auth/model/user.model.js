@@ -3,6 +3,7 @@ import bcrypt from "bcrypt";
 import deviceSchema from "./device.model.js";
 import refreshTokenSchema from "./token.model.js";
 import Role from "./role.model.js";
+import { buildServiceAccessSchema } from "../../../utils/serviceAccess.js";
 
 const documentReviewSchema = new mongoose.Schema(
   {
@@ -607,6 +608,8 @@ const userSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Subscription",
     },
+
+    serviceAccess: buildServiceAccessSchema(),
 
 
   },

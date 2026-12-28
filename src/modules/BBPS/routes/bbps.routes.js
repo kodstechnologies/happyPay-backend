@@ -1,5 +1,6 @@
 import { Router } from "express";
 import authMiddleware from "../../../middlewares/auth.middleware.js";
+import { checkServiceAccess } from "../../../middlewares/serviceAccess.middleware.js";
 import { checkWalletLock } from "../../../middlewares/walletLock.middleware.js";
 import validate from "../../../middlewares/validate.middleware.js";
 import {
@@ -19,17 +20,19 @@ import {
 } from "../validations/bbps.validation.js";
 
 const router = Router();
+const requireBbps = checkServiceAccess("bbps");
 
 // Fetch all biller categories
-router.get("/categories", authMiddleware, getBillerCategoriesController);
+router.get("/categories", authMiddleware, requireBbps, getBillerCategoriesController);
 
 // Fetch all billers
-router.get("/billers", authMiddleware, getAllBillersController);
+router.get("/billers", authMiddleware, requireBbps, getAllBillersController);
 
 // Fetch billers by category ID (Supports both POST body and GET with param/query)
 router.post(
   "/billers/by-category-id",
   authMiddleware,
+  requireBbps,
   validate(getBillersByCategoryIdSchema, "body"),
   getBillersByCategoryIdController
 );
@@ -38,6 +41,7 @@ router.post(
 router.post(
   "/billers/by-category",
   authMiddleware,
+  requireBbps,
   validate(getBillersByCategoryNameSchema, "body"),
   getBillersByCategoryNameController
 );
@@ -46,6 +50,7 @@ router.post(
 router.post(
   "/view-bill",
   authMiddleware,
+  requireBbps,
   validate(fetchBillSchema, "body"),
   fetchBillController
 );
@@ -54,6 +59,7 @@ router.post(
 router.post(
   "/pay-bill",
   authMiddleware,
+  requireBbps,
   checkWalletLock,
   validate(payBillSchema, "body"),
   payBillController

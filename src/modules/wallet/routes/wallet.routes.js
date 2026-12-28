@@ -12,6 +12,7 @@ import {
   payoutSettlementBankLists,
 } from "../controllers/wallet.controller.js";
 import authMiddleware from "../../../middlewares/auth.middleware.js";
+import { checkServiceAccess } from "../../../middlewares/serviceAccess.middleware.js";
 
 const router = Router();
 
@@ -28,13 +29,13 @@ router.get("/balance", getWalletBalanceController);
 router.get("/settlement/bank-info", getSettlementBankInfoController);
 
 // POST /api/v1/wallet/settlement/payout
-router.post("/settlement/payout", initiateSettlementPayoutController);
+router.post("/settlement/payout", checkServiceAccess("settlement.bank"), initiateSettlementPayoutController);
 
 // GET /api/v1/wallet/settlement/retailer/verify
-router.get("/settlement/retailer/verify", verifyRetailerSettlementController);
+router.get("/settlement/retailer/verify", checkServiceAccess("settlement.retailer"), verifyRetailerSettlementController);
 
 // POST /api/v1/wallet/settlement/retailer/transfer
-router.post("/settlement/retailer/transfer", transferRetailerSettlementController);
+router.post("/settlement/retailer/transfer", checkServiceAccess("settlement.retailer"), transferRetailerSettlementController);
 
 // GET /api/v1/wallet/settlement/retailer/recent
 router.get("/settlement/retailer/recent", getRecentRetailerSettlementsController);
@@ -43,7 +44,7 @@ router.get("/settlement/retailer/recent", getRecentRetailerSettlementsController
 router.get("/settlement/distributor/info", getDistributorSettlementInfoController);
 
 // POST /api/v1/wallet/settlement/distributor/transfer
-router.post("/settlement/distributor/transfer", transferDistributorSettlementController);
+router.post("/settlement/distributor/transfer", checkServiceAccess("settlement.distributor"), transferDistributorSettlementController);
 
 // GET /api/v1/wallet/settlement/distributor/recent
 router.get("/settlement/distributor/recent", getRecentDistributorSettlementsController);

@@ -277,6 +277,7 @@ export const resolveBankForAeps = async (bankMasterId) => {
   return {
     bankId: bank.aeps.bankId,
     iin: bank.aeps.iin,
+    bankName: bank.bankName,
   };
 };
 

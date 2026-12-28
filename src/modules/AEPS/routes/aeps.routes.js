@@ -16,6 +16,7 @@ import {
   outletRegisterVerifyController,
 } from "../controller/aeps.controller.js";
 import authMiddleware from "../../../middlewares/auth.middleware.js";
+import { checkServiceAccess } from "../../../middlewares/serviceAccess.middleware.js";
 import { checkWalletLock } from "../../../middlewares/walletLock.middleware.js";
 import validate from "../../../middlewares/validate.middleware.js";
 import {
@@ -74,6 +75,7 @@ router.post("/verify-tfa", authMiddleware, verifyTfaController);
 router.post(
   "/balance-enquiry",
   authMiddleware,
+  checkServiceAccess("aeps.balanceEnquiry"),
   checkWalletLock,
   // validate(balanceEnquirySchema, "body"),
   balanceEnquiryController
@@ -83,6 +85,7 @@ router.post(
 router.post(
   "/mini-statement",
   authMiddleware,
+  checkServiceAccess("aeps.miniStatement"),
   checkWalletLock,
   validate(miniStatementSchema, "body"),
   miniStatementController
@@ -92,6 +95,7 @@ router.post(
 router.post(
   "/cash-withdraw",
   authMiddleware,
+  checkServiceAccess("aeps.cashWithdrawal"),
   checkWalletLock,
   validate(cashWithdrawSchema, "body"),
   cashWithdrawController
@@ -101,6 +105,7 @@ router.post(
 router.post(
   "/cash-deposit",
   authMiddleware,
+  checkServiceAccess("aeps.cashDeposit"),
   checkWalletLock,
   validate(cashDepositSchema, "body"),
   cashDepositController
@@ -110,6 +115,7 @@ router.post(
 router.post(
   "/send-otp",
   authMiddleware,
+  checkServiceAccess("aeps.cashWithdrawal"),
   validate(sendOtpSchema, "body"),
   sendOtpController
 );

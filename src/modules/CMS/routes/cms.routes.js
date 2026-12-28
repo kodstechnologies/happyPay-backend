@@ -1,5 +1,6 @@
 import { Router } from "express";
 import authMiddleware from "../../../middlewares/auth.middleware.js";
+import { checkServiceAccess } from "../../../middlewares/serviceAccess.middleware.js";
 import validate from "../../../middlewares/validate.middleware.js";
 import {
   initiateCmsPaymentController,
@@ -13,6 +14,7 @@ const router = Router();
 router.post(
   "/initiate-payment",
   authMiddleware,
+  checkServiceAccess("cms"),
   validate(initiateCmsPaymentSchema, "body"),
   initiateCmsPaymentController
 );

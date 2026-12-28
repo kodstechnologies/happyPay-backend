@@ -39,6 +39,7 @@ import { sendWalletTransferNotification } from "../../notifications/services/not
 import Transaction from "../../transaction/model/transaction.model.js";
 import TfaLog from "../model/tfaLog.model.js";
 import Wallet from "../../wallet/model/wallet.model.js";
+import { AEPS_BANKS } from "../../external/constants/aepsBanks.js";
 
 const readAepsProviderMessage = (error) => {
   const providerData = error?.providerData || error?.response?.data || error?.data;
@@ -920,7 +921,97 @@ const loginStatusController = async (req, res) => {
   }
 };
 
+const toMessageText = (value) => {
+  if (!value) return "";
+  if (typeof value === "object") {
+    try {
+      return Object.values(value).flat().filter(Boolean).join(", ");
+    } catch {
+      return JSON.stringify(value);
+    }
+  }
+  return String(value).trim();
+};
+
+const isBalanceEnquiryFailed = (result) => {
+  if (!result || typeof result !== "object") return false;
+  const message = toMessageText(result.msg || result.message || result.data?.msg || result.data?.message).toLowerCase();
+  if (message.includes("transaction successful") || message === "success" || message === "successful") {
+    return false;
+  }
+  const status = String(result.status || result.data?.status || "").toUpperCase();
+  return (
+    result.success === false ||
+    result.data?.success === false ||
+    ["FAILED", "FAILURE", "ERROR", "FAIL"].includes(status)
+  );
+};
+
+// Balance enquiry moves no money, so it is logged with amount 0 and an
+// unchanged wallet balance purely for transaction history.
+const recordBalanceEnquiryTransaction = async ({
+  userId,
+  status,
+  aadhaar,
+  mobile,
+  bankiin,
+  bankName,
+  failureReason = null,
+  providerResponse = null,
+}) => {
+  if (!userId) return;
+  try {
+    const wallet = await Wallet.findOne({ user: userId }).select("_id balance").lean();
+    if (!wallet) return;
+
+    const provider = providerResponse?.details || providerResponse || {};
+    const providerBank = String(provider.name || provider.bankName || provider.data?.name || "").trim();
+    const iin = String(bankiin || "").trim();
+    const resolvedBank =
+      String(bankName || "").trim() ||
+      (providerBank && !/^\d{4,}$/.test(providerBank) ? providerBank : "") ||
+      AEPS_BANKS.find((bank) => String(bank.iin) === iin)?.name ||
+      iin;
+    const aadharMasked = aadhaar ? `•••• •••• ${String(aadhaar).slice(-4)}` : "";
+    const balance = Number(wallet.balance || 0);
+    const providerTxnId = provider.txnid || provider.data?.txnid || provider.transactionId || null;
+    const utr = provider.rrn || provider.bankrrn || provider.data?.rrn || null;
+    const reason = status === "failed" ? toMessageText(failureReason) || "Provider error" : null;
+
+    const description =
+      `AEPS Balance Enquiry${resolvedBank ? ` from ${resolvedBank}` : ""}` +
+      `${aadharMasked ? ` (${aadharMasked})` : ""}` +
+      (reason ? ` - Failed: ${reason}` : "");
+
+    await Transaction.create({
+      wallet: wallet._id,
+      type: "credit",
+      amount: 0,
+      balanceBefore: balance,
+      balanceAfter: balance,
+      service: "AEPS",
+      transactionId: generate15CharTxnId("BEQ"),
+      providerTxnId: providerTxnId ? String(providerTxnId) : null,
+      providerStatus: provider.status ? String(provider.status).toUpperCase() : null,
+      providerInitResponse: providerResponse || null,
+      utr: utr ? String(utr) : null,
+      status,
+      failureReason: reason,
+      description,
+      payee: {
+        mobile: mobile ? String(mobile) : undefined,
+        bankName: resolvedBank || undefined,
+        aadharNumber: aadharMasked || undefined,
+      },
+    });
+  } catch (recErr) {
+    console.error("[AEPS] Balance enquiry history record error:", recErr?.message || recErr);
+  }
+};
+
 const balanceEnquiryController = async (req, res) => {
+  let resolvedBankName = "";
+  let resolvedBankiin = req.body?.bankiin;
   try {
     const {
       outlet_id,
@@ -966,6 +1057,8 @@ const balanceEnquiryController = async (req, res) => {
     if (bankMasterId) {
       const bmBank = await resolveBankForAeps(String(bankMasterId));
       bankiin = bmBank.iin;
+      resolvedBankiin = bankiin;
+      resolvedBankName = bmBank.bankName || "";
       console.log(`[AEPS BalanceEnquiry] Resolved bankiin=${bankiin} from BankMaster ${bankMasterId}`);
     }
     // ───────────────────────────────────────────────────────────────────────
@@ -1020,6 +1113,20 @@ const balanceEnquiryController = async (req, res) => {
 
     console.log("Balance Enquiry Response:", result);
 
+    const failed = isBalanceEnquiryFailed(result);
+    await recordBalanceEnquiryTransaction({
+      userId,
+      status: failed ? "failed" : "success",
+      aadhaar,
+      mobile,
+      bankiin,
+      bankName: resolvedBankName,
+      failureReason: failed
+        ? result?.msg || result?.message || result?.data?.msg || result?.data?.message
+        : null,
+      providerResponse: result || null,
+    });
+
     return res.status(200).json(
       ApiResponse.success(
         result,
@@ -1028,6 +1135,18 @@ const balanceEnquiryController = async (req, res) => {
     );
   } catch (error) {
     console.error("Balance Enquiry Error:", error);
+
+    const parsedError = readAepsProviderMessage(error);
+    await recordBalanceEnquiryTransaction({
+      userId: req.user?.userId || req.user?._id || req.user?.id || req.body?.userId,
+      status: "failed",
+      aadhaar: req.body?.aadhaar,
+      mobile: req.body?.mobile,
+      bankiin: resolvedBankiin,
+      bankName: resolvedBankName,
+      failureReason: parsedError.actualMessage || "Failed to complete balance enquiry",
+      providerResponse: parsedError.providerData || null,
+    });
 
     return res
       .status(error.statusCode || error.response?.status || 500)

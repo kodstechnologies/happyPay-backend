@@ -1,5 +1,6 @@
 import { Router } from "express";
 import authMiddleware from "../../../middlewares/auth.middleware.js";
+import { checkServiceAccess } from "../../../middlewares/serviceAccess.middleware.js";
 import { checkWalletLock } from "../../../middlewares/walletLock.middleware.js";
 import validate from "../../../middlewares/validate.middleware.js";
 import {
@@ -34,10 +35,12 @@ import {
 } from "../validations/dmt.validation.js";
 
 const router = Router();
+const requireDmt = checkServiceAccess("dmt");
 
 router.post(
   "/login-remitter",
   authMiddleware,
+  requireDmt,
   validate(remitterQuerySchema, "body"),
   getRemitterDetailsController
 );
@@ -45,6 +48,7 @@ router.post(
 router.post(
   "/register-remitter",
   authMiddleware,
+  requireDmt,
   validate(remitterRegisterSchema, "body"),
   registerRemitterController
 );
@@ -52,6 +56,7 @@ router.post(
 router.post(
   "/register-remitter-verify",
   authMiddleware,
+  requireDmt,
   validate(remitterVerifyOtpSchema, "body"),
   verifyRemitterOtpController
 );
@@ -59,6 +64,7 @@ router.post(
 router.post(
   "/remitter-ekyc",
   authMiddleware,
+  requireDmt,
   validate(remitterEkycSchema, "body"),
   performRemitterEkycController
 );
@@ -70,6 +76,7 @@ router.post(
 router.post(
   "/fetch-beneficiaries",
   authMiddleware,
+  requireDmt,
   validate(beneficiaryFetchSchema, "body"),
   fetchBeneficiariesController
 );
@@ -77,6 +84,7 @@ router.post(
 router.post(
   "/verify-account",
   authMiddleware,
+  requireDmt,
   validate(accountVerifySchema, "body"),
   verifyBeneficiaryAccountController
 );
@@ -84,6 +92,7 @@ router.post(
 router.post(
   "/verify-beneficiary",
   authMiddleware,
+  requireDmt,
   validate(beneficiaryVerifySchema, "body"),
   verifyBeneficiaryController
 );
@@ -92,6 +101,7 @@ router.post(
 router.post(
   "/add-beneficiary",
   authMiddleware,
+  requireDmt,
   validate(beneficiaryAddSchema, "body"),
   addBeneficiaryController
 );
@@ -100,6 +110,7 @@ router.post(
 router.post(
   "/delete-beneficiary",
   authMiddleware,
+  requireDmt,
   validate(beneficiaryDeleteSchema, "body"),
   deleteBeneficiaryController
 );
@@ -108,6 +119,7 @@ router.post(
 router.post(
   "/delete-beneficiary-verify",
   authMiddleware,
+  requireDmt,
   validate(beneficiaryDeleteVerifySchema, "body"),
   verifyDeleteBeneficiaryOtpController
 );
@@ -120,6 +132,7 @@ router.post(
 router.post(
   "/generate-transaction-otp",
   authMiddleware,
+  requireDmt,
   checkWalletLock,
   validate(transactionOtpSchema, "body"),
   generateTransactionOtpController
@@ -129,6 +142,7 @@ router.post(
 router.post(
   "/do-transaction",
   authMiddleware,
+  requireDmt,
   checkWalletLock,
   validate(transactionExecuteSchema, "body"),
   executeTransactionController

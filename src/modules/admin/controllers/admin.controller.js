@@ -8,6 +8,7 @@ import {
   registerAdmin,
   resetAdminPassword,
   getRetailer,
+  updateRetailerServiceAccess,
   getRetailers,
   updateRetailerKycStatus,
   updateRetailerProfile as updateRetailerProfileService,
@@ -70,6 +71,17 @@ export const list = asyncHandler(async (req, res) => {
 
 export const detail = asyncHandler(async (req, res) => {
   return res.status(200).json(ApiResponse.success(await getRetailer(req.params.id), "Retailer fetched successfully"));
+});
+
+export const updateServiceAccess = asyncHandler(async (req, res) => {
+  const admin = {
+    _id: req.user?.adminId || req.user?.userId || req.user?.id,
+    name: req.user?.name || req.user?.email,
+    email: req.user?.email,
+    role: req.user?.role,
+  };
+  const result = await updateRetailerServiceAccess(req.params.id, req.body, admin, req);
+  return res.status(200).json(ApiResponse.success(result, "Service access updated successfully"));
 });
 
 export const updateKyc = asyncHandler(async (req, res) => {

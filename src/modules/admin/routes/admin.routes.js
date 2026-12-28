@@ -16,6 +16,7 @@ import {
   getRetailerTransactionsAdmin,
   getDistributorSubRetailersAdmin,
   updateAccountStatus,
+  updateServiceAccess,
   getAllTransactionsAdmin,
   getAepsCashWithdrawals,
   getAepsTfaLogs,
@@ -52,6 +53,7 @@ router.put("/retailers/:id/kyc", authMiddleware, requireAdmin, updateKyc);
 // PUT /api/admin/retailers/:id — edit retailer profile fields
 router.put("/retailers/:id", authMiddleware, requireAdmin, updateRetailerProfile);
 router.patch("/retailers/:id/status", authMiddleware, requireAdmin, updateAccountStatus);
+router.patch("/retailers/:id/service-access", authMiddleware, requireAdmin, updateServiceAccess);
 // DELETE /api/admin/retailers/:id — permanently delete retailer + wallet/mappings/eKYC
 router.delete("/retailers/:id", authMiddleware, requireAdmin, deleteRetailer);
 
