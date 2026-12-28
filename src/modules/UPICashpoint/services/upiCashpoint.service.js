@@ -368,14 +368,26 @@ const sellerOnboardingService = async (payload = {}, clientIp = "") => {
   // Both casings sent since the provider's exact field name is undocumented.
   const resolvedRefId = String(payload.merchantRefId || payload.merchantrefid || generate15CharTxnId("MREF")).trim();
 
-  // Device fingerprint: use the client-supplied value when present,
-  // otherwise generate a random 32-char hex fingerprint server-side.
+  // Some clients mistakenly send the raw User-Agent string for
+  // osVersion/deviceFingerprint. Detect and replace those with sane values.
+  const looksLikeUserAgent = (v) =>
+    /\s/.test(v) || /mozilla|applewebkit|chrome\/|safari\//i.test(v);
+
+  const cleanOsVersion = (() => {
+    const v = String(osVersion || "").trim();
+    return v && !looksLikeUserAgent(v) ? v : "1.0";
+  })();
+
+  // Device fingerprint: use the client-supplied value when it looks like a
+  // real fingerprint, otherwise generate a random 32-char hex fingerprint.
+  const clientFingerprint = String(deviceFingerprint || "").trim();
   const resolvedDeviceFingerprint =
-    String(deviceFingerprint || "").trim() ||
-    crypto.randomBytes(16).toString("hex");
+    clientFingerprint && !looksLikeUserAgent(clientFingerprint)
+      ? clientFingerprint
+      : crypto.randomBytes(16).toString("hex");
 
   const externalPayload = {
-    osVersion: String(osVersion).trim(),
+    osVersion: cleanOsVersion,
     // Provider only accepts ANDROID | IOS | IPADOS | WEB (uppercase)
     osType: String(osType).trim().toUpperCase(),
     appVersion: String(appVersion).trim(),
