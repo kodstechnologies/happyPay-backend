@@ -130,40 +130,58 @@ const initiateUpiCashpointService = async (payload = {}) => {
 
   const result = await initiateUpiCashpointPayment(providerPayload);
 
-  // Persist the initiated transaction so confirm-payment can mark it PAID
-  // and credit the retailer wallet.
-  const txnid =
-    result?.txnid || result?.orderid || result?.txnId || payload.txnid || generate15CharTxnId("TXN");
-  const numAmount = Number(payload.amount) || Number(result?.amount) || 0;
+  // Provider payloads may nest the transaction fields at varying depths
+  // (e.g. result.data.data.upi_intent). Deep-search for the keys we need.
+  const deepFind = (obj, keys, depth = 0) => {
+    if (!obj || typeof obj !== "object" || depth > 5) return undefined;
+    for (const key of keys) {
+      if (obj[key] !== undefined && obj[key] !== null && obj[key] !== "") {
+        return obj[key];
+      }
+    }
+    for (const value of Object.values(obj)) {
+      if (value && typeof value === "object") {
+        const found = deepFind(value, keys, depth + 1);
+        if (found !== undefined) return found;
+      }
+    }
+    return undefined;
+  };
+
+  const providerTxnid =
+    deepFind(result, ["txnid", "orderid", "txnId", "txn_id"]) || payload.txnid || generate15CharTxnId("TXN");
+  const txnid = String(providerTxnid);
+  const numAmount = Number(payload.amount) || Number(deepFind(result, ["amount"])) || 0;
 
   // Provider returns the UPI deep-link in `upi_intent` and a base64 PNG QR
-  // image in `qr`. Prefer upi_intent as the scannable QR content; fall back
-  // to any legacy qrString/qrCode/data fields.
-  const providerData =
-    result?.upi_intent ||
-    result?.data?.upi_intent ||
-    (typeof result?.data === "string" ? result.data : "") ||
-    result?.data?.qrString ||
-    result?.data?.qrCode ||
-    result?.data?.upiUri ||
-    result?.data?.intentUrl ||
-    result?.qrString ||
-    result?.qrCode ||
-    result?.upiUri ||
-    result?.intentUrl ||
-    "";
+  // image in `qr`.
+  const upiIntent = deepFind(result, ["upi_intent", "upiIntent", "intentUrl"]);
+  const qrImageRaw = deepFind(result, ["qr", "qrImage", "qrCode", "qr_string"]);
+  const expiryDate = deepFind(result, ["expiryDate", "expiry_date", "expiresAt"]);
+  const rrnValue = deepFind(result, ["rrn", "bankRefNum", "bank_ref_num", "referenceNo"]);
+
+  const qrContent =
+    typeof upiIntent === "string" && upiIntent.trim()
+      ? upiIntent.trim()
+      : typeof result?.data === "string"
+      ? result.data
+      : deepFind(result, ["qrString", "upiUri"]) || "";
 
   const normalized = {
     ...(typeof result === "object" && result !== null ? result : {}),
-    txnid: String(txnid),
+    // Raw provider response preserved under providerResponse for debugging
+    providerResponse: result,
+    txnid,
     // Scannable content for the QR (UPI deep link)
-    qrString: String(providerData || ""),
-    upi_intent: result?.upi_intent || result?.data?.upi_intent || "",
+    qrString: String(qrContent || ""),
+    upi_intent: String(upiIntent || ""),
     // Base64 PNG QR image returned by the provider
-    qrImage: result?.qr || result?.qrImage || result?.data?.qr || "",
-    expiryDate: result?.expiryDate || result?.data?.expiryDate || "",
+    qrImage: String(qrImageRaw || ""),
+    expiryDate: String(expiryDate || ""),
     amount: numAmount,
-    rrn: result?.rrn || result?.bankRefNum || result?.data?.rrn || "",
+    rrn: String(rrnValue || ""),
+    status: result?.status || deepFind(result, ["status"]) || "INITIATED",
+    msg: result?.msg || result?.message || deepFind(result, ["msg", "message"]) || "",
   };
 
   let userId = payload.userId || null;
