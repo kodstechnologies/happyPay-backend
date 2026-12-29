@@ -68,7 +68,7 @@ const PROVIDER_ROUTES = {
     verifyOtp:`${PROVIDER_API_PREFIX}/upi/validateotp`,
     Ekyc:`${PROVIDER_API_PREFIX}/upi/ekyc`,
     sellerOnboarding:`${PROVIDER_API_PREFIX}/upi/sellerOnboarding`,
-    intiatepayment: `${PROVIDER_API_PREFIX}/upi/cashpoint`,
+    intiatepayment: `${PROVIDER_API_PREFIX}/upi/initiatePayment`,
     stateList: `${PROVIDER_API_PREFIX}/upi/statelist`,
     district: `${PROVIDER_API_PREFIX}/upi/district`,
   },
