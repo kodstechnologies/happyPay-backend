@@ -124,6 +124,30 @@ const initiateUpiCashpointService = async (payload = {}) => {
     result?.txnid || result?.orderid || result?.txnId || payload.txnid || generate15CharTxnId("TXN");
   const numAmount = Number(payload.amount) || Number(result?.amount) || 0;
 
+  // The provider returns the QR/UPI payload as an opaque string in `data`
+  // (sometimes nested). Normalize it into a flat shape the frontend expects:
+  // { txnid, qrString, amount, rrn?, ... }
+  const providerData =
+    typeof result?.data === "string"
+      ? result.data
+      : result?.data?.qrString ||
+        result?.data?.qrCode ||
+        result?.data?.upiUri ||
+        result?.data?.intentUrl ||
+        result?.qrString ||
+        result?.qrCode ||
+        result?.upiUri ||
+        result?.intentUrl ||
+        "";
+
+  const normalized = {
+    ...(typeof result === "object" && result !== null ? result : {}),
+    txnid: String(txnid),
+    qrString: String(providerData || ""),
+    amount: numAmount,
+    rrn: result?.rrn || result?.bankRefNum || result?.data?.rrn || "",
+  };
+
   let userId = payload.userId || null;
   const merchantLoginId = payload.merchantLoginId ? String(payload.merchantLoginId).trim() : "";
   if (!userId && merchantLoginId) {
@@ -138,8 +162,8 @@ const initiateUpiCashpointService = async (payload = {}) => {
         merchantId: merchantLoginId || "UNKNOWN",
         txnid: String(txnid),
         amount: numAmount,
-        qrString: String(result?.qrString || result?.qrCode || result?.upiUri || ""),
-        rrn: String(result?.rrn || result?.bankRefNum || ""),
+        qrString: normalized.qrString,
+        rrn: String(normalized.rrn || ""),
         latitude: String(payload.latitude ?? ""),
         longitude: String(payload.longitude ?? ""),
         status: "INITIATED",
@@ -151,7 +175,7 @@ const initiateUpiCashpointService = async (payload = {}) => {
     }
   }
 
-  return result;
+  return normalized;
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
