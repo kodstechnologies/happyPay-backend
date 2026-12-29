@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import ApiResponse from "../../../utils/ApiResponse.js";
 import { asyncHandler } from "../../../utils/asyncHandler.js";
 import { generate15CharTxnId } from "../../../utils/generateTxnId.js";
@@ -69,6 +70,13 @@ const initiateUpiCashpointController = asyncHandler(async (req, res) => {
     // Provider requires merchantId and ipaddress for initiatePayment
     merchantId: String(req.body.merchantId || upiEkyc?.merchantId || merchantLoginId).trim(),
     ipaddress: String(req.body.ipaddress || clientIp).trim(),
+    // Device/app fields required by the provider (same set as seller-onboarding)
+    deviceFingerprint:
+      String(req.body.deviceFingerprint || "").trim() ||
+      crypto.randomBytes(16).toString("hex"),
+    appVersion: String(req.body.appVersion || "1.0.0").trim(),
+    osType: String(req.body.osType || "WEB").trim().toUpperCase(),
+    osVersion: String(req.body.osVersion || "1.0").trim(),
   };
 
   const result = await initiateUpiCashpointService(payload);

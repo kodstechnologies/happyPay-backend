@@ -136,26 +136,32 @@ const initiateUpiCashpointService = async (payload = {}) => {
     result?.txnid || result?.orderid || result?.txnId || payload.txnid || generate15CharTxnId("TXN");
   const numAmount = Number(payload.amount) || Number(result?.amount) || 0;
 
-  // The provider returns the QR/UPI payload as an opaque string in `data`
-  // (sometimes nested). Normalize it into a flat shape the frontend expects:
-  // { txnid, qrString, amount, rrn?, ... }
+  // Provider returns the UPI deep-link in `upi_intent` and a base64 PNG QR
+  // image in `qr`. Prefer upi_intent as the scannable QR content; fall back
+  // to any legacy qrString/qrCode/data fields.
   const providerData =
-    typeof result?.data === "string"
-      ? result.data
-      : result?.data?.qrString ||
-        result?.data?.qrCode ||
-        result?.data?.upiUri ||
-        result?.data?.intentUrl ||
-        result?.qrString ||
-        result?.qrCode ||
-        result?.upiUri ||
-        result?.intentUrl ||
-        "";
+    result?.upi_intent ||
+    result?.data?.upi_intent ||
+    (typeof result?.data === "string" ? result.data : "") ||
+    result?.data?.qrString ||
+    result?.data?.qrCode ||
+    result?.data?.upiUri ||
+    result?.data?.intentUrl ||
+    result?.qrString ||
+    result?.qrCode ||
+    result?.upiUri ||
+    result?.intentUrl ||
+    "";
 
   const normalized = {
     ...(typeof result === "object" && result !== null ? result : {}),
     txnid: String(txnid),
+    // Scannable content for the QR (UPI deep link)
     qrString: String(providerData || ""),
+    upi_intent: result?.upi_intent || result?.data?.upi_intent || "",
+    // Base64 PNG QR image returned by the provider
+    qrImage: result?.qr || result?.qrImage || result?.data?.qr || "",
+    expiryDate: result?.expiryDate || result?.data?.expiryDate || "",
     amount: numAmount,
     rrn: result?.rrn || result?.bankRefNum || result?.data?.rrn || "",
   };
