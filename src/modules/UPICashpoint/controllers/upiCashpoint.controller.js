@@ -55,12 +55,20 @@ const initiateUpiCashpointController = asyncHandler(async (req, res) => {
   }
 
   const txnid = req.body.txnid || generate15CharTxnId("TXN");
+  const clientIp =
+    req.headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
+    req.socket?.remoteAddress ||
+    req.ip ||
+    "127.0.0.1";
   const payload = {
     ...req.body,
     txnid,
     userId: upiEkyc?.userId || userId,
     // Prefer the merchantId issued by the provider during registration
     merchantLoginId: String(upiEkyc?.merchantId || merchantLoginId).trim(),
+    // Provider requires merchantId and ipaddress for initiatePayment
+    merchantId: String(req.body.merchantId || upiEkyc?.merchantId || merchantLoginId).trim(),
+    ipaddress: String(req.body.ipaddress || clientIp).trim(),
   };
 
   const result = await initiateUpiCashpointService(payload);

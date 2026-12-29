@@ -115,8 +115,20 @@ const formatDateToDDMMYYYY = (value) => {
 // 1. Initiate UPI Cashpoint Payment
 // ─────────────────────────────────────────────────────────────────────────────
 
+const roundCoord = (v, digits = 5) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? Number(n.toFixed(digits)) : v;
+};
+
 const initiateUpiCashpointService = async (payload = {}) => {
-  const result = await initiateUpiCashpointPayment(payload);
+  // Round coordinates to 5 decimal places before sending to the provider
+  const providerPayload = {
+    ...payload,
+    latitude: roundCoord(payload.latitude, 5),
+    longitude: roundCoord(payload.longitude, 5),
+  };
+
+  const result = await initiateUpiCashpointPayment(providerPayload);
 
   // Persist the initiated transaction so confirm-payment can mark it PAID
   // and credit the retailer wallet.
