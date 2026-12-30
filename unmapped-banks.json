@@ -1,0 +1,890 @@
+[
+  {
+    "name": "ANDHRA PRADESH GRAMEENA BANK",
+    "normalized": "andhra pradesh grameena bank",
+    "aeps": true,
+    "payout": false
+  },
+  {
+    "name": "ANGUL UNITED CENTRAL CO-OP BANK",
+    "normalized": "angul united central co op bank",
+    "aeps": true,
+    "payout": false
+  },
+  {
+    "name": "ASSAM GRAMIN VIKASH BANK",
+    "normalized": "assam gramin vikash bank",
+    "aeps": true,
+    "payout": true
+  },
+  {
+    "name": "BALASORE BHADRAK CENTRAL CO-OP BANK",
+    "normalized": "balasore bhadrak central co op bank",
+    "aeps": true,
+    "payout": false
+  },
+  {
+    "name": "BERHAMPORE CENTRAL CO-OP BANK",
+    "normalized": "berhampore central co op bank",
+    "aeps": true,
+    "payout": false
+  },
+  {
+    "name": "BOLANGIR DISTRICT CENTRAL CO-OP BANK",
+    "normalized": "bolangir district central co op bank",
+    "aeps": true,
+    "payout": false
+  },
+  {
+    "name": "BOUDH CENTRAL CO-OP BANK",
+    "normalized": "boudh central co op bank",
+    "aeps": true,
+    "payout": false
+  },
+  {
+    "name": "CUTTACK CENTRAL CO-OP BANK",
+    "normalized": "cuttack central co op bank",
+    "aeps": true,
+    "payout": false
+  },
+  {
+    "name": "DHARMAPURI CENTRAL CO-OP BANK",
+    "normalized": "dharmapuri central co op bank",
+    "aeps": true,
+    "payout": false
+  },
+  {
+    "name": "ERODE DISTRICT CENTRAL CO-OP BANK",
+    "normalized": "erode district central co op bank",
+    "aeps": true,
+    "payout": false
+  },
+  {
+    "name": "GUJARAT GRAMIN BANK",
+    "normalized": "gujarat gramin bank",
+    "aeps": true,
+    "payout": true
+  },
+  {
+    "name": "JAMMU AND KASHMIR GRAMEEN BANK",
+    "normalized": "jammu and kashmir grameen bank",
+    "aeps": true,
+    "payout": false
+  },
+  {
+    "name": "JHARKHAND RAJYA GRAMIN BANK",
+    "normalized": "jharkhand rajya gramin bank",
+    "aeps": true,
+    "payout": true
+  },
+  {
+    "name": "KEONJHAR CENTRAL CO-OP BANK",
+    "normalized": "keonjhar central co op bank",
+    "aeps": true,
+    "payout": false
+  },
+  {
+    "name": "ANDHRA PRADESH GRAMEEN BANK",
+    "normalized": "andhra pradesh grameen bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "SURGUJA KSHETRIYA GRAMIN BANK",
+    "normalized": "surguja kshetriya gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "SWARNA BHARAT TRUST CYBER GRAMEEN",
+    "normalized": "swarna bharat trust cyber grameen",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "NSDL PAYMENTS BANK LIMITED",
+    "normalized": "nsdl payments bank limited",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "SHRI BASAVESHWAR SAHAKARI BANK, NIYAMIT BAGALKOT",
+    "normalized": "shri basaveshwar sahakari bank niyamit bagalkot",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "STATE BANK OF MAURITIUS LTD",
+    "normalized": "state bank of mauritius ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "MALAD SAHKARI BANK",
+    "normalized": "malad sahkari bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "THRISSUR DISTRICT COOPERATIVE BANK LTD",
+    "normalized": "thrissur district cooperative bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "The Maharashtra State Cooperative Bank",
+    "normalized": "the maharashtra state cooperative bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "The Madurai District Central Cooperative Bank Ltd",
+    "normalized": "the madurai district central cooperative bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "VIDISHA BHOPAL KSHETRIYA GRAMIN BANK",
+    "normalized": "vidisha bhopal kshetriya gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "Jammu & Kashmir Bank",
+    "normalized": "jammu kashmir bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "Vidual HDFC",
+    "normalized": "vidual hdfc",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "THE TIRUCHIRAPALLI DIST. CENT COOPERATIVE BANK LTD",
+    "normalized": "the tiruchirapalli dist cent cooperative bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "Thanjavur Central Co op Bank Ltd.",
+    "normalized": "thanjavur central co op bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "Tirunelveli District Central Co-operative Bank",
+    "normalized": "tirunelveli district central co operative bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "THE SHAMRAO VITHAL CO-OPERATIVE BANK",
+    "normalized": "the shamrao vithal co operative bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "SUCO SOUHARDA SAHAKARI BANK LTD",
+    "normalized": "suco souharda sahakari bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "Pudukottai District Central Cooperative Bank Ltd",
+    "normalized": "pudukottai district central cooperative bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "RAJGURUNAGAR SAHAKARI BANK LTD.",
+    "normalized": "rajgurunagar sahakari bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "The Balasore Bhadrak Central Cooperative Bank Ltd.",
+    "normalized": "the balasore bhadrak central cooperative bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "Bombay Mercantile Co-Operative Bank",
+    "normalized": "bombay mercantile co operative bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "J & K GRAMEEN BANK",
+    "normalized": "j k grameen bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "MANIPUR RURAL ANK",
+    "normalized": "manipur rural ank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "RAJASTHAN MARUDHARA GRAMIN BANK",
+    "normalized": "rajasthan marudhara gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "JAMMU AND KASHMIR GRAMIN BANK",
+    "normalized": "jammu and kashmir gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "CHHATTISGARH GRAMIN BANK",
+    "normalized": "chhattisgarh gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "SHREYAS GRAMIN BANK",
+    "normalized": "shreyas gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "Citizen Co-operative Bank Ltd",
+    "normalized": "citizen co operative bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "The Surat District Cooperative Bank",
+    "normalized": "the surat district cooperative bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "Redeem Wallet",
+    "normalized": "redeem wallet",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "THE PANDHARPUR URBAN CO-OP BANK LTD",
+    "normalized": "the pandharpur urban co op bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "RAJKOT NAGARIK SAHAKARI BANK LTD",
+    "normalized": "rajkot nagarik sahakari bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "RUSHIKULYA GRAMIN BANK",
+    "normalized": "rushikulya gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "VANANCHAL GRAMIN BANK",
+    "normalized": "vananchal gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "UTKAL GRAMYA BANK",
+    "normalized": "utkal gramya bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "APNA SAHAKARI BANK LTD",
+    "normalized": "apna sahakari bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "ABHYUDAYA CO-OP BANK LTD",
+    "normalized": "abhyudaya co op bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "CATHOLIC SYRIAN BANK LTD",
+    "normalized": "catholic syrian bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "YADAGIRI LAKSHMI NARASIMHA SWAMY CO OP URBAN BANK LTD",
+    "normalized": "yadagiri lakshmi narasimha swamy co op urban bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "The Tiruvannamalai District Central Coop Bank Ltd",
+    "normalized": "the tiruvannamalai district central coop bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "WAINGANGA KRISHNA GRAMIN BANK",
+    "normalized": "wainganga krishna gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "THE GREATER BOMBAY CO-OP BANK LTD",
+    "normalized": "the greater bombay co op bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "THE SARASWAT COOPERATIVE BANK LTD",
+    "normalized": "the saraswat cooperative bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "BANK OF TOKYO MITSUBISHI UFJ LTD",
+    "normalized": "bank of tokyo mitsubishi ufj ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "RAJASTHAN GRAMIN BANK",
+    "normalized": "rajasthan gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "THE ASKA COOPERATIVE CENTRAL BANK LTD",
+    "normalized": "the aska cooperative central bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "DEPOSIT INSURANCE AND CREDIT GUARANTEE CORPORATION (DICGC)",
+    "normalized": "deposit insurance and credit guarantee corporation dicgc",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "NAINITAL ALMORA KSHETRIYA GRAMIN BANK",
+    "normalized": "nainital almora kshetriya gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "TAMILNADU GRAMIN BANK",
+    "normalized": "tamilnadu gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "SHYAMNARAYAN RAJBHAR",
+    "normalized": "shyamnarayan rajbhar",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "BANGIYA GRAMIN BANK",
+    "normalized": "bangiya gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "ZILA SAHKARI BANK",
+    "normalized": "zila sahkari bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "MIZUHO CORPORATE BANK LTD",
+    "normalized": "mizuho corporate bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "JANASEVA SAHAKARI BANK",
+    "normalized": "janaseva sahakari bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "CITIZEN CREDIT CO-OP BANK",
+    "normalized": "citizen credit co op bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "NEW INDIA COOPERATIVE BANK LTD",
+    "normalized": "new india cooperative bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "Dindigul Central Cooperative Bank Ltd",
+    "normalized": "dindigul central cooperative bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "REWA SIDHI GRAMIN BANK",
+    "normalized": "rewa sidhi gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "UTTAR BANGA KSHETRIYA GRAMIN BANK",
+    "normalized": "uttar banga kshetriya gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "SHIVALIK MERCANTILE CO-OP BANK LTD",
+    "normalized": "shivalik mercantile co op bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "THE JAMMU AND KASHMIR BANK LTD",
+    "normalized": "the jammu and kashmir bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "The Ramanathapuram District Central Co op Bank Ltd",
+    "normalized": "the ramanathapuram district central co op bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "BANK OF BAHRAIN AND KUWAIT",
+    "normalized": "bank of bahrain and kuwait",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "THE SUTEX CO-OPERATIVE BANK",
+    "normalized": "the sutex co operative bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "Saurashtra Gramin Bank",
+    "normalized": "saurashtra gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "THANE BHARAT SAHAKARI BANK LTD.",
+    "normalized": "thane bharat sahakari bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "HAMIRPUR DISTRICT CO OPERATIVE BANK LTD, MAHOBA",
+    "normalized": "hamirpur district co operative bank ltd mahoba",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "NEELACHAL GRAMYA BANK",
+    "normalized": "neelachal gramya bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "The Mehsana Dist Central Co Op Bank Ltd",
+    "normalized": "the mehsana dist central co op bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "The Nilgiris District Central Coop Bank Ltd",
+    "normalized": "the nilgiris district central coop bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "DECCAN GRAMEENA BANK",
+    "normalized": "deccan grameena bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "THE KALYAN JANATA SAHAKARI BANK",
+    "normalized": "the kalyan janata sahakari bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "SINDHUDURG DIST CENTRAL CO-OP BANK",
+    "normalized": "sindhudurg dist central co op bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "WEST BENGAL GRAMIN BANK",
+    "normalized": "west bengal gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "THE THANE JANATA SAHAKARI BANK",
+    "normalized": "the thane janata sahakari bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "THE SALEM DISTRICT CENTRAL COOPERATIVE BANK LTD",
+    "normalized": "the salem district central cooperative bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "MADHYA BHARAT GRAMIN BANK",
+    "normalized": "madhya bharat gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "GAYATRI BANK",
+    "normalized": "gayatri bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "VIDHARBHA KSHETRIYA GRAMIN BANK",
+    "normalized": "vidharbha kshetriya gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "Sambalpur District Co-operative Central Bank",
+    "normalized": "sambalpur district co operative central bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "NKGSB COOPERATIVE BANK LTD",
+    "normalized": "nkgsb cooperative bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "THE SURAT PEOPLES CO-OPERATIVE BANK",
+    "normalized": "the surat peoples co operative bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "KAPOLE CO OP BANK",
+    "normalized": "kapole co op bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "PASCHIM BANGA GRAMIN BANK",
+    "normalized": "paschim banga gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "JANAKALYAN SAHAKARI BANK LTD",
+    "normalized": "janakalyan sahakari bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "OMAN INTERNATIONAL BANK SAOG",
+    "normalized": "oman international bank saog",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "Fingrowth Co-operative Bank",
+    "normalized": "fingrowth co operative bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "The Virudhunagar District Central Cooperative Bank Ltd",
+    "normalized": "the virudhunagar district central cooperative bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "THE MEHSANA URBAN CO-OPERATIVE BANK",
+    "normalized": "the mehsana urban co operative bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "RESERVE BANK OF INDIA",
+    "normalized": "reserve bank of india",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "UTTARANCHAL GRAMIN BANK",
+    "normalized": "uttaranchal gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "COSMOS CO-OPERATIVE BANK LTD",
+    "normalized": "cosmos co operative bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "Citizencredit Co-op Bank Ltd",
+    "normalized": "citizencredit co op bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "JANATA SAHAKARI BANK",
+    "normalized": "janata sahakari bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "PARSIK JANATA SAHAKARI BANK LTD",
+    "normalized": "parsik janata sahakari bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "BASSEIN CATHOLIC CO-OP BANK LTD",
+    "normalized": "bassein catholic co op bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "MAHAKAUSHAL KSHETRIYA GRAMIN BANK",
+    "normalized": "mahakaushal kshetriya gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "The Shirpur Peoples Cooperative Bank Ltd.",
+    "normalized": "the shirpur peoples cooperative bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "DOMBIVLI NAGARI SAHAKARI BANK",
+    "normalized": "dombivli nagari sahakari bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "Dapoli Urban Bank",
+    "normalized": "dapoli urban bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "MADHYA BIHAR GRAMIN BANK",
+    "normalized": "madhya bihar gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "Madhyanchal Gramin Bank",
+    "normalized": "madhyanchal gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "THE BHARAT COOPERATIVE BANK",
+    "normalized": "the bharat cooperative bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "THE AHMEDABAD MERCANTILE CO-OPERATIVE BANK",
+    "normalized": "the ahmedabad mercantile co operative bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "PANDYAN GRAMIN BANK",
+    "normalized": "pandyan gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "GURGAON GRAMIN BANK",
+    "normalized": "gurgaon gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "RAJAPUR URBAN CO-OP BANK",
+    "normalized": "rajapur urban co op bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "Shri Veershaiv CoOperative Bank Ltd.",
+    "normalized": "shri veershaiv cooperative bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "CHINATRUST COMMERCIAL BANK",
+    "normalized": "chinatrust commercial bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "The Khordha Central Cooperative. Bank Ltd",
+    "normalized": "the khordha central cooperative bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "CHICKMANGALUR KODAGU GRAMIN BANK",
+    "normalized": "chickmangalur kodagu gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "Madhya Pradesh Gramin Bank",
+    "normalized": "madhya pradesh gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "TRIPURA STATE CO-OPERATIVE BANK",
+    "normalized": "tripura state co operative bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "CHENNAI CENTRAL COOPERATIVE BANK LTD.",
+    "normalized": "chennai central cooperative bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "Erode District Central Cooperative Bank",
+    "normalized": "erode district central cooperative bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "THE SIVAGANGAI DISTRICT CENTRAL COOP BANK LTD",
+    "normalized": "the sivagangai district central coop bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "THE A.P. MAHESH CO-OPERATIVE BANK",
+    "normalized": "the a p mahesh co operative bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "FIRSTRAND BANK LIMITED",
+    "normalized": "firstrand bank limited",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "MONEYGATE TECHNOLOGY PVT LTD(HDFC)",
+    "normalized": "moneygate technology pvt ltd hdfc",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "Integral Urban Co-operative Bank Ltd",
+    "normalized": "integral urban co operative bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "SVC Cooperative Bank Limited",
+    "normalized": "svc cooperative bank limited",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "Mahesh Sahakari Bank Ltd",
+    "normalized": "mahesh sahakari bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "KASHI GOMATI SAMYUT GRAMIN BANK",
+    "normalized": "kashi gomati samyut gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "Cuttack Central Co-operative Bank Ltd",
+    "normalized": "cuttack central co operative bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "PARVATIYA GRAMIN BANK",
+    "normalized": "parvatiya gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "JHABUA DHAR KSHETRIYA GRAMIN BANK",
+    "normalized": "jhabua dhar kshetriya gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "NAGAR SHAKARI BANK",
+    "normalized": "nagar shakari bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "POCHAMPALLY COOPERATIVE URBAN BANK LTD.",
+    "normalized": "pochampally cooperative urban bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "PRAGATHI KRISHNA GRAMIN BANK",
+    "normalized": "pragathi krishna gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "MAHANAGAR CO-OP BANK",
+    "normalized": "mahanagar co op bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "THE MUNICIPAL CO-OPERATIVE BANK LTD",
+    "normalized": "the municipal co operative bank ltd",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "ALLAHABAD UP GRAMIN BANK",
+    "normalized": "allahabad up gramin bank",
+    "aeps": false,
+    "payout": true
+  },
+  {
+    "name": "SBM Bank (INDIA) Limited",
+    "normalized": "sbm bank india limited",
+    "aeps": false,
+    "payout": true
+  }
+]

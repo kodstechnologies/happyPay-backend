@@ -678,6 +678,7 @@ const sendForgotPasswordOtp = async ({ mobile }) => {
 
   try {
     const message = `Your OTP for Login is ${otp} valid for 5 minutes. Please do not share this with anyone else.- AYYAAND PAY`;
+    console.log("message---------", message);
     await sendSMS(normalizedMobile, message, MTALKZ_LOGIN_OTP_TEMPLATE_ID || undefined);
   } catch (smsError) {
     console.error(`[FORGOT PASSWORD OTP] SMS sending failed for ${normalizedMobile}:`, smsError.message);

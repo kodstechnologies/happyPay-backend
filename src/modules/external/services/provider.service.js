@@ -1,6 +1,23 @@
 import PROVIDER_ROUTES from "../constants/provider.routes.js";
 import { getProvider, postProviderForm } from "../utils/providerRequest.js";
 import { AEPS_BANKS } from "../constants/aepsBanks.js";
+import BankMaster, { normalizeName } from "../../bankMaster/model/bankMaster.model.js";
+
+let cachedBankLogos = null;
+
+// Map normalized bank name -> logoUrl from BankMaster
+const getBankLogoMap = async () => {
+  if (cachedBankLogos) return cachedBankLogos;
+  try {
+    const banks = await BankMaster.find({ logoUrl: { $ne: null } })
+      .select("normalizedName logoUrl")
+      .lean();
+    cachedBankLogos = new Map(banks.map((b) => [b.normalizedName, b.logoUrl]));
+  } catch {
+    cachedBankLogos = new Map();
+  }
+  return cachedBankLogos;
+};
 
 const verifyAadhar = (payload) =>
   postProviderForm(
@@ -67,9 +84,17 @@ const getBankList = async ({ page = 1, limit = 50, search = "" } = {}) => {
   const effectivePage = Math.max(Number(page) || 1, 1);
   const total = banks.length;
   const skip = (effectivePage - 1) * effectiveLimit;
+  const pageBanks = banks.slice(skip, skip + effectiveLimit);
+
+  // Attach bank logo URLs from BankMaster where available
+  const logoMap = await getBankLogoMap();
+  const enriched = pageBanks.map((b) => ({
+    ...b,
+    logoUrl: logoMap.get(normalizeName(b.name || b.bankName || "")) || null,
+  }));
 
   return {
-    data: banks.slice(skip, skip + effectiveLimit),
+    data: enriched,
     meta: {
       total,
       page: effectivePage,

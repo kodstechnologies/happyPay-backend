@@ -1,0 +1,740 @@
+{
+  "ok": [
+    {
+      "key": "bank of baroda",
+      "domain": "bankofbaroda.com",
+      "file": "bankofbaroda-com.png",
+      "source": "https://www.google.com/s2/favicons?domain=bankofbaroda.com&sz=128"
+    },
+    {
+      "key": "canara bank",
+      "domain": "canarabank.com",
+      "file": "canarabank-com.png",
+      "source": "https://www.google.com/s2/favicons?domain=canarabank.com&sz=128"
+    },
+    {
+      "key": "uco bank",
+      "domain": "ucobank.com",
+      "file": "ucobank-com.png",
+      "source": "https://www.google.com/s2/favicons?domain=ucobank.com&sz=128"
+    },
+    {
+      "key": "idbi bank",
+      "domain": "idbibank.in",
+      "file": "idbibank-in.png",
+      "source": "https://www.google.com/s2/favicons?domain=idbibank.in&sz=128"
+    },
+    {
+      "key": "hdfc bank",
+      "domain": "hdfcbank.com",
+      "file": "hdfcbank-com.png",
+      "source": "https://www.google.com/s2/favicons?domain=hdfcbank.com&sz=128"
+    },
+    {
+      "key": "icici bank",
+      "domain": "icici.bank.in",
+      "file": "icici-bank-in.png",
+      "source": "https://www.google.com/s2/favicons?domain=www.icici.bank.in&sz=128"
+    },
+    {
+      "key": "axis bank",
+      "domain": "axisbank.com",
+      "file": "axisbank-com.png",
+      "source": "https://icons.duckduckgo.com/ip3/axisbank.com.ico"
+    },
+    {
+      "key": "kotak mahindra bank",
+      "domain": "kotak.com",
+      "file": "kotak-com.png",
+      "source": "https://www.google.com/s2/favicons?domain=kotak.com&sz=128"
+    },
+    {
+      "key": "indusind bank",
+      "domain": "indusind.com",
+      "file": "indusind-com.png",
+      "source": "https://www.google.com/s2/favicons?domain=indusind.com&sz=128"
+    },
+    {
+      "key": "yes bank",
+      "domain": "yesbank.in",
+      "file": "yesbank-in.png",
+      "source": "https://www.google.com/s2/favicons?domain=yesbank.in&sz=128"
+    },
+    {
+      "key": "idfc first bank",
+      "domain": "idfcfirstbank.com",
+      "file": "idfcfirstbank-com.png",
+      "source": "https://www.google.com/s2/favicons?domain=idfcfirstbank.com&sz=128"
+    },
+    {
+      "key": "rbl bank",
+      "domain": "rbl.bank.in",
+      "file": "rbl-bank-in.png",
+      "source": "https://www.google.com/s2/favicons?domain=rbl.bank.in&sz=128"
+    },
+    {
+      "key": "city union bank",
+      "domain": "cityunionbank.com",
+      "file": "cityunionbank-com.png",
+      "source": "https://www.google.com/s2/favicons?domain=cityunionbank.com&sz=128"
+    },
+    {
+      "key": "tamilnad mercantile bank",
+      "domain": "tmb.in",
+      "file": "tmb-in.png",
+      "source": "https://www.google.com/s2/favicons?domain=tmb.in&sz=128"
+    },
+    {
+      "key": "standard chartered bank",
+      "domain": "sc.com",
+      "file": "sc-com.png",
+      "source": "https://www.google.com/s2/favicons?domain=sc.com&sz=128"
+    },
+    {
+      "key": "citi bank",
+      "domain": "citibank.com",
+      "file": "citibank-com.png",
+      "source": "https://www.google.com/s2/favicons?domain=citibank.com&sz=128"
+    },
+    {
+      "key": "hsbc bank",
+      "domain": "hsbc.co.in",
+      "file": "hsbc-co-in.png",
+      "source": "https://www.google.com/s2/favicons?domain=hsbc.co.in&sz=128"
+    },
+    {
+      "key": "deutsche bank",
+      "domain": "db.com",
+      "file": "db-com.png",
+      "source": "https://www.google.com/s2/favicons?domain=db.com&sz=128"
+    },
+    {
+      "key": "deutsche bank ag",
+      "domain": "db.com",
+      "file": "db-com.png",
+      "cached": true
+    },
+    {
+      "key": "dbs bank",
+      "domain": "dbs.com",
+      "file": "dbs-com.png",
+      "source": "https://www.google.com/s2/favicons?domain=dbs.com&sz=128"
+    },
+    {
+      "key": "citibank",
+      "domain": "citibank.com",
+      "file": "citibank-com.png",
+      "cached": true
+    },
+    {
+      "key": "dena bank",
+      "domain": "bankofbaroda.com",
+      "file": "bankofbaroda-com.png",
+      "cached": true
+    },
+    {
+      "key": "vijaya bank",
+      "domain": "bankofbaroda.com",
+      "file": "bankofbaroda-com.png",
+      "cached": true
+    },
+    {
+      "key": "syndicate bank",
+      "domain": "canarabank.com",
+      "file": "canarabank-com.png",
+      "cached": true
+    },
+    {
+      "key": "the ratnakar bank ltd",
+      "domain": "idfcfirstbank.com",
+      "file": "idfcfirstbank-com.png",
+      "cached": true
+    },
+    {
+      "key": "nainital bank",
+      "domain": "nainitalbank.com",
+      "file": "nainitalbank-com.png",
+      "source": "https://www.google.com/s2/favicons?domain=nainitalbank.com&sz=128"
+    },
+    {
+      "key": "societe generale",
+      "domain": "societegenerale.com",
+      "file": "societegenerale-com.png",
+      "source": "https://icons.duckduckgo.com/ip3/societegenerale.com.ico"
+    },
+    {
+      "key": "bank of america",
+      "domain": "bankofamerica.com",
+      "file": "bankofamerica-com.png",
+      "source": "https://www.google.com/s2/favicons?domain=bankofamerica.com&sz=128"
+    },
+    {
+      "key": "jpmorgan chase bank",
+      "domain": "jpmorganchase.com",
+      "file": "jpmorganchase-com.png",
+      "source": "https://www.google.com/s2/favicons?domain=jpmorganchase.com&sz=128"
+    },
+    {
+      "key": "the bank of nova scotia",
+      "domain": "scotiabank.com",
+      "file": "scotiabank-com.png",
+      "source": "https://www.google.com/s2/favicons?domain=scotiabank.com&sz=128"
+    },
+    {
+      "key": "scotiabank",
+      "domain": "scotiabank.com",
+      "file": "scotiabank-com.png",
+      "cached": true
+    },
+    {
+      "key": "the royal bank of scotland",
+      "domain": "rbs.com",
+      "file": "rbs-com.png",
+      "source": "https://www.google.com/s2/favicons?domain=rbs.com&sz=128"
+    },
+    {
+      "key": "royal bank of scotland",
+      "domain": "rbs.com",
+      "file": "rbs-com.png",
+      "cached": true
+    },
+    {
+      "key": "ubs ag",
+      "domain": "ubs.com",
+      "file": "ubs-com.png",
+      "source": "https://www.google.com/s2/favicons?domain=ubs.com&sz=128"
+    },
+    {
+      "key": "shinhan bank",
+      "domain": "shinhan.com",
+      "file": "shinhan-com.png",
+      "source": "https://www.google.com/s2/favicons?domain=shinhan.com&sz=128"
+    },
+    {
+      "key": "aberdeen standard investments",
+      "domain": "aberdeeninvestments.com",
+      "file": "aberdeeninvestments-com.png",
+      "source": "https://www.google.com/s2/favicons?domain=aberdeeninvestments.com&sz=128"
+    },
+    {
+      "key": "credit agricole corp n invsmnt bank",
+      "domain": "credit-agricole.com",
+      "file": "credit-agricole-com.png",
+      "source": "https://www.google.com/s2/favicons?domain=credit-agricole.com&sz=128"
+    },
+    {
+      "key": "credit card hdfc",
+      "domain": "hdfcbank.com",
+      "file": "hdfcbank-com.png",
+      "cached": true
+    },
+    {
+      "key": "credit card icici",
+      "domain": "icici.bank.in",
+      "file": "icici-bank-in.png",
+      "cached": true
+    },
+    {
+      "key": "credit card axis",
+      "domain": "axisbank.com",
+      "file": "axisbank-com.png",
+      "cached": true
+    },
+    {
+      "key": "credit card kotak mahindra",
+      "domain": "kotak.com",
+      "file": "kotak-com.png",
+      "cached": true
+    },
+    {
+      "key": "credit card yes bank",
+      "domain": "yesbank.in",
+      "file": "yesbank-in.png",
+      "cached": true
+    },
+    {
+      "key": "credit card standard chartered",
+      "domain": "sc.com",
+      "file": "sc-com.png",
+      "cached": true
+    },
+    {
+      "key": "credit card barclays",
+      "domain": "barclays.co.uk",
+      "file": "barclays-co-uk.png",
+      "source": "https://www.google.com/s2/favicons?domain=barclays.co.uk&sz=128"
+    },
+    {
+      "key": "credit card american express",
+      "domain": "americanexpress.com",
+      "file": "americanexpress-com.png",
+      "source": "https://www.google.com/s2/favicons?domain=americanexpress.com&sz=128"
+    },
+    {
+      "key": "american express",
+      "domain": "americanexpress.com",
+      "file": "americanexpress-com.png",
+      "cached": true
+    },
+    {
+      "key": "airtel payments bank",
+      "domain": "airtel.in",
+      "file": "airtel-in.png",
+      "source": "https://www.google.com/s2/favicons?domain=airtel.in&sz=128"
+    },
+    {
+      "key": "au small finance bank",
+      "domain": "aubank.in",
+      "file": "aubank-in.png",
+      "source": "https://www.google.com/s2/favicons?domain=aubank.in&sz=128"
+    },
+    {
+      "key": "esaf small finance bank",
+      "domain": "esafbank.com",
+      "file": "esafbank-com.png",
+      "source": "https://www.google.com/s2/favicons?domain=www.esafbank.com&sz=128"
+    },
+    {
+      "key": "north east small finance bank",
+      "domain": "nesfb.com",
+      "file": "nesfb-com.png",
+      "source": "https://www.google.com/s2/favicons?domain=www.nesfb.com&sz=128"
+    },
+    {
+      "key": "baroda gujarat gramin bank",
+      "domain": "bankofbaroda.com",
+      "file": "bankofbaroda-com.png",
+      "cached": true
+    },
+    {
+      "key": "baroda rajasthan kshetriya gramin bank",
+      "domain": "bankofbaroda.com",
+      "file": "bankofbaroda-com.png",
+      "cached": true
+    },
+    {
+      "key": "baroda up bank",
+      "domain": "bankofbaroda.com",
+      "file": "bankofbaroda-com.png",
+      "cached": true
+    },
+    {
+      "key": "aryavart bank",
+      "domain": "bankofbaroda.com",
+      "file": "bankofbaroda-com.png",
+      "cached": true
+    },
+    {
+      "key": "sikkim rural bank",
+      "domain": "canarabank.com",
+      "file": "canarabank-com.png",
+      "cached": true
+    },
+    {
+      "key": "karnataka vikas grameena bank",
+      "domain": "canarabank.com",
+      "file": "canarabank-com.png",
+      "cached": true
+    },
+    {
+      "key": "chaitanya godavari grameena bank",
+      "domain": "canarabank.com",
+      "file": "canarabank-com.png",
+      "cached": true
+    },
+    {
+      "key": "maharashtra gramin bank",
+      "domain": "bankofbaroda.com",
+      "file": "bankofbaroda-com.png",
+      "cached": true
+    },
+    {
+      "key": "vidharbha konkan gramin bank",
+      "domain": "bankofbaroda.com",
+      "file": "bankofbaroda-com.png",
+      "cached": true
+    },
+    {
+      "key": "dyaneshwar maharashtra gramin bank",
+      "domain": "bankofbaroda.com",
+      "file": "bankofbaroda-com.png",
+      "cached": true
+    },
+    {
+      "key": "tamil nadu grama bank",
+      "domain": "canarabank.com",
+      "file": "canarabank-com.png",
+      "cached": true
+    },
+    {
+      "key": "sahakara sikkim bank",
+      "domain": "canarabank.com",
+      "file": "canarabank-com.png",
+      "cached": true
+    },
+    {
+      "key": "baramati urban cooperative bank",
+      "domain": "bankofbaroda.com",
+      "file": "bankofbaroda-com.png",
+      "cached": true
+    },
+    {
+      "key": "kalyan janata sahakari bank maryadit",
+      "domain": "bankofbaroda.com",
+      "file": "bankofbaroda-com.png",
+      "cached": true
+    },
+    {
+      "key": "shamrao vithal cooperative bank",
+      "domain": "bankofbaroda.com",
+      "file": "bankofbaroda-com.png",
+      "cached": true
+    },
+    {
+      "key": "bassein catholic co op bank",
+      "domain": "bankofbaroda.com",
+      "file": "bankofbaroda-com.png",
+      "cached": true
+    },
+    {
+      "key": "surat people's cooperative bank",
+      "domain": "bankofbaroda.com",
+      "file": "bankofbaroda-com.png",
+      "cached": true
+    },
+    {
+      "key": "gopinath patil parsi co op bank",
+      "domain": "bankofbaroda.com",
+      "file": "bankofbaroda-com.png",
+      "cached": true
+    },
+    {
+      "key": "karnataka state cooperative apex bank",
+      "domain": "canarabank.com",
+      "file": "canarabank-com.png",
+      "cached": true
+    }
+  ],
+  "failed": [
+    {
+      "key": "state bank of india",
+      "domain": "sbi.co.in"
+    },
+    {
+      "key": "punjab national bank",
+      "domain": "pnbindia.in"
+    },
+    {
+      "key": "union bank of india",
+      "domain": "unionbankofindia.co.in"
+    },
+    {
+      "key": "bank of india",
+      "domain": "bankofindia.co.in"
+    },
+    {
+      "key": "central bank of india",
+      "domain": "centralbankofindia.co.in"
+    },
+    {
+      "key": "indian bank",
+      "domain": "indianbank.in"
+    },
+    {
+      "key": "indian overseas bank",
+      "domain": "iob.in"
+    },
+    {
+      "key": "punjab sind bank",
+      "domain": "psb.co.in"
+    },
+    {
+      "key": "punjab and sind bank",
+      "domain": "psb.co.in"
+    },
+    {
+      "key": "bank of maharashtra",
+      "domain": "bankofmaharashtra.in"
+    },
+    {
+      "key": "jammu and kashmir bank",
+      "domain": "jkbank.com"
+    },
+    {
+      "key": "bandhan bank",
+      "domain": "bandhanbank.com"
+    },
+    {
+      "key": "federal bank",
+      "domain": "federalbank.co.in"
+    },
+    {
+      "key": "south indian bank",
+      "domain": "southindianbank.com"
+    },
+    {
+      "key": "karur vysya bank",
+      "domain": "kvb.co.in"
+    },
+    {
+      "key": "dhanlaxmi bank",
+      "domain": "dhanbank.co.in"
+    },
+    {
+      "key": "oriental bank of commerce",
+      "domain": "pnbindia.in"
+    },
+    {
+      "key": "allahabad bank",
+      "domain": "iob.in"
+    },
+    {
+      "key": "corporation bank",
+      "domain": "unionbankofindia.co.in"
+    },
+    {
+      "key": "andhra bank",
+      "domain": "unionbankofindia.co.in"
+    },
+    {
+      "key": "united bank of india",
+      "domain": "pnbindia.in"
+    },
+    {
+      "key": "state bank of bikaner and jaipur",
+      "domain": "sbi.co.in"
+    },
+    {
+      "key": "state bank of hyderabad",
+      "domain": "sbi.co.in"
+    },
+    {
+      "key": "state bank of patiala",
+      "domain": "sbi.co.in"
+    },
+    {
+      "key": "state bank of travancore",
+      "domain": "sbi.co.in"
+    },
+    {
+      "key": "csb bank",
+      "domain": "csb.bank.in"
+    },
+    {
+      "key": "dcb bank",
+      "domain": "dcbbank.com"
+    },
+    {
+      "key": "catholic syrian bank",
+      "domain": "csb.co.in"
+    },
+    {
+      "key": "cosmos bank",
+      "domain": "cosmosbank.in"
+    },
+    {
+      "key": "state bank of mauritius",
+      "domain": "sbmgroup.mu"
+    },
+    {
+      "key": "sbm bank india",
+      "domain": "sbmbank.com"
+    },
+    {
+      "key": "slice small finance bank",
+      "domain": "sliceit.com"
+    },
+    {
+      "key": "credit card sbi",
+      "domain": "sbi.co.in"
+    },
+    {
+      "key": "paytm payments bank",
+      "domain": "paytmbank.com"
+    },
+    {
+      "key": "india post payments bank",
+      "domain": "ippbonline.com"
+    },
+    {
+      "key": "fino payments bank",
+      "domain": "finobank.com"
+    },
+    {
+      "key": "jio payments bank",
+      "domain": "jiopayments.bank.in"
+    },
+    {
+      "key": "nsdl payments bank",
+      "domain": "nsdlbank.co.in"
+    },
+    {
+      "key": "equitas small finance bank",
+      "domain": "equitasbank.com"
+    },
+    {
+      "key": "ujjivan small finance bank",
+      "domain": "ujjivansfb.in"
+    },
+    {
+      "key": "jana small finance bank",
+      "domain": "janabank.in"
+    },
+    {
+      "key": "suryoday small finance bank",
+      "domain": "suryodaybank.com"
+    },
+    {
+      "key": "shivalik small finance bank",
+      "domain": "shivalikbank.com"
+    },
+    {
+      "key": "utkarsh small finance bank",
+      "domain": "utkarsh.bank"
+    },
+    {
+      "key": "capital small finance bank",
+      "domain": "capitalbank.co.in"
+    },
+    {
+      "key": "fincare small finance bank",
+      "domain": "fincarebank.com"
+    },
+    {
+      "key": "unity small finance bank",
+      "domain": "unitybank.in"
+    },
+    {
+      "key": "prathama up gramin bank",
+      "domain": "centralbankofindia.co.in"
+    },
+    {
+      "key": "dakshin bihar gramin bank",
+      "domain": "unionbankofindia.co.in"
+    },
+    {
+      "key": "uttar bihar gramin bank",
+      "domain": "unionbankofindia.co.in"
+    },
+    {
+      "key": "telangana grameena bank",
+      "domain": "indianbank.in"
+    },
+    {
+      "key": "punjab gramin bank",
+      "domain": "pnbindia.in"
+    },
+    {
+      "key": "chhattisgarh rajya gramin bank",
+      "domain": "indianbank.in"
+    },
+    {
+      "key": "jharkhand gramin bank",
+      "domain": "unionbankofindia.co.in"
+    },
+    {
+      "key": "himachal pradesh gramin bank",
+      "domain": "pnbindia.in"
+    },
+    {
+      "key": "bihar gramin bank",
+      "domain": "unionbankofindia.co.in"
+    },
+    {
+      "key": "odisha gramya bank",
+      "domain": "unionbankofindia.co.in"
+    },
+    {
+      "key": "uttarakhand gramin bank",
+      "domain": "pnbindia.in"
+    },
+    {
+      "key": "assam gramin vikas bank",
+      "domain": "unionbankofindia.co.in"
+    },
+    {
+      "key": "tripura gramin bank",
+      "domain": "unionbankofindia.co.in"
+    },
+    {
+      "key": "nagaland rural bank",
+      "domain": "unionbankofindia.co.in"
+    },
+    {
+      "key": "manipur rural bank",
+      "domain": "unionbankofindia.co.in"
+    },
+    {
+      "key": "mizoram rural bank",
+      "domain": "unionbankofindia.co.in"
+    },
+    {
+      "key": "meghalaya rural bank",
+      "domain": "unionbankofindia.co.in"
+    },
+    {
+      "key": "arunachal pradesh rural bank",
+      "domain": "unionbankofindia.co.in"
+    },
+    {
+      "key": "jammu kashmir rural bank",
+      "domain": "jkbank.com"
+    },
+    {
+      "key": "ladakh rural bank",
+      "domain": "jkbank.com"
+    },
+    {
+      "key": "grameena vikas bank",
+      "domain": "unionbankofindia.co.in"
+    },
+    {
+      "key": "aps teja grameena bank",
+      "domain": "unionbankofindia.co.in"
+    },
+    {
+      "key": "andhra pragathi grameena bank",
+      "domain": "unionbankofindia.co.in"
+    },
+    {
+      "key": "saptagiri grameena bank",
+      "domain": "unionbankofindia.co.in"
+    },
+    {
+      "key": "kerala gramin bank",
+      "domain": "unionbankofindia.co.in"
+    },
+    {
+      "key": "goa gramin bank",
+      "domain": "unionbankofindia.co.in"
+    },
+    {
+      "key": "puduvai bharathiar grama bank",
+      "domain": "indianbank.in"
+    },
+    {
+      "key": "uttar madhya pradesh gramin bank",
+      "domain": "centralbankofindia.co.in"
+    },
+    {
+      "key": "mp nagarik sahakari bank maryadit",
+      "domain": "centralbankofindia.co.in"
+    },
+    {
+      "key": "param hansa madhya pradesh gramin bank",
+      "domain": "centralbankofindia.co.in"
+    },
+    {
+      "key": "digvijay nagari sahakari bank maryadit",
+      "domain": "centralbankofindia.co.in"
+    },
+    {
+      "key": "varachha nagari sahakari bank",
+      "domain": "unionbankofindia.co.in"
+    },
+    {
+      "key": "akola janata sahakari bank maryadit",
+      "domain": "centralbankofindia.co.in"
+    }
+  ]
+}

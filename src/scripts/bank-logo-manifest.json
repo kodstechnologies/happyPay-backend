@@ -1,0 +1,3069 @@
+[
+  {
+    "bankMasterId": "6afd99b7c3952e46dd526cd8",
+    "bankName": "Airtel Payments Bank",
+    "normalizedName": "airtel payments bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/airtel-in.png"
+  },
+  {
+    "bankMasterId": "6afd99b7c3952e46dd526cd9",
+    "bankName": "Aryavart Bank",
+    "normalizedName": "aryavart bank",
+    "aeps": true,
+    "payout": false,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/bankofbaroda-com.png"
+  },
+  {
+    "bankMasterId": "6afd99b7c3952e46dd526cda",
+    "bankName": "AU Small Finance Bank",
+    "normalizedName": "au small finance bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/aubank-in.png"
+  },
+  {
+    "bankMasterId": "6afd99b8c3952e46dd526cdb",
+    "bankName": "Axis Bank",
+    "normalizedName": "axis bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/axisbank-com.png"
+  },
+  {
+    "bankMasterId": "6afd99b8c3952e46dd526cdc",
+    "bankName": "Bandhan Bank",
+    "normalizedName": "bandhan bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/bandhanbank-com.png"
+  },
+  {
+    "bankMasterId": "6afd99b8c3952e46dd526cdd",
+    "bankName": "Bank of Baroda",
+    "normalizedName": "bank of baroda",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/bankofbaroda-com.png"
+  },
+  {
+    "bankMasterId": "6afd99b8c3952e46dd526cde",
+    "bankName": "Bank of India",
+    "normalizedName": "bank of india",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/bankofindia-co-in.png"
+  },
+  {
+    "bankMasterId": "6afd99b8c3952e46dd526cdf",
+    "bankName": "Bank of Maharashtra",
+    "normalizedName": "bank of maharashtra",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/bankofmaharashtra-in.png"
+  },
+  {
+    "bankMasterId": "6afd99b8c3952e46dd526ce0",
+    "bankName": "Baroda Gujarat Gramin Bank",
+    "normalizedName": "baroda gujarat gramin bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/bankofbaroda-com.png"
+  },
+  {
+    "bankMasterId": "6afd99b8c3952e46dd526ce1",
+    "bankName": "Baroda Rajasthan Kshetriya Gramin Bank",
+    "normalizedName": "baroda rajasthan kshetriya gramin bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/bankofbaroda-com.png"
+  },
+  {
+    "bankMasterId": "6afd99b8c3952e46dd526ce2",
+    "bankName": "Baroda UP Bank",
+    "normalizedName": "baroda up bank",
+    "aeps": true,
+    "payout": false,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/bankofbaroda-com.png"
+  },
+  {
+    "bankMasterId": "6afd99b8c3952e46dd526ce3",
+    "bankName": "Canara Bank",
+    "normalizedName": "canara bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/canarabank-com.png"
+  },
+  {
+    "bankMasterId": "6afd99b8c3952e46dd526ce4",
+    "bankName": "Central Bank of India",
+    "normalizedName": "central bank of india",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/centralbankofindia-co-in.png"
+  },
+  {
+    "bankMasterId": "6afd99b8c3952e46dd526ce5",
+    "bankName": "City Union Bank",
+    "normalizedName": "city union bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/cityunionbank-com.png"
+  },
+  {
+    "bankMasterId": "6afd99b8c3952e46dd526ce6",
+    "bankName": "Dakshin Bihar Gramin Bank",
+    "normalizedName": "dakshin bihar gramin bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/unionbankofindia-co-in.png"
+  },
+  {
+    "bankMasterId": "6afd99b8c3952e46dd526ce7",
+    "bankName": "Dhanlaxmi Bank",
+    "normalizedName": "dhanlaxmi bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/dhanbank-co-in.png"
+  },
+  {
+    "bankMasterId": "6afd99b8c3952e46dd526ce8",
+    "bankName": "Equitas Small Finance Bank",
+    "normalizedName": "equitas small finance bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/equitasbank-com.png"
+  },
+  {
+    "bankMasterId": "6afd99b9c3952e46dd526ce9",
+    "bankName": "ESAF Small Finance Bank",
+    "normalizedName": "esaf small finance bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/esafbank-com.png"
+  },
+  {
+    "bankMasterId": "6afd99b9c3952e46dd526cea",
+    "bankName": "Federal Bank",
+    "normalizedName": "federal bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/federalbank-co-in.png"
+  },
+  {
+    "bankMasterId": "6afd99b9c3952e46dd526ceb",
+    "bankName": "Fino Payments Bank",
+    "normalizedName": "fino payments bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/finobank-com.png"
+  },
+  {
+    "bankMasterId": "6afd99b9c3952e46dd526cec",
+    "bankName": "HDFC Bank",
+    "normalizedName": "hdfc bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/hdfcbank-com.png"
+  },
+  {
+    "bankMasterId": "6afd99b9c3952e46dd526ced",
+    "bankName": "ICICI Bank",
+    "normalizedName": "icici bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/icici-bank-in.png"
+  },
+  {
+    "bankMasterId": "6afd99b9c3952e46dd526cee",
+    "bankName": "IDBI Bank",
+    "normalizedName": "idbi bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/idbibank-in.png"
+  },
+  {
+    "bankMasterId": "6afd99b9c3952e46dd526cef",
+    "bankName": "IDFC FIRST Bank",
+    "normalizedName": "idfc first bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/idfcfirstbank-com.png"
+  },
+  {
+    "bankMasterId": "6afd99b9c3952e46dd526cf0",
+    "bankName": "India Post Payments Bank",
+    "normalizedName": "india post payments bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/ippbonline-com.png"
+  },
+  {
+    "bankMasterId": "6afd99b9c3952e46dd526cf1",
+    "bankName": "Indian Bank",
+    "normalizedName": "indian bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/indianbank-in.png"
+  },
+  {
+    "bankMasterId": "6afd99b9c3952e46dd526cf2",
+    "bankName": "Indian Overseas Bank",
+    "normalizedName": "indian overseas bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/iob-in.png"
+  },
+  {
+    "bankMasterId": "6afd99b9c3952e46dd526cf3",
+    "bankName": "IndusInd Bank",
+    "normalizedName": "indusind bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/indusind-com.png"
+  },
+  {
+    "bankMasterId": "6afd99bac3952e46dd526cf4",
+    "bankName": "Jammu and Kashmir Bank",
+    "normalizedName": "jammu and kashmir bank",
+    "aeps": true,
+    "payout": false,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/jkbank-com.png"
+  },
+  {
+    "bankMasterId": "6afd99bac3952e46dd526cf5",
+    "bankName": "Jana Small Finance Bank",
+    "normalizedName": "jana small finance bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/janabank-in.png"
+  },
+  {
+    "bankMasterId": "6afd99bac3952e46dd526cf6",
+    "bankName": "Karnataka Bank",
+    "normalizedName": "karnataka bank",
+    "aeps": true,
+    "payout": true,
+    "identity": {
+      "kind": "bank",
+      "domain": "karnatakabank.com"
+    },
+    "website": "https://karnatakabank.com",
+    "logoSourceUrl": "https://www.google.com/s2/favicons?domain=karnatakabank.com&sz=128",
+    "localFile": "/bank-logos/karnatakabank-com.png",
+    "imageFormat": "png",
+    "bytes": 487,
+    "status": "downloaded",
+    "verification": "image sniffed as png, 487 bytes, from https://www.google.com/s2/favicons?domain=karnatakabank.com&sz=128"
+  },
+  {
+    "bankMasterId": "6afd99bac3952e46dd526cf7",
+    "bankName": "Karur Vysya Bank",
+    "normalizedName": "karur vysya bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/kvb-co-in.png"
+  },
+  {
+    "bankMasterId": "6afd99bac3952e46dd526cf8",
+    "bankName": "Kotak Mahindra Bank",
+    "normalizedName": "kotak mahindra bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/kotak-com.png"
+  },
+  {
+    "bankMasterId": "6afd99bac3952e46dd526cf9",
+    "bankName": "Paytm Payments Bank",
+    "normalizedName": "paytm payments bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/paytmbank-com.png"
+  },
+  {
+    "bankMasterId": "6afd99bac3952e46dd526cfa",
+    "bankName": "Prathama UP Gramin Bank",
+    "normalizedName": "prathama up gramin bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/centralbankofindia-co-in.png"
+  },
+  {
+    "bankMasterId": "6afd99bac3952e46dd526cfb",
+    "bankName": "Punjab & Sind Bank",
+    "normalizedName": "punjab sind bank",
+    "aeps": true,
+    "payout": false,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/psb-co-in.png"
+  },
+  {
+    "bankMasterId": "6afd99bac3952e46dd526cfc",
+    "bankName": "Punjab National Bank",
+    "normalizedName": "punjab national bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/pnbindia-in.png"
+  },
+  {
+    "bankMasterId": "6afd99bac3952e46dd526cfd",
+    "bankName": "RBL Bank",
+    "normalizedName": "rbl bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/rbl-bank-in.png"
+  },
+  {
+    "bankMasterId": "6afd99bac3952e46dd526cfe",
+    "bankName": "Shivalik Small Finance Bank",
+    "normalizedName": "shivalik small finance bank",
+    "aeps": true,
+    "payout": false,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/shivalikbank-com.png"
+  },
+  {
+    "bankMasterId": "6afd99bac3952e46dd526cff",
+    "bankName": "South Indian Bank",
+    "normalizedName": "south indian bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/southindianbank-com.png"
+  },
+  {
+    "bankMasterId": "6afd99bac3952e46dd526d00",
+    "bankName": "Standard Chartered Bank",
+    "normalizedName": "standard chartered bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/sc-com.png"
+  },
+  {
+    "bankMasterId": "6afd99bac3952e46dd526d01",
+    "bankName": "State Bank of India",
+    "normalizedName": "state bank of india",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/sbi-co-in.png"
+  },
+  {
+    "bankMasterId": "6afd99bbc3952e46dd526d02",
+    "bankName": "Suryoday Small Finance Bank",
+    "normalizedName": "suryoday small finance bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/suryodaybank-com.png"
+  },
+  {
+    "bankMasterId": "6afd99bbc3952e46dd526d03",
+    "bankName": "Tamilnad Mercantile Bank",
+    "normalizedName": "tamilnad mercantile bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/tmb-in.png"
+  },
+  {
+    "bankMasterId": "6afd99bbc3952e46dd526d04",
+    "bankName": "UCO Bank",
+    "normalizedName": "uco bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/ucobank-com.png"
+  },
+  {
+    "bankMasterId": "6afd99bbc3952e46dd526d05",
+    "bankName": "Ujjivan Small Finance Bank",
+    "normalizedName": "ujjivan small finance bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/ujjivansfb-in.png"
+  },
+  {
+    "bankMasterId": "6afd99bbc3952e46dd526d06",
+    "bankName": "Union Bank of India",
+    "normalizedName": "union bank of india",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/unionbankofindia-co-in.png"
+  },
+  {
+    "bankMasterId": "6afd99bbc3952e46dd526d07",
+    "bankName": "Utkarsh Small Finance Bank",
+    "normalizedName": "utkarsh small finance bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/utkarsh-bank.png"
+  },
+  {
+    "bankMasterId": "6afd99bbc3952e46dd526d08",
+    "bankName": "Uttar Bihar Gramin Bank",
+    "normalizedName": "uttar bihar gramin bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/unionbankofindia-co-in.png"
+  },
+  {
+    "bankMasterId": "6afd99bbc3952e46dd526d09",
+    "bankName": "YES Bank",
+    "normalizedName": "yes bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/yesbank-in.png"
+  },
+  {
+    "bankMasterId": "6afdf3122c5dd503a763cc11",
+    "bankName": "ANDHRA PRADESH GRAMEENA BANK",
+    "normalizedName": "andhra pradesh grameena bank",
+    "aeps": true,
+    "payout": false,
+    "identity": {
+      "kind": "merged",
+      "parent": "indian bank",
+      "domain": "indianbank.in",
+      "note": "Andhra Pragathi/Grameena RRBs sponsored by Indian Bank"
+    },
+    "website": "https://indianbank.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on indianbank.in"
+  },
+  {
+    "bankMasterId": "6afdf3122c5dd503a763cc12",
+    "bankName": "ANGUL UNITED CENTRAL CO-OP BANK",
+    "normalizedName": "angul united central co op bank",
+    "aeps": true,
+    "payout": false,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3122c5dd503a763cc13",
+    "bankName": "ASSAM GRAMIN VIKASH BANK",
+    "normalizedName": "assam gramin vikash bank",
+    "aeps": true,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "union bank of india",
+      "domain": "unionbankofindia.co.in",
+      "note": "UBI sponsored RRB"
+    },
+    "website": "https://unionbankofindia.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on unionbankofindia.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3122c5dd503a763cc14",
+    "bankName": "BALASORE BHADRAK CENTRAL CO-OP BANK",
+    "normalizedName": "balasore bhadrak central co op bank",
+    "aeps": true,
+    "payout": false,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3122c5dd503a763cc15",
+    "bankName": "BERHAMPORE CENTRAL CO-OP BANK",
+    "normalizedName": "berhampore central co op bank",
+    "aeps": true,
+    "payout": false,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3122c5dd503a763cc16",
+    "bankName": "BIHAR GRAMIN BANK",
+    "normalizedName": "bihar gramin bank",
+    "aeps": true,
+    "payout": false,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/unionbankofindia-co-in.png"
+  },
+  {
+    "bankMasterId": "6afdf3122c5dd503a763cc17",
+    "bankName": "BOLANGIR DISTRICT CENTRAL CO-OP BANK",
+    "normalizedName": "bolangir district central co op bank",
+    "aeps": true,
+    "payout": false,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3122c5dd503a763cc18",
+    "bankName": "BOUDH CENTRAL CO-OP BANK",
+    "normalizedName": "boudh central co op bank",
+    "aeps": true,
+    "payout": false,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3122c5dd503a763cc19",
+    "bankName": "CHHATTISGARH RAJYA GRAMIN BANK",
+    "normalizedName": "chhattisgarh rajya gramin bank",
+    "aeps": true,
+    "payout": false,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/indianbank-in.png"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc1a",
+    "bankName": "COSMOS BANK",
+    "normalizedName": "cosmos bank",
+    "aeps": true,
+    "payout": false,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/cosmosbank-in.png"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc1b",
+    "bankName": "CSB Bank",
+    "normalizedName": "csb bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/csb-bank-in.png"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc1c",
+    "bankName": "CUTTACK CENTRAL CO-OP BANK",
+    "normalizedName": "cuttack central co op bank",
+    "aeps": true,
+    "payout": false,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc1d",
+    "bankName": "DHARMAPURI CENTRAL CO-OP BANK",
+    "normalizedName": "dharmapuri central co op bank",
+    "aeps": true,
+    "payout": false,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc1e",
+    "bankName": "ERODE DISTRICT CENTRAL CO-OP BANK",
+    "normalizedName": "erode district central co op bank",
+    "aeps": true,
+    "payout": false,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc1f",
+    "bankName": "FINCARE SMALL FINANCE BANK",
+    "normalizedName": "fincare small finance bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/fincarebank-com.png"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc20",
+    "bankName": "GUJARAT GRAMIN BANK",
+    "normalizedName": "gujarat gramin bank",
+    "aeps": true,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc21",
+    "bankName": "HARYANA GRAMIN BANK",
+    "normalizedName": "haryana gramin bank",
+    "aeps": true,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "punjab national bank",
+      "domain": "pnbindia.in",
+      "note": "PNB sponsored RRB"
+    },
+    "website": "https://pnbindia.in",
+    "logoSourceUrl": "https://pnbindia.in/images/logo.png",
+    "localFile": "/bank-logos/pnbindia-in.png",
+    "imageFormat": "png",
+    "bytes": 13047,
+    "status": "downloaded",
+    "verification": "image sniffed as png, 13047 bytes, from https://pnbindia.in/images/logo.png"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc22",
+    "bankName": "HIMACHAL PRADESH GRAMIN BANK",
+    "normalizedName": "himachal pradesh gramin bank",
+    "aeps": true,
+    "payout": false,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/pnbindia-in.png"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc23",
+    "bankName": "JAMMU AND KASHMIR GRAMEEN BANK",
+    "normalizedName": "jammu and kashmir grameen bank",
+    "aeps": true,
+    "payout": false,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc24",
+    "bankName": "JHARKHAND RAJYA GRAMIN BANK",
+    "normalizedName": "jharkhand rajya gramin bank",
+    "aeps": true,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "state bank of india",
+      "domain": "sbi.co.in",
+      "note": "SBI sponsored RRB"
+    },
+    "website": "https://sbi.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on sbi.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc25",
+    "bankName": "JIO PAYMENTS BANK",
+    "normalizedName": "jio payments bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/jiopayments-bank-in.png"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc26",
+    "bankName": "KARNATAKA GRAMIN BANK",
+    "normalizedName": "karnataka gramin bank",
+    "aeps": true,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "canara bank",
+      "domain": "canarabank.com",
+      "note": "Canara sponsored RRB"
+    },
+    "website": "https://canarabank.com",
+    "logoSourceUrl": "https://canarabank.com/favicon.ico",
+    "localFile": "/bank-logos/canarabank-com.png",
+    "imageFormat": "png",
+    "bytes": 61906,
+    "status": "downloaded",
+    "verification": "image sniffed as png, 61906 bytes, from https://canarabank.com/favicon.ico"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc27",
+    "bankName": "KEONJHAR CENTRAL CO-OP BANK",
+    "normalizedName": "keonjhar central co op bank",
+    "aeps": true,
+    "payout": false,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc28",
+    "bankName": "KERALA GRAMIN BANK",
+    "normalizedName": "kerala gramin bank",
+    "aeps": true,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/unionbankofindia-co-in.png"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc29",
+    "bankName": "ANDHRA PRADESH GRAMEEN BANK",
+    "normalizedName": "andhra pradesh grameen bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "indian bank",
+      "domain": "indianbank.in",
+      "note": "RRB variant"
+    },
+    "website": "https://indianbank.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on indianbank.in"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc2a",
+    "bankName": "ODISHA GRAMYA BANK",
+    "normalizedName": "odisha gramya bank",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/unionbankofindia-co-in.png"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc2b",
+    "bankName": "SURGUJA KSHETRIYA GRAMIN BANK",
+    "normalizedName": "surguja kshetriya gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "state bank of india",
+      "domain": "sbi.co.in",
+      "note": "SBI sponsored RRB"
+    },
+    "website": "https://sbi.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on sbi.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc2c",
+    "bankName": "ALLAHABAD BANK",
+    "normalizedName": "allahabad bank",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/iob-in.png"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc2d",
+    "bankName": "SWARNA BHARAT TRUST CYBER GRAMEEN",
+    "normalizedName": "swarna bharat trust cyber grameen",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc2e",
+    "bankName": "NSDL PAYMENTS BANK LIMITED",
+    "normalizedName": "nsdl payments bank limited",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "renamed",
+      "parent": "nsdl payments bank",
+      "domain": "nsdlbank.co.in",
+      "note": "suffix variant"
+    },
+    "website": "https://nsdlbank.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on nsdlbank.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc2f",
+    "bankName": "SHRI BASAVESHWAR SAHAKARI BANK, NIYAMIT BAGALKOT",
+    "normalizedName": "shri basaveshwar sahakari bank niyamit bagalkot",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc30",
+    "bankName": "THE BANK OF NOVA SCOTIA",
+    "normalizedName": "the bank of nova scotia",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/scotiabank-com.png"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc31",
+    "bankName": "STATE BANK OF MAURITIUS LTD",
+    "normalizedName": "state bank of mauritius ltd",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "bank",
+      "domain": "sbm.mu"
+    },
+    "website": "https://sbm.mu",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on sbm.mu"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc32",
+    "bankName": "MALAD SAHKARI BANK",
+    "normalizedName": "malad sahkari bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "cooperative",
+      "note": "urban co-op bank"
+    },
+    "status": "unavailable",
+    "note": "urban co-op bank"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc33",
+    "bankName": "SHINHAN BANK",
+    "normalizedName": "shinhan bank",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/shinhan-com.png"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc34",
+    "bankName": "THRISSUR DISTRICT COOPERATIVE BANK LTD",
+    "normalizedName": "thrissur district cooperative bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc35",
+    "bankName": "The Maharashtra State Cooperative Bank",
+    "normalizedName": "the maharashtra state cooperative bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc36",
+    "bankName": "The Madurai District Central Cooperative Bank Ltd",
+    "normalizedName": "the madurai district central cooperative bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc37",
+    "bankName": "VIDISHA BHOPAL KSHETRIYA GRAMIN BANK",
+    "normalizedName": "vidisha bhopal kshetriya gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "central bank of india",
+      "domain": "centralbankofindia.co.in",
+      "note": "CBI sponsored RRB"
+    },
+    "website": "https://centralbankofindia.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on centralbankofindia.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc38",
+    "bankName": "Jammu & Kashmir Bank",
+    "normalizedName": "jammu kashmir bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc39",
+    "bankName": "Vidual HDFC",
+    "normalizedName": "vidual hdfc",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "nonbank",
+      "note": "HDFC credit-card product variant"
+    },
+    "status": "non-bank"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc3a",
+    "bankName": "THE TIRUCHIRAPALLI DIST. CENT COOPERATIVE BANK LTD",
+    "normalizedName": "the tiruchirapalli dist cent cooperative bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc3b",
+    "bankName": "Thanjavur Central Co op Bank Ltd.",
+    "normalizedName": "thanjavur central co op bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc3c",
+    "bankName": "ORIENTAL BANK OF COMMERCE",
+    "normalizedName": "oriental bank of commerce",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/pnbindia-in.png"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc3d",
+    "bankName": "Tirunelveli District Central Co-operative Bank",
+    "normalizedName": "tirunelveli district central co operative bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc3e",
+    "bankName": "DENA GUJARAT GRAMIN BANK",
+    "normalizedName": "dena gujarat gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "bank of baroda",
+      "domain": "bankofbaroda.com",
+      "note": "Dena Bank merged into BoB 2019; gramin arm uses parent branding"
+    },
+    "website": "https://bankofbaroda.com",
+    "logoSourceUrl": "https://bankofbaroda.com/favicon.ico",
+    "localFile": "/bank-logos/bankofbaroda-com.png",
+    "imageFormat": "png",
+    "bytes": 15406,
+    "status": "downloaded",
+    "verification": "image sniffed as png, 15406 bytes, from https://bankofbaroda.com/favicon.ico"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc3f",
+    "bankName": "CREDIT CARD  VIJAYA BANK",
+    "normalizedName": "credit card vijaya bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "creditcard",
+      "parent": "vijaya bank (merged BoB)",
+      "domain": "bankofbaroda.com"
+    },
+    "website": "https://bankofbaroda.com",
+    "logoSourceUrl": "https://bankofbaroda.com/favicon.ico",
+    "localFile": "/bank-logos/bankofbaroda-com.png",
+    "imageFormat": "png",
+    "bytes": 15406,
+    "status": "downloaded",
+    "verification": "image sniffed as png, 15406 bytes, from https://bankofbaroda.com/favicon.ico"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc40",
+    "bankName": "THE SHAMRAO VITHAL CO-OPERATIVE BANK",
+    "normalizedName": "the shamrao vithal co operative bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc41",
+    "bankName": "SUCO SOUHARDA SAHAKARI BANK LTD",
+    "normalizedName": "suco souharda sahakari bank ltd",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "cooperative",
+      "note": "urban co-op bank"
+    },
+    "status": "unavailable",
+    "note": "urban co-op bank"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc42",
+    "bankName": "DEUTSCHE BANK AG",
+    "normalizedName": "deutsche bank ag",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/db-com.png"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc43",
+    "bankName": "Pudukottai District Central Cooperative Bank Ltd",
+    "normalizedName": "pudukottai district central cooperative bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc44",
+    "bankName": "STATE BANK OF HYDERABAD",
+    "normalizedName": "state bank of hyderabad",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/sbi-co-in.png"
+  },
+  {
+    "bankMasterId": "6afdf3132c5dd503a763cc45",
+    "bankName": "RAJGURUNAGAR SAHAKARI BANK LTD.",
+    "normalizedName": "rajgurunagar sahakari bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc46",
+    "bankName": "SOUTH MALABAR GRAMIN BANK",
+    "normalizedName": "south malabar gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "canara bank",
+      "domain": "canarabank.com",
+      "note": "Canara sponsored RRB"
+    },
+    "website": "https://canarabank.com",
+    "logoSourceUrl": "https://canarabank.com/favicon.ico",
+    "localFile": "/bank-logos/canarabank-com.png",
+    "imageFormat": "png",
+    "bytes": 61906,
+    "status": "downloaded",
+    "verification": "image sniffed as png, 61906 bytes, from https://canarabank.com/favicon.ico"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc47",
+    "bankName": "DBS Bank",
+    "normalizedName": "dbs bank",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/dbs-com.png"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc48",
+    "bankName": "THE ROYAL BANK OF SCOTLAND",
+    "normalizedName": "the royal bank of scotland",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/rbs-com.png"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc49",
+    "bankName": "SOCIETE GENERALE",
+    "normalizedName": "societe generale",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/societegenerale-com.png"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc4a",
+    "bankName": "STATE BANK OF BIKANER AND JAIPUR",
+    "normalizedName": "state bank of bikaner and jaipur",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/sbi-co-in.png"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc4b",
+    "bankName": "The Balasore Bhadrak Central Cooperative Bank Ltd.",
+    "normalizedName": "the balasore bhadrak central cooperative bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc4c",
+    "bankName": "Bombay Mercantile Co-Operative Bank",
+    "normalizedName": "bombay mercantile co operative bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc4d",
+    "bankName": "J & K GRAMEEN BANK",
+    "normalizedName": "j k grameen bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc4e",
+    "bankName": "MANIPUR RURAL ANK",
+    "normalizedName": "manipur rural ank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc4f",
+    "bankName": "RAJASTHAN MARUDHARA GRAMIN BANK",
+    "normalizedName": "rajasthan marudhara gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "state bank of india",
+      "domain": "sbi.co.in",
+      "note": "SBI sponsored RRB"
+    },
+    "website": "https://sbi.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on sbi.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc50",
+    "bankName": "CREDIT CARD BARCLAYS",
+    "normalizedName": "credit card barclays",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/barclays-co-uk.png"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc51",
+    "bankName": "MIZORAM RURAL BANK",
+    "normalizedName": "mizoram rural bank",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/unionbankofindia-co-in.png"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc52",
+    "bankName": "ABU DHABI COMMERCIAL BANK",
+    "normalizedName": "abu dhabi commercial bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "bank",
+      "domain": "adcb.com",
+      "note": "ADCB"
+    },
+    "website": "https://adcb.com",
+    "logoSourceUrl": "https://adcb.com/favicon.ico",
+    "localFile": "/bank-logos/adcb-com.png",
+    "imageFormat": "png",
+    "bytes": 15086,
+    "status": "downloaded",
+    "verification": "image sniffed as png, 15086 bytes, from https://adcb.com/favicon.ico"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc53",
+    "bankName": "JAMMU AND KASHMIR GRAMIN BANK",
+    "normalizedName": "jammu and kashmir gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "jammu and kashmir bank",
+      "domain": "jkbank.com",
+      "note": "JK Bank sponsored RRB"
+    },
+    "website": "https://jkbank.com",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on jkbank.com"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc54",
+    "bankName": "NORTH MALABAR GRAMIN BANK",
+    "normalizedName": "north malabar gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "canara bank",
+      "domain": "canarabank.com",
+      "note": "Canara sponsored RRB"
+    },
+    "website": "https://canarabank.com",
+    "logoSourceUrl": "https://canarabank.com/favicon.ico",
+    "localFile": "/bank-logos/canarabank-com.png",
+    "imageFormat": "png",
+    "bytes": 61906,
+    "status": "downloaded",
+    "verification": "image sniffed as png, 61906 bytes, from https://canarabank.com/favicon.ico"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc55",
+    "bankName": "CHHATTISGARH GRAMIN BANK",
+    "normalizedName": "chhattisgarh gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "state bank of india",
+      "domain": "sbi.co.in",
+      "note": "SBI sponsored RRB"
+    },
+    "website": "https://sbi.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on sbi.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc56",
+    "bankName": "SHREYAS GRAMIN BANK",
+    "normalizedName": "shreyas gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "state bank of india",
+      "domain": "sbi.co.in",
+      "note": "SBI sponsored RRB"
+    },
+    "website": "https://sbi.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on sbi.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc57",
+    "bankName": "Citizen Co-operative Bank Ltd",
+    "normalizedName": "citizen co operative bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc58",
+    "bankName": "CREDIT CARD STANDARD CHARTERED",
+    "normalizedName": "credit card standard chartered",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/sc-com.png"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc59",
+    "bankName": "THE RATNAKAR BANK LTD",
+    "normalizedName": "the ratnakar bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/idfcfirstbank-com.png"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc5a",
+    "bankName": "The Surat District Cooperative Bank",
+    "normalizedName": "the surat district cooperative bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "cooperative",
+      "note": "district co-op bank"
+    },
+    "status": "unavailable",
+    "note": "district co-op bank"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc5b",
+    "bankName": "Redeem Wallet",
+    "normalizedName": "redeem wallet",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "nonbank",
+      "note": "wallet product, not a bank"
+    },
+    "status": "non-bank"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc5c",
+    "bankName": "KARNATAKA VIKAS GRAMEENA BANK",
+    "normalizedName": "karnataka vikas grameena bank",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/canarabank-com.png"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc5d",
+    "bankName": "BALLIA ETAWAH GRAMIN BANK",
+    "normalizedName": "ballia etawah gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "punjab national bank",
+      "domain": "pnbindia.in",
+      "note": "PNB sponsored RRB"
+    },
+    "website": "https://pnbindia.in",
+    "logoSourceUrl": "https://pnbindia.in/images/logo.png",
+    "localFile": "/bank-logos/pnbindia-in.png",
+    "imageFormat": "png",
+    "bytes": 13047,
+    "status": "downloaded",
+    "verification": "image sniffed as png, 13047 bytes, from https://pnbindia.in/images/logo.png"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc5e",
+    "bankName": "BANK OF AMERICA",
+    "normalizedName": "bank of america",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/bankofamerica-com.png"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc5f",
+    "bankName": "THE PANDHARPUR URBAN CO-OP BANK LTD",
+    "normalizedName": "the pandharpur urban co op bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc60",
+    "bankName": "RAJKOT NAGARIK SAHAKARI BANK LTD",
+    "normalizedName": "rajkot nagarik sahakari bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc61",
+    "bankName": "CREDIT CARD SBI",
+    "normalizedName": "credit card sbi",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/sbi-co-in.png"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc62",
+    "bankName": "RUSHIKULYA GRAMIN BANK",
+    "normalizedName": "rushikulya gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "state bank of india",
+      "domain": "sbi.co.in",
+      "note": "SBI sponsored RRB"
+    },
+    "website": "https://sbi.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on sbi.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc63",
+    "bankName": "VANANCHAL GRAMIN BANK",
+    "normalizedName": "vananchal gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "state bank of india",
+      "domain": "sbi.co.in",
+      "note": "SBI sponsored RRB"
+    },
+    "website": "https://sbi.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on sbi.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3142c5dd503a763cc64",
+    "bankName": "UTKAL GRAMYA BANK",
+    "normalizedName": "utkal gramya bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "state bank of india",
+      "domain": "sbi.co.in",
+      "note": "SBI sponsored RRB"
+    },
+    "website": "https://sbi.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on sbi.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc65",
+    "bankName": "APNA SAHAKARI BANK LTD",
+    "normalizedName": "apna sahakari bank ltd",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "cooperative",
+      "note": "urban co-op bank"
+    },
+    "status": "unavailable",
+    "note": "urban co-op bank"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc66",
+    "bankName": "ABHYUDAYA CO-OP BANK LTD",
+    "normalizedName": "abhyudaya co op bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc67",
+    "bankName": "CATHOLIC SYRIAN BANK LTD",
+    "normalizedName": "catholic syrian bank ltd",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "renamed",
+      "parent": "catholic syrian bank",
+      "domain": "csb.co.in",
+      "note": "same entity, suffix variant"
+    },
+    "website": "https://csb.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on csb.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc68",
+    "bankName": "YADAGIRI LAKSHMI NARASIMHA SWAMY CO OP URBAN BANK LTD",
+    "normalizedName": "yadagiri lakshmi narasimha swamy co op urban bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc69",
+    "bankName": "Baroda Uttar Pradesh Gramin Bank",
+    "normalizedName": "baroda uttar pradesh gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "bank of baroda",
+      "domain": "bankofbaroda.com",
+      "note": "BoB sponsored RRB"
+    },
+    "website": "https://bankofbaroda.com",
+    "logoSourceUrl": "https://bankofbaroda.com/favicon.ico",
+    "localFile": "/bank-logos/bankofbaroda-com.png",
+    "imageFormat": "png",
+    "bytes": 15406,
+    "status": "downloaded",
+    "verification": "image sniffed as png, 15406 bytes, from https://bankofbaroda.com/favicon.ico"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc6a",
+    "bankName": "JPMORGAN CHASE BANK",
+    "normalizedName": "jpmorgan chase bank",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/jpmorganchase-com.png"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc6b",
+    "bankName": "The Tiruvannamalai District Central Coop Bank Ltd",
+    "normalizedName": "the tiruvannamalai district central coop bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc6c",
+    "bankName": "WAINGANGA KRISHNA GRAMIN BANK",
+    "normalizedName": "wainganga krishna gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "state bank of india",
+      "domain": "sbi.co.in",
+      "note": "SBI sponsored RRB"
+    },
+    "website": "https://sbi.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on sbi.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc6d",
+    "bankName": "THE GREATER BOMBAY CO-OP BANK LTD",
+    "normalizedName": "the greater bombay co op bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc6e",
+    "bankName": "CREDIT AGRICOLE CORP N INVSMNT BANK",
+    "normalizedName": "credit agricole corp n invsmnt bank",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/credit-agricole-com.png"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc6f",
+    "bankName": "DCB Bank",
+    "normalizedName": "dcb bank",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/dcbbank-com.png"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc70",
+    "bankName": "THE SARASWAT COOPERATIVE BANK LTD",
+    "normalizedName": "the saraswat cooperative bank ltd",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "bank",
+      "domain": "saraswatbank.com",
+      "note": "SCB"
+    },
+    "website": "https://saraswatbank.com",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on saraswatbank.com"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc71",
+    "bankName": "BANK OF TOKYO MITSUBISHI UFJ LTD",
+    "normalizedName": "bank of tokyo mitsubishi ufj ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc72",
+    "bankName": "MG BARODA GRAMIN BANK",
+    "normalizedName": "mg baroda gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "bank of baroda",
+      "domain": "bankofbaroda.com",
+      "note": "BoB sponsored RRB"
+    },
+    "website": "https://bankofbaroda.com",
+    "logoSourceUrl": "https://bankofbaroda.com/favicon.ico",
+    "localFile": "/bank-logos/bankofbaroda-com.png",
+    "imageFormat": "png",
+    "bytes": 15406,
+    "status": "downloaded",
+    "verification": "image sniffed as png, 15406 bytes, from https://bankofbaroda.com/favicon.ico"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc73",
+    "bankName": "RAJASTHAN GRAMIN BANK",
+    "normalizedName": "rajasthan gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "state bank of india",
+      "domain": "sbi.co.in",
+      "note": "SBI sponsored RRB"
+    },
+    "website": "https://sbi.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on sbi.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc74",
+    "bankName": "THE ASKA COOPERATIVE CENTRAL BANK LTD",
+    "normalizedName": "the aska cooperative central bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc75",
+    "bankName": "DEPOSIT INSURANCE AND CREDIT GUARANTEE CORPORATION (DICGC)",
+    "normalizedName": "deposit insurance and credit guarantee corporation dicgc",
+    "aeps": false,
+    "payout": true,
+    "status": "non-bank",
+    "note": "name matches non-bank pattern (credit card/wallet/DICGC/RBI)"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc76",
+    "bankName": "NAINITAL ALMORA KSHETRIYA GRAMIN BANK",
+    "normalizedName": "nainital almora kshetriya gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "state bank of india",
+      "domain": "sbi.co.in",
+      "note": "SBI sponsored RRB"
+    },
+    "website": "https://sbi.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on sbi.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc77",
+    "bankName": "TAMILNADU GRAMIN BANK",
+    "normalizedName": "tamilnadu gramin bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc78",
+    "bankName": "SHYAMNARAYAN RAJBHAR",
+    "normalizedName": "shyamnarayan rajbhar",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "invalid",
+      "note": "person name in bank field — invalid identity"
+    },
+    "status": "invalid"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc79",
+    "bankName": "UBS AG",
+    "normalizedName": "ubs ag",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/ubs-com.png"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc7a",
+    "bankName": "BANGIYA GRAMIN BANK",
+    "normalizedName": "bangiya gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "union bank of india",
+      "domain": "unionbankofindia.co.in",
+      "note": "UBI sponsored RRB"
+    },
+    "website": "https://unionbankofindia.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on unionbankofindia.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc7b",
+    "bankName": "ZILA SAHKARI BANK",
+    "normalizedName": "zila sahkari bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "cooperative",
+      "note": "district co-op bank"
+    },
+    "status": "unavailable",
+    "note": "district co-op bank"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc7c",
+    "bankName": "MIZUHO CORPORATE BANK LTD",
+    "normalizedName": "mizuho corporate bank ltd",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "bank",
+      "domain": "mizuhobank.com"
+    },
+    "website": "https://mizuhobank.com",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on mizuhobank.com"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc7d",
+    "bankName": "JANASEVA SAHAKARI BANK",
+    "normalizedName": "janaseva sahakari bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "cooperative",
+      "note": "urban co-op bank"
+    },
+    "status": "unavailable",
+    "note": "urban co-op bank"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc7e",
+    "bankName": "MAHARASHTRA GRAMIN BANK",
+    "normalizedName": "maharashtra gramin bank",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/bankofbaroda-com.png"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc7f",
+    "bankName": "PUDUVAI BHARATHIAR GRAMA BANK",
+    "normalizedName": "puduvai bharathiar grama bank",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/indianbank-in.png"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc80",
+    "bankName": "CITIZEN CREDIT CO-OP BANK",
+    "normalizedName": "citizen credit co op bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc81",
+    "bankName": "NEW INDIA COOPERATIVE BANK LTD",
+    "normalizedName": "new india cooperative bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc82",
+    "bankName": "IDFC BANK",
+    "normalizedName": "idfc bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "renamed",
+      "parent": "idfc first bank",
+      "domain": "idfcfirstbank.com",
+      "note": "IDFC Bank renamed IDFC First Bank 2018"
+    },
+    "website": "https://idfcfirstbank.com",
+    "logoSourceUrl": "https://idfcfirstbank.com/favicon.ico",
+    "localFile": "/bank-logos/idfcfirstbank-com.png",
+    "imageFormat": "png",
+    "bytes": 15406,
+    "status": "downloaded",
+    "verification": "image sniffed as png, 15406 bytes, from https://idfcfirstbank.com/favicon.ico"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc83",
+    "bankName": "Dindigul Central Cooperative Bank Ltd",
+    "normalizedName": "dindigul central cooperative bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc84",
+    "bankName": "REWA SIDHI GRAMIN BANK",
+    "normalizedName": "rewa sidhi gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "state bank of india",
+      "domain": "sbi.co.in",
+      "note": "SBI sponsored RRB"
+    },
+    "website": "https://sbi.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on sbi.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc85",
+    "bankName": "UTTAR BANGA KSHETRIYA GRAMIN BANK",
+    "normalizedName": "uttar banga kshetriya gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "state bank of india",
+      "domain": "sbi.co.in",
+      "note": "SBI sponsored RRB"
+    },
+    "website": "https://sbi.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on sbi.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc86",
+    "bankName": "SHIVALIK MERCANTILE CO-OP BANK LTD",
+    "normalizedName": "shivalik mercantile co op bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc87",
+    "bankName": "THE JAMMU AND KASHMIR BANK LTD",
+    "normalizedName": "the jammu and kashmir bank ltd",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "renamed",
+      "parent": "jammu and kashmir bank",
+      "domain": "jkbank.com",
+      "note": "suffix variant"
+    },
+    "website": "https://jkbank.com",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on jkbank.com"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc88",
+    "bankName": "BANK OF CEYLON",
+    "normalizedName": "bank of ceylon",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "bank",
+      "domain": "bankofceylon.com"
+    },
+    "website": "https://bankofceylon.com",
+    "logoSourceUrl": "https://www.google.com/s2/favicons?domain=bankofceylon.com&sz=128",
+    "localFile": "/bank-logos/bankofceylon-com.png",
+    "imageFormat": "png",
+    "bytes": 1872,
+    "status": "downloaded",
+    "verification": "image sniffed as png, 1872 bytes, from https://www.google.com/s2/favicons?domain=bankofceylon.com&sz=128"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc89",
+    "bankName": "The Ramanathapuram District Central Co op Bank Ltd",
+    "normalizedName": "the ramanathapuram district central co op bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc8a",
+    "bankName": "BANK OF BAHRAIN AND KUWAIT",
+    "normalizedName": "bank of bahrain and kuwait",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "bank",
+      "domain": "bbk.com.kw",
+      "note": "BBK"
+    },
+    "website": "https://bbk.com.kw",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on bbk.com.kw"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc8b",
+    "bankName": "THE SUTEX CO-OPERATIVE BANK",
+    "normalizedName": "the sutex co operative bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc8c",
+    "bankName": "Saurashtra Gramin Bank",
+    "normalizedName": "saurashtra gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "state bank of india",
+      "domain": "sbi.co.in",
+      "note": "SBI sponsored RRB"
+    },
+    "website": "https://sbi.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on sbi.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc8d",
+    "bankName": "THANE BHARAT SAHAKARI BANK LTD.",
+    "normalizedName": "thane bharat sahakari bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3152c5dd503a763cc8e",
+    "bankName": "HAMIRPUR DISTRICT CO OPERATIVE BANK LTD, MAHOBA",
+    "normalizedName": "hamirpur district co operative bank ltd mahoba",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cc8f",
+    "bankName": "MASHREQ BANK PSC",
+    "normalizedName": "mashreq bank psc",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "bank",
+      "domain": "mashreq.com"
+    },
+    "website": "https://mashreq.com",
+    "logoSourceUrl": "https://mashreq.com/favicon.ico",
+    "localFile": "/bank-logos/mashreq-com.png",
+    "imageFormat": "png",
+    "bytes": 6036,
+    "status": "downloaded",
+    "verification": "image sniffed as png, 6036 bytes, from https://mashreq.com/favicon.ico"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cc90",
+    "bankName": "NEELACHAL GRAMYA BANK",
+    "normalizedName": "neelachal gramya bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "union bank of india",
+      "domain": "unionbankofindia.co.in",
+      "note": "UBI sponsored RRB"
+    },
+    "website": "https://unionbankofindia.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on unionbankofindia.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cc91",
+    "bankName": "The Mehsana Dist Central Co Op Bank Ltd",
+    "normalizedName": "the mehsana dist central co op bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cc92",
+    "bankName": "The Nilgiris District Central Coop Bank Ltd",
+    "normalizedName": "the nilgiris district central coop bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cc93",
+    "bankName": "CREDIT CARD  ICICI BANK",
+    "normalizedName": "credit card icici bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "creditcard",
+      "parent": "icici bank",
+      "domain": "icici.bank.in"
+    },
+    "website": "https://icici.bank.in",
+    "logoSourceUrl": "https://icici.bank.in/favicon.ico",
+    "localFile": "/bank-logos/icici-bank-in.png",
+    "imageFormat": "png",
+    "bytes": 9662,
+    "status": "downloaded",
+    "verification": "image sniffed as png, 9662 bytes, from https://icici.bank.in/favicon.ico"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cc94",
+    "bankName": "North East Small Finance Bank",
+    "normalizedName": "north east small finance bank",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/nesfb-com.png"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cc95",
+    "bankName": "DECCAN GRAMEENA BANK",
+    "normalizedName": "deccan grameena bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "state bank of india",
+      "domain": "sbi.co.in",
+      "note": "SBI sponsored RRB"
+    },
+    "website": "https://sbi.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on sbi.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cc96",
+    "bankName": "HIMACHAL GRAMIN BANK",
+    "normalizedName": "himachal gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "punjab national bank",
+      "domain": "pnbindia.in",
+      "note": "PNB sponsored RRB"
+    },
+    "website": "https://pnbindia.in",
+    "logoSourceUrl": "https://pnbindia.in/images/logo.png",
+    "localFile": "/bank-logos/pnbindia-in.png",
+    "imageFormat": "png",
+    "bytes": 13047,
+    "status": "downloaded",
+    "verification": "image sniffed as png, 13047 bytes, from https://pnbindia.in/images/logo.png"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cc97",
+    "bankName": "KAVERI GRAMEENA BANK",
+    "normalizedName": "kaveri grameena bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "canara bank",
+      "domain": "canarabank.com",
+      "note": "Canara sponsored RRB"
+    },
+    "website": "https://canarabank.com",
+    "logoSourceUrl": "https://canarabank.com/favicon.ico",
+    "localFile": "/bank-logos/canarabank-com.png",
+    "imageFormat": "png",
+    "bytes": 61906,
+    "status": "downloaded",
+    "verification": "image sniffed as png, 61906 bytes, from https://canarabank.com/favicon.ico"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cc98",
+    "bankName": "DEVELOPMENT CREDIT BANK LIMITED",
+    "normalizedName": "development credit bank limited",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "renamed",
+      "parent": "dcb bank",
+      "domain": "dcbbank.com",
+      "note": "DCB = Development Credit Bank"
+    },
+    "website": "https://dcbbank.com",
+    "logoSourceUrl": "https://dcbbank.com/favicon.ico",
+    "localFile": "/bank-logos/dcbbank-com.png",
+    "imageFormat": "png",
+    "bytes": 1150,
+    "status": "downloaded",
+    "verification": "image sniffed as png, 1150 bytes, from https://dcbbank.com/favicon.ico"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cc99",
+    "bankName": "THE KALYAN JANATA SAHAKARI BANK",
+    "normalizedName": "the kalyan janata sahakari bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "cooperative",
+      "note": "urban co-op bank"
+    },
+    "status": "unavailable",
+    "note": "urban co-op bank"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cc9a",
+    "bankName": "JHARKHAND GRAMIN BANK",
+    "normalizedName": "jharkhand gramin bank",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/unionbankofindia-co-in.png"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cc9b",
+    "bankName": "SINDHUDURG DIST CENTRAL CO-OP BANK",
+    "normalizedName": "sindhudurg dist central co op bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cc9c",
+    "bankName": "WEST BENGAL GRAMIN BANK",
+    "normalizedName": "west bengal gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "state bank of india",
+      "domain": "sbi.co.in",
+      "note": "SBI sponsored RRB"
+    },
+    "website": "https://sbi.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on sbi.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cc9d",
+    "bankName": "THE THANE JANATA SAHAKARI BANK",
+    "normalizedName": "the thane janata sahakari bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cc9e",
+    "bankName": "THE SALEM DISTRICT CENTRAL COOPERATIVE BANK LTD",
+    "normalizedName": "the salem district central cooperative bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cc9f",
+    "bankName": "MADHYA BHARAT GRAMIN BANK",
+    "normalizedName": "madhya bharat gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "state bank of india",
+      "domain": "sbi.co.in",
+      "note": "SBI sponsored RRB"
+    },
+    "website": "https://sbi.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on sbi.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cca0",
+    "bankName": "GAYATRI BANK",
+    "normalizedName": "gayatri bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cca1",
+    "bankName": "VIDHARBHA KSHETRIYA GRAMIN BANK",
+    "normalizedName": "vidharbha kshetriya gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "state bank of india",
+      "domain": "sbi.co.in",
+      "note": "SBI sponsored RRB"
+    },
+    "website": "https://sbi.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on sbi.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cca2",
+    "bankName": "Sambalpur District Co-operative Central Bank",
+    "normalizedName": "sambalpur district co operative central bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cca3",
+    "bankName": "INDUS BANK",
+    "normalizedName": "indus bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "bank",
+      "domain": "indusind.com",
+      "note": "IndusInd abbreviation"
+    },
+    "website": "https://indusind.com",
+    "logoSourceUrl": "https://www.google.com/s2/favicons?domain=indusind.com&sz=128",
+    "localFile": "/bank-logos/indusind-com.png",
+    "imageFormat": "png",
+    "bytes": 2628,
+    "status": "downloaded",
+    "verification": "image sniffed as png, 2628 bytes, from https://www.google.com/s2/favicons?domain=indusind.com&sz=128"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cca4",
+    "bankName": "NKGSB COOPERATIVE BANK LTD",
+    "normalizedName": "nkgsb cooperative bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cca5",
+    "bankName": "THE SURAT PEOPLES CO-OPERATIVE BANK",
+    "normalizedName": "the surat peoples co operative bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cca6",
+    "bankName": "KAPOLE CO OP BANK",
+    "normalizedName": "kapole co op bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "cooperative",
+      "note": "urban co-op bank"
+    },
+    "status": "unavailable",
+    "note": "urban co-op bank"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cca7",
+    "bankName": "CORPORATION BANK",
+    "normalizedName": "corporation bank",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/unionbankofindia-co-in.png"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cca8",
+    "bankName": "PASCHIM BANGA GRAMIN BANK",
+    "normalizedName": "paschim banga gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "state bank of india",
+      "domain": "sbi.co.in",
+      "note": "SBI sponsored RRB"
+    },
+    "website": "https://sbi.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on sbi.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763cca9",
+    "bankName": "JANAKALYAN SAHAKARI BANK LTD",
+    "normalizedName": "janakalyan sahakari bank ltd",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "cooperative",
+      "note": "urban co-op bank"
+    },
+    "status": "unavailable",
+    "note": "urban co-op bank"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763ccaa",
+    "bankName": "OMAN INTERNATIONAL BANK SAOG",
+    "normalizedName": "oman international bank saog",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "bank",
+      "domain": "oib.com"
+    },
+    "website": "https://oib.com",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on oib.com"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763ccab",
+    "bankName": "Fingrowth Co-operative Bank",
+    "normalizedName": "fingrowth co operative bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763ccac",
+    "bankName": "The Virudhunagar District Central Cooperative Bank Ltd",
+    "normalizedName": "the virudhunagar district central cooperative bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763ccad",
+    "bankName": "SYNDICATE BANK",
+    "normalizedName": "syndicate bank",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/canarabank-com.png"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763ccae",
+    "bankName": "THE MEHSANA URBAN CO-OPERATIVE BANK",
+    "normalizedName": "the mehsana urban co operative bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763ccaf",
+    "bankName": "CREDIT CARD ABN AMRO BANK",
+    "normalizedName": "credit card abn amro bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "creditcard",
+      "parent": "abn amro",
+      "domain": "abnamro.com"
+    },
+    "website": "https://abnamro.com",
+    "logoSourceUrl": "https://abnamro.com/favicon.ico",
+    "localFile": "/bank-logos/abnamro-com.png",
+    "imageFormat": "png",
+    "bytes": 1150,
+    "status": "downloaded",
+    "verification": "image sniffed as png, 1150 bytes, from https://abnamro.com/favicon.ico"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763ccb0",
+    "bankName": "PALLAVAN GRAMA BANK",
+    "normalizedName": "pallavan grama bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "canara bank",
+      "domain": "canarabank.com",
+      "note": "Canara sponsored RRB"
+    },
+    "website": "https://canarabank.com",
+    "logoSourceUrl": "https://canarabank.com/favicon.ico",
+    "localFile": "/bank-logos/canarabank-com.png",
+    "imageFormat": "png",
+    "bytes": 61906,
+    "status": "downloaded",
+    "verification": "image sniffed as png, 61906 bytes, from https://canarabank.com/favicon.ico"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763ccb1",
+    "bankName": "RESERVE BANK OF INDIA",
+    "normalizedName": "reserve bank of india",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "nonbank",
+      "note": "central bank — not a commercial bank, no logo needed"
+    },
+    "status": "non-bank"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763ccb2",
+    "bankName": "UTTARANCHAL GRAMIN BANK",
+    "normalizedName": "uttaranchal gramin bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763ccb3",
+    "bankName": "COSMOS CO-OPERATIVE BANK LTD",
+    "normalizedName": "cosmos co operative bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763ccb4",
+    "bankName": "Citizencredit Co-op Bank Ltd",
+    "normalizedName": "citizencredit co op bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763ccb5",
+    "bankName": "JANATA SAHAKARI BANK",
+    "normalizedName": "janata sahakari bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "cooperative",
+      "note": "urban co-op bank"
+    },
+    "status": "unavailable",
+    "note": "urban co-op bank"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763ccb6",
+    "bankName": "SARVA UP GRAMIN BANK",
+    "normalizedName": "sarva up gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "punjab national bank",
+      "domain": "pnbindia.in",
+      "note": "PNB sponsored RRB"
+    },
+    "website": "https://pnbindia.in",
+    "logoSourceUrl": "https://pnbindia.in/images/logo.png",
+    "localFile": "/bank-logos/pnbindia-in.png",
+    "imageFormat": "png",
+    "bytes": 13047,
+    "status": "downloaded",
+    "verification": "image sniffed as png, 13047 bytes, from https://pnbindia.in/images/logo.png"
+  },
+  {
+    "bankMasterId": "6afdf3162c5dd503a763ccb7",
+    "bankName": "MEGHALAYA RURAL BANK",
+    "normalizedName": "meghalaya rural bank",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/unionbankofindia-co-in.png"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccb8",
+    "bankName": "PARSIK JANATA SAHAKARI BANK LTD",
+    "normalizedName": "parsik janata sahakari bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccb9",
+    "bankName": "BASSEIN CATHOLIC CO-OP BANK LTD",
+    "normalizedName": "bassein catholic co op bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccba",
+    "bankName": "MAHAKAUSHAL KSHETRIYA GRAMIN BANK",
+    "normalizedName": "mahakaushal kshetriya gramin bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccbb",
+    "bankName": "The Shirpur Peoples Cooperative Bank Ltd.",
+    "normalizedName": "the shirpur peoples cooperative bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccbc",
+    "bankName": "DOMBIVLI NAGARI SAHAKARI BANK",
+    "normalizedName": "dombivli nagari sahakari bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccbd",
+    "bankName": "Dapoli Urban Bank",
+    "normalizedName": "dapoli urban bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccbe",
+    "bankName": "MADHYA BIHAR GRAMIN BANK",
+    "normalizedName": "madhya bihar gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "central bank of india",
+      "domain": "centralbankofindia.co.in",
+      "note": "CBI sponsored RRB"
+    },
+    "website": "https://centralbankofindia.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on centralbankofindia.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccbf",
+    "bankName": "Madhyanchal Gramin Bank",
+    "normalizedName": "madhyanchal gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "state bank of india",
+      "domain": "sbi.co.in",
+      "note": "SBI sponsored RRB"
+    },
+    "website": "https://sbi.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on sbi.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccc0",
+    "bankName": "THE BHARAT COOPERATIVE BANK",
+    "normalizedName": "the bharat cooperative bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "cooperative",
+      "note": "co-op bank"
+    },
+    "status": "unavailable",
+    "note": "co-op bank"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccc1",
+    "bankName": "THE AHMEDABAD MERCANTILE CO-OPERATIVE BANK",
+    "normalizedName": "the ahmedabad mercantile co operative bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccc2",
+    "bankName": "PANDYAN GRAMIN BANK",
+    "normalizedName": "pandyan gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "indian bank",
+      "domain": "indianbank.in",
+      "note": "Indian Bank sponsored RRB"
+    },
+    "website": "https://indianbank.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on indianbank.in"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccc3",
+    "bankName": "PUNJAB GRAMIN BANK",
+    "normalizedName": "punjab gramin bank",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/pnbindia-in.png"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccc4",
+    "bankName": "GURGAON GRAMIN BANK",
+    "normalizedName": "gurgaon gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "state bank of india",
+      "domain": "sbi.co.in",
+      "note": "SBI sponsored RRB"
+    },
+    "website": "https://sbi.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on sbi.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccc5",
+    "bankName": "RAJAPUR URBAN CO-OP BANK",
+    "normalizedName": "rajapur urban co op bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccc6",
+    "bankName": "Shri Veershaiv CoOperative Bank Ltd.",
+    "normalizedName": "shri veershaiv cooperative bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccc7",
+    "bankName": "CHINATRUST COMMERCIAL BANK",
+    "normalizedName": "chinatrust commercial bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "bank",
+      "domain": "chinatrust.com.tw",
+      "note": "CTBC/Chinatrust"
+    },
+    "website": "https://chinatrust.com.tw",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on chinatrust.com.tw"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccc8",
+    "bankName": "CREDIT CARD AMERICAN EXPRESS",
+    "normalizedName": "credit card american express",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/americanexpress-com.png"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccc9",
+    "bankName": "ANDHRA BANK",
+    "normalizedName": "andhra bank",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/unionbankofindia-co-in.png"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccca",
+    "bankName": "The Khordha Central Cooperative. Bank Ltd",
+    "normalizedName": "the khordha central cooperative bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763cccb",
+    "bankName": "CHICKMANGALUR KODAGU GRAMIN BANK",
+    "normalizedName": "chickmangalur kodagu gramin bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763cccc",
+    "bankName": "Madhya Pradesh Gramin Bank",
+    "normalizedName": "madhya pradesh gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "state bank of india",
+      "domain": "sbi.co.in",
+      "note": "SBI sponsored RRB"
+    },
+    "website": "https://sbi.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on sbi.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763cccd",
+    "bankName": "TRIPURA STATE CO-OPERATIVE BANK",
+    "normalizedName": "tripura state co operative bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccce",
+    "bankName": "CHENNAI CENTRAL COOPERATIVE BANK LTD.",
+    "normalizedName": "chennai central cooperative bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763cccf",
+    "bankName": "Erode District Central Cooperative Bank",
+    "normalizedName": "erode district central cooperative bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccd0",
+    "bankName": "Punjab and Sind Bank",
+    "normalizedName": "punjab and sind bank",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/psb-co-in.png"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccd1",
+    "bankName": "THE SIVAGANGAI DISTRICT CENTRAL COOP BANK LTD",
+    "normalizedName": "the sivagangai district central coop bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccd2",
+    "bankName": "THE A.P. MAHESH CO-OPERATIVE BANK",
+    "normalizedName": "the a p mahesh co operative bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccd3",
+    "bankName": "FIRSTRAND BANK LIMITED",
+    "normalizedName": "firstrand bank limited",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "bank",
+      "domain": "firstrand.co.za"
+    },
+    "website": "https://firstrand.co.za",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on firstrand.co.za"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccd4",
+    "bankName": "MONEYGATE TECHNOLOGY PVT LTD(HDFC)",
+    "normalizedName": "moneygate technology pvt ltd hdfc",
+    "aeps": false,
+    "payout": true,
+    "status": "non-bank",
+    "note": "name matches non-bank pattern (credit card/wallet/DICGC/RBI)"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccd5",
+    "bankName": "Integral Urban Co-operative Bank Ltd",
+    "normalizedName": "integral urban co operative bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccd6",
+    "bankName": "SVC Cooperative Bank Limited",
+    "normalizedName": "svc cooperative bank limited",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccd7",
+    "bankName": "Mahesh Sahakari Bank Ltd",
+    "normalizedName": "mahesh sahakari bank ltd",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "cooperative",
+      "note": "urban co-op bank"
+    },
+    "status": "unavailable",
+    "note": "urban co-op bank"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccd8",
+    "bankName": "Slice Small Finance Bank",
+    "normalizedName": "slice small finance bank",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/sliceit-com.png"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccd9",
+    "bankName": "KASHI GOMATI SAMYUT GRAMIN BANK",
+    "normalizedName": "kashi gomati samyut gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "central bank of india",
+      "domain": "centralbankofindia.co.in",
+      "note": "CBI sponsored RRB"
+    },
+    "website": "https://centralbankofindia.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on centralbankofindia.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccda",
+    "bankName": "Cuttack Central Co-operative Bank Ltd",
+    "normalizedName": "cuttack central co operative bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccdb",
+    "bankName": "PARVATIYA GRAMIN BANK",
+    "normalizedName": "parvatiya gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "central bank of india",
+      "domain": "centralbankofindia.co.in",
+      "note": "CBI sponsored RRB"
+    },
+    "website": "https://centralbankofindia.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on centralbankofindia.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccdc",
+    "bankName": "JHABUA DHAR KSHETRIYA GRAMIN BANK",
+    "normalizedName": "jhabua dhar kshetriya gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "central bank of india",
+      "domain": "centralbankofindia.co.in",
+      "note": "CBI sponsored RRB"
+    },
+    "website": "https://centralbankofindia.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on centralbankofindia.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccdd",
+    "bankName": "ARYAVART GRAMIN BANK",
+    "normalizedName": "aryavart gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "bank of baroda",
+      "domain": "bankofbaroda.com",
+      "note": "BoB sponsored RRB"
+    },
+    "website": "https://bankofbaroda.com",
+    "logoSourceUrl": "https://bankofbaroda.com/favicon.ico",
+    "localFile": "/bank-logos/bankofbaroda-com.png",
+    "imageFormat": "png",
+    "bytes": 15406,
+    "status": "downloaded",
+    "verification": "image sniffed as png, 15406 bytes, from https://bankofbaroda.com/favicon.ico"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccde",
+    "bankName": "NAGAR SHAKARI BANK",
+    "normalizedName": "nagar shakari bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "cooperative",
+      "note": "urban co-op bank"
+    },
+    "status": "unavailable",
+    "note": "urban co-op bank"
+  },
+  {
+    "bankMasterId": "6afdf3172c5dd503a763ccdf",
+    "bankName": "POCHAMPALLY COOPERATIVE URBAN BANK LTD.",
+    "normalizedName": "pochampally cooperative urban bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3182c5dd503a763cce0",
+    "bankName": "Capital Small Finance Bank",
+    "normalizedName": "capital small finance bank",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/capitalbank-co-in.png"
+  },
+  {
+    "bankMasterId": "6afdf3182c5dd503a763cce1",
+    "bankName": "PRAGATHI KRISHNA GRAMIN BANK",
+    "normalizedName": "pragathi krishna gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "union bank of india",
+      "domain": "unionbankofindia.co.in",
+      "note": "UBI sponsored RRB"
+    },
+    "website": "https://unionbankofindia.co.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on unionbankofindia.co.in"
+  },
+  {
+    "bankMasterId": "6afdf3182c5dd503a763cce2",
+    "bankName": "MAHANAGAR CO-OP BANK",
+    "normalizedName": "mahanagar co op bank",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3182c5dd503a763cce3",
+    "bankName": "Nainital Bank",
+    "normalizedName": "nainital bank",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/nainitalbank-com.png"
+  },
+  {
+    "bankMasterId": "6afdf3182c5dd503a763cce4",
+    "bankName": "STATE BANK OF PATIALA",
+    "normalizedName": "state bank of patiala",
+    "aeps": false,
+    "payout": true,
+    "status": "already-mapped",
+    "logoPath": "/bank-logos/sbi-co-in.png"
+  },
+  {
+    "bankMasterId": "6afdf3182c5dd503a763cce5",
+    "bankName": "THE MUNICIPAL CO-OPERATIVE BANK LTD",
+    "normalizedName": "the municipal co operative bank ltd",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  },
+  {
+    "bankMasterId": "6afdf3182c5dd503a763cce6",
+    "bankName": "ALLAHABAD UP GRAMIN BANK",
+    "normalizedName": "allahabad up gramin bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "merged",
+      "parent": "indian overseas bank",
+      "domain": "iob.in",
+      "note": "IOB sponsored RRB"
+    },
+    "website": "https://iob.in",
+    "logoSourceUrl": null,
+    "status": "unavailable",
+    "note": "no logo found on iob.in"
+  },
+  {
+    "bankMasterId": "6afdf3182c5dd503a763cce7",
+    "bankName": "CREDIT CARD KOTAK MAHINDRA BANK",
+    "normalizedName": "credit card kotak mahindra bank",
+    "aeps": false,
+    "payout": true,
+    "identity": {
+      "kind": "creditcard",
+      "parent": "kotak mahindra bank",
+      "domain": "kotak.com"
+    },
+    "website": "https://kotak.com",
+    "logoSourceUrl": "https://www.google.com/s2/favicons?domain=kotak.com&sz=128",
+    "localFile": "/bank-logos/kotak-com.png",
+    "imageFormat": "png",
+    "bytes": 466,
+    "status": "downloaded",
+    "verification": "image sniffed as png, 466 bytes, from https://www.google.com/s2/favicons?domain=kotak.com&sz=128"
+  },
+  {
+    "bankMasterId": "6afdf3182c5dd503a763cce8",
+    "bankName": "SBM Bank (INDIA) Limited",
+    "normalizedName": "sbm bank india limited",
+    "aeps": false,
+    "payout": true,
+    "status": "unavailable",
+    "note": "no verified official domain — likely cooperative/gramin bank without public logo source"
+  }
+]

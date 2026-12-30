@@ -1,18 +1,8 @@
-import BankMaster from "../model/bankMaster.model.js";
+import BankMaster, { normalizeName } from "../model/bankMaster.model.js";
+import { getBankLogoUrl } from "../constants/bankLogos.js";
 import { getBankList, payoutSettlementBankList } from "../../external/services/provider.service.js";
 import ApiError from "../../../utils/ApiError.js";
 import logger from "../../../utils/logger.js";
-
-/**
- * Normalize a bank name for deduplication/matching.
- * Lowercases, replaces non-alphanumeric chars with spaces, collapses whitespace.
- */
-export const normalizeName = (name) =>
-  name
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
 
 /**
  * Sync bank master from AEPS and payout provider lists.
@@ -69,6 +59,8 @@ export const syncBankMasterService = async () => {
             "aeps.bankId": String(bank_id),
             "aeps.iin": String(iin),
             "aeps.enabled": true,
+            // Assign a logo on insert; never overwrite an admin-set logoUrl
+            "logoUrl": existing?.logoUrl || getBankLogoUrl(normalized) || null,
             syncSource: newSyncSource,
             lastSyncedAt: new Date(),
           },
@@ -108,6 +100,7 @@ export const syncBankMasterService = async () => {
             normalizedName: normalized,
             "payout.bankCode": String(code),
             "payout.enabled": true,
+            "logoUrl": existing?.logoUrl || getBankLogoUrl(normalized) || null,
             syncSource: newSyncSource,
             lastSyncedAt: new Date(),
           },
@@ -189,6 +182,7 @@ export const getAdminBankListService = async ({
 export const updateBankService = async (id, patch = {}) => {
   const allowedFields = [
     "bankName",
+    "logoUrl",
     "aeps.bankId",
     "aeps.iin",
     "aeps.enabled",
@@ -199,6 +193,11 @@ export const updateBankService = async (id, patch = {}) => {
 
   const update = {};
   for (const field of allowedFields) {
+    // logoUrl "" means "reset to automatic mapping"
+    if (field === "logoUrl" && patch.logoUrl === "") {
+      update.logoUrl = getBankLogoUrl(update.normalizedName || normalizeName(patch.bankName || "")) || null;
+      continue;
+    }
     if (patch[field] !== undefined) {
       update[field] = patch[field];
     }
@@ -248,13 +247,14 @@ export const getRetailerBankListService = async () => {
     isActive: true,
     "payout.enabled": true,
   })
-    .select("_id bankName aeps.iin aeps.bankId payout.enabled")
+    .select("_id bankName logoUrl aeps.iin aeps.bankId payout.enabled")
     .sort({ bankName: 1 })
     .lean()
     .then((banks) =>
       banks.map((b) => ({
         _id: b._id,
         bankName: b.bankName,
+        logoUrl: b.logoUrl ?? null,
         iin: b.aeps?.iin ?? null,
         bankId: b.aeps?.bankId ?? null,
         payoutEnabled: true,

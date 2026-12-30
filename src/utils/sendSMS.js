@@ -63,7 +63,6 @@ const sendSMS = async (
         );
 
         const result = response.data;
-
         // Check provider response
         if (result?.status !== "OK") {
             throw new Error(
