@@ -2,6 +2,7 @@ import PROVIDER_ROUTES from "../constants/provider.routes.js";
 import { getProvider, postProviderForm } from "../utils/providerRequest.js";
 import { AEPS_BANKS } from "../constants/aepsBanks.js";
 import BankMaster, { normalizeName } from "../../bankMaster/model/bankMaster.model.js";
+import { resolveBankLogoUrl } from "../../bankMaster/constants/bankLogos.js";
 
 let cachedBankLogos = null;
 
@@ -90,7 +91,7 @@ const getBankList = async ({ page = 1, limit = 50, search = "" } = {}) => {
   const logoMap = await getBankLogoMap();
   const enriched = pageBanks.map((b) => ({
     ...b,
-    logoUrl: logoMap.get(normalizeName(b.name || b.bankName || "")) || null,
+    logoUrl: resolveBankLogoUrl(logoMap.get(normalizeName(b.name || b.bankName || ""))),
   }));
 
   return {

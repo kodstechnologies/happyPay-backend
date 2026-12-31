@@ -1,5 +1,5 @@
 import BankMaster, { normalizeName } from "../model/bankMaster.model.js";
-import { getBankLogoUrl } from "../constants/bankLogos.js";
+import { getBankLogoUrl, resolveBankLogoUrl } from "../constants/bankLogos.js";
 import { getBankList, payoutSettlementBankList } from "../../external/services/provider.service.js";
 import ApiError from "../../../utils/ApiError.js";
 import logger from "../../../utils/logger.js";
@@ -254,7 +254,7 @@ export const getRetailerBankListService = async () => {
       banks.map((b) => ({
         _id: b._id,
         bankName: b.bankName,
-        logoUrl: b.logoUrl ?? null,
+        logoUrl: resolveBankLogoUrl(b.logoUrl),
         iin: b.aeps?.iin ?? null,
         bankId: b.aeps?.bankId ?? null,
         payoutEnabled: true,

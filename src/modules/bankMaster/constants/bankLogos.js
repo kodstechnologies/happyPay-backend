@@ -1,7 +1,7 @@
 // Maps normalized bank name -> local logo asset path under frontend/public/bank-logos/.
 // Files are named by domain slug (e.g. sbi-co-in.png). Banks whose logo could
-// not be verified/downloaded are intentionally absent -> BankLogo falls back
-// to initials. Admins can override per-bank via PATCH /api/admin/banks/:id.
+// not be verified/downloaded are intentionally absent -> lists return
+// /bank-logos/default-bank.png. Admins can override per-bank via PATCH /api/admin/banks/:id.
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 const clearbit = (domain) => `/bank-logos/${slug(domain)}.png`;
 
@@ -342,6 +342,13 @@ export const BANK_LOGOS = {
   "tirunelveli district central co operative bank": "/bank-logos/tirunelveliccb-bank-in.png",
 };
 
+export const DEFAULT_BANK_LOGO_URL = "/bank-logos/default-bank.png";
+
 export const getBankLogoUrl = (normalizedName) => BANK_LOGOS[normalizedName] || null;
+
+export const resolveBankLogoUrl = (logoUrl) => {
+  const value = typeof logoUrl === "string" ? logoUrl.trim() : "";
+  return value || DEFAULT_BANK_LOGO_URL;
+};
 
 export default BANK_LOGOS;
