@@ -51,7 +51,9 @@ export const sendMpinOtpService = async (userId) => {
 
   try {
     const message = `Your OTP for Login is ${otp} valid for 5 minutes. Please do not share this with anyone else.- AYYAAND PAY`;
+    console.log(`[MPIN OTP] Sending OTP ${otp} to ${maskMobile(mobile)}`);
     await sendSMS(mobile, message, MTALKZ_LOGIN_OTP_TEMPLATE_ID || undefined);
+    console.log(`[MPIN OTP] OTP ${otp} sent to ${maskMobile(mobile)}`);
   } catch (smsError) {
     console.error(`[MPIN OTP] SMS sending failed for ${maskMobile(mobile)}:`, smsError.message);
     const error = new Error("Failed to send OTP SMS. Please try again.");
