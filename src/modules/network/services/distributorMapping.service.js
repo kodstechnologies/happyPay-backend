@@ -10,7 +10,7 @@ const isDistributorUser = (u) => Boolean(u?.distributorId);
  * GET mapping overview:
  * - distributors: users that have a distributorId (converted distributors)
  * - each distributor includes its actively mapped retailers
- * - unassigned: retailer users with no active mapping
+ * - unassigned: retailers with no mapping to an existing distributor
  */
 export const getDistributorMappingOverview = async () => {
   const [distributors, mappings] = await Promise.all([
@@ -45,27 +45,36 @@ export const getDistributorMappingOverview = async () => {
     : [];
   const retailerById = new Map(mappedRetailers.map((r) => [String(r._id), r]));
 
-  const distributorsOut = distributors.map((d) => {
-    const retailers = mappings
-      .filter((m) => String(m.distributorId) === String(d._id))
-      .map((m) => retailerById.get(String(m.retailerId)))
-      .filter(Boolean)
-      .map((r) => ({
-        id: String(r._id),
-        name: r.fullName || "Retailer",
-        mobile: r.mobile || "",
-        retailerId: r.retailerId || null,
-      }));
-    return {
-      id: String(d._id),
-      name: d.fullName || "Distributor",
-      mobile: d.mobile || "",
-      distributorId: d.distributorId || null,
-      retailers,
-    };
+  const toRetailerChip = (r) => ({
+    id: String(r._id),
+    name: r.fullName || "Retailer",
+    mobile: r.mobile || "",
+    retailerId: r.retailerId || null,
   });
 
-  // All retailer users not currently mapped to any distributor
+  const retailersForDistributor = (distributorId) =>
+    mappings
+      .filter((m) => String(m.distributorId) === String(distributorId))
+      .map((m) => retailerById.get(String(m.retailerId)))
+      .filter(Boolean)
+      .map(toRetailerChip);
+
+  const distributorsOut = distributors.map((d) => ({
+    id: String(d._id),
+    name: d.fullName || "Distributor",
+    mobile: d.mobile || "",
+    distributorId: d.distributorId || null,
+    retailers: retailersForDistributor(d._id),
+  }));
+
+  // A retailer is mapped only when the assigned distributor still exists.
+  // If the distributor user was deleted, show the retailer in Unassigned.
+  const shownDistributorIds = new Set(distributorsOut.map((d) => d.id));
+  const isMappedToShownDistributor = (retailerId) => {
+    const distributorId = mappingByRetailer.get(String(retailerId));
+    return Boolean(distributorId && shownDistributorIds.has(distributorId));
+  };
+
   const allRetailers = await User.find({
     retailerId: { $exists: true, $nin: [null, ""] },
     $or: [{ distributorId: null }, { distributorId: { $exists: false } }],
@@ -73,17 +82,24 @@ export const getDistributorMappingOverview = async () => {
     .select(userSelect)
     .lean();
 
-  const unassigned = allRetailers
-    .filter((r) => !mappingByRetailer.has(String(r._id)))
-    .map((r) => ({
-      id: String(r._id),
-      name: r.fullName || "Retailer",
-      mobile: r.mobile || "",
-      retailerId: r.retailerId || null,
-      currentDistributorId: mappingByRetailer.get(String(r._id)) || null,
-    }));
+  const unassignedById = new Map();
+  for (const retailer of allRetailers) {
+    if (isMappedToShownDistributor(retailer._id)) continue;
+    unassignedById.set(String(retailer._id), {
+      ...toRetailerChip(retailer),
+      currentDistributorId: null,
+    });
+  }
 
-  return { distributors: distributorsOut, unassigned };
+  for (const retailer of mappedRetailers) {
+    if (isMappedToShownDistributor(retailer._id)) continue;
+    unassignedById.set(String(retailer._id), {
+      ...toRetailerChip(retailer),
+      currentDistributorId: null,
+    });
+  }
+
+  return { distributors: distributorsOut, unassigned: [...unassignedById.values()] };
 };
 
 /**
