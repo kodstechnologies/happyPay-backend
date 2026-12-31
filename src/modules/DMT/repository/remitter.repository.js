@@ -15,7 +15,7 @@ export const upsertRemitter = async ({
   if (!mobile) return null;
 
   const updateFields = {};
-  if (aadhar) updateFields.aadhar = String(aadhar).trim();
+  if (aadhar) updateFields.aadhar = String(aadhar).replace(/\D/g, "");
   if (outletId) updateFields.outletId = String(outletId).trim();
 
   if (firstname !== undefined && firstname !== null && String(firstname).trim()) {
@@ -83,14 +83,43 @@ export const validateRemitterAadhaar = async (mobile, aadhaar) => {
   const remitter = await Remitter.findOne({ mobile: String(mobile).trim() }).lean();
   
   if (!remitter) return null; // Remitter not found
-  if (remitter.aadhar !== String(aadhaar).trim()) return false; // Aadhaar mismatch
+  const storedAadhaar = String(remitter.aadhar || "").replace(/\D/g, "");
+  const incomingAadhaar = String(aadhaar).replace(/\D/g, "");
+  if (storedAadhaar !== incomingAadhaar) return false; // Aadhaar mismatch
   
   return remitter; // Remitter found and Aadhaar matches
+};
+
+/**
+  * Find remitter by Aadhaar number
+  */
+export const findRemitterByAadhaar = async (aadhaar) => {
+  const digits = String(aadhaar || "").replace(/\D/g, "");
+  if (digits.length !== 12) return null;
+
+  const exactMatch = await Remitter.findOne({ aadhar: digits })
+    .sort({ updatedAt: -1 })
+    .lean();
+  if (exactMatch) return exactMatch;
+
+  const candidates = await Remitter.find({
+    aadhar: { $regex: `${digits.slice(-4)}$` },
+  })
+    .sort({ updatedAt: -1 })
+    .limit(25)
+    .lean();
+
+  return (
+    candidates.find(
+      (remitter) => String(remitter.aadhar || "").replace(/\D/g, "") === digits
+    ) || null
+  );
 };
 
 export default {
   upsertRemitter,
   updateRemitterEkycStatus,
   findRemitterByMobile,
+  findRemitterByAadhaar,
   validateRemitterAadhaar,
 };

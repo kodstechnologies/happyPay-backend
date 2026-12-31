@@ -3,6 +3,7 @@ import ApiError from "../../../utils/ApiError.js";
 import { asyncHandler } from "../../../utils/asyncHandler.js";
 import {
   getRemitterDetailsService,
+  lookupDmtCustomerMobileService,
   registerRemitterService,
   verifyRemitterOtpService,
   performRemitterEkycService,
@@ -95,6 +96,23 @@ const getAuthFields = async (user) => {
 
   return { outletid, referenceKey };
 };
+
+export const lookupCustomerMobileController = asyncHandler(async (req, res) => {
+  const retailerId = req.user?.userId || req.user?._id || req.user?.id;
+  const result = await lookupDmtCustomerMobileService({
+    retailerId,
+    aadhaar: req.body?.aadhaar,
+  });
+
+  return res.status(200).json(
+    ApiResponse.success(
+      result,
+      result.found
+        ? "Customer mobile fetched successfully"
+        : "No saved mobile found for this Aadhaar"
+    )
+  );
+});
 
 export const getRemitterDetailsController = asyncHandler(async (req, res) => {
   const authFields = await getAuthFields(req.user);

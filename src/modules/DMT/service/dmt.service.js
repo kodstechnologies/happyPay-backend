@@ -19,7 +19,9 @@ import {
   upsertRemitter,
   updateRemitterEkycStatus,
   validateRemitterAadhaar,
+  findRemitterByAadhaar,
 } from "../repository/remitter.repository.js";
+import { lookupAepsCustomerMobile } from "../../AEPS/services/aepsCustomer.service.js";
 import {
   upsertBeneficiary,
   updateBeneficiaryVerificationStatus,
@@ -30,6 +32,49 @@ import {
 // =============================================================
 // Remitter Services (Strict Provider Contract)
 // =============================================================
+
+export const lookupDmtCustomerMobileService = async ({ retailerId, aadhaar } = {}) => {
+  const digits = String(aadhaar || "").replace(/\D/g, "");
+  if (!retailerId) {
+    const error = new Error("User authentication required");
+    error.statusCode = 401;
+    throw error;
+  }
+  if (digits.length !== 12) {
+    const error = new Error("Please enter a valid 12-digit Aadhaar number");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const remitter = await findRemitterByAadhaar(digits);
+  const remitterMobile = String(remitter?.mobile || "").replace(/\D/g, "").slice(0, 10);
+  if (/^[6-9]\d{9}$/.test(remitterMobile)) {
+    return {
+      found: true,
+      mobile: remitterMobile,
+      aadhaarLast4: digits.slice(-4),
+    };
+  }
+
+  const aepsLookup = await lookupAepsCustomerMobile({
+    retailerId,
+    aadhaar: digits,
+  });
+
+  if (aepsLookup.found && aepsLookup.mobile) {
+    return {
+      found: true,
+      mobile: aepsLookup.mobile,
+      aadhaarLast4: aepsLookup.aadhaarLast4 || digits.slice(-4),
+    };
+  }
+
+  return {
+    found: false,
+    mobile: null,
+    aadhaarLast4: digits.slice(-4),
+  };
+};
 
 export const getRemitterDetailsService = async (payload = {}) => {
   // Validate Aadhaar if both mobile and Aadhaar are provided

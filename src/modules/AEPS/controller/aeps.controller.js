@@ -10,6 +10,10 @@ import {
   persistAepsEkycState,
   resolveAepsReferenceKey,
 } from "../services/aeps.service.js";
+import {
+  lookupAepsCustomerMobile,
+  rememberAepsCustomerFromRequest,
+} from "../services/aepsCustomer.service.js";
 import { resolveBankForAeps } from "../../bankMaster/services/bankMaster.service.js";
 import {
   doEkyc,
@@ -1009,6 +1013,23 @@ const recordBalanceEnquiryTransaction = async ({
   }
 };
 
+const lookupCustomerMobileController = asyncHandler(async (req, res) => {
+  const retailerId = req.user?.userId || req.user?._id || req.user?.id;
+  const result = await lookupAepsCustomerMobile({
+    retailerId,
+    aadhaar: req.body?.aadhaar,
+  });
+
+  return res.status(200).json(
+    ApiResponse.success(
+      result,
+      result.found
+        ? "Customer mobile fetched successfully"
+        : "No saved mobile found for this Aadhaar"
+    )
+  );
+});
+
 const balanceEnquiryController = async (req, res) => {
   let resolvedBankName = "";
   let resolvedBankiin = req.body?.bankiin;
@@ -1064,6 +1085,7 @@ const balanceEnquiryController = async (req, res) => {
     // ───────────────────────────────────────────────────────────────────────
 
     const userId = req.user?.userId || req.user?._id || req.user?.id || req.body?.userId;
+    rememberAepsCustomerFromRequest(req);
     const resolvedReferenceKey = await resolveAepsReferenceKey({
       userId,
       outletId: outlet_id,
@@ -1212,6 +1234,7 @@ const miniStatementController = async (req, res) => {
     // ───────────────────────────────────────────────────────────────────────
 
     const userId = req.user?.userId || req.user?._id || req.user?.id || req.body?.userId;
+    rememberAepsCustomerFromRequest(req);
     const resolvedReferenceKey = await resolveAepsReferenceKey({
       userId,
       outletId: outlet_id,
@@ -1498,6 +1521,7 @@ const cashWithdrawController = async (req, res) => {
     // ───────────────────────────────────────────────────────────────────────
 
     const userId = req.user?.userId || req.user?._id || req.user?.id || req.body?.userId;
+    rememberAepsCustomerFromRequest(req);
     const isHighAmount = Number(amount) > 4000;
 
     // Amounts above ₹4,000 must use the OTP session referenceKey from txnOtp.
@@ -1910,6 +1934,7 @@ const cashDepositController = async (req, res) => {
     // ───────────────────────────────────────────────────────────────────────
 
     const userId = req.user?.userId || req.user?._id || req.user?.id || req.body?.userId;
+    rememberAepsCustomerFromRequest(req);
     const resolvedReferenceKey = await resolveAepsReferenceKey({
       userId,
       outletId: outlet_id,
@@ -2253,6 +2278,7 @@ const outletRegisterVerifyController = asyncHandler(async (req, res) => {
 
 export {
   getRetailerKycDetailsController,
+  lookupCustomerMobileController,
   doEkycController,
   doBioEkycController,
   verifyTfaController,

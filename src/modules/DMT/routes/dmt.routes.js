@@ -5,6 +5,7 @@ import { checkWalletLock } from "../../../middlewares/walletLock.middleware.js";
 import validate from "../../../middlewares/validate.middleware.js";
 import {
   getRemitterDetailsController,
+  lookupCustomerMobileController,
   registerRemitterController,
   verifyRemitterOtpController,
   performRemitterEkycController,
@@ -20,6 +21,7 @@ import {
 } from "../controller/dmt.controller.js";
 import {
   remitterQuerySchema,
+  customerMobileLookupSchema,
   remitterRegisterSchema,
   remitterVerifyOtpSchema,
   remitterEkycSchema,
@@ -36,6 +38,14 @@ import {
 
 const router = Router();
 const requireDmt = checkServiceAccess("dmt");
+
+router.post(
+  "/customer-mobile",
+  authMiddleware,
+  requireDmt,
+  validate(customerMobileLookupSchema, "body"),
+  lookupCustomerMobileController
+);
 
 router.post(
   "/login-remitter",

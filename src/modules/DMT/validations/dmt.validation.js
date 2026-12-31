@@ -41,6 +41,23 @@ const aadhaarRule = Joi.string()
     "string.pattern.base": "Aadhaar number must be exactly 12 numeric digits",
   });
 
+export const customerMobileLookupSchema = Joi.object({
+  aadhaar: Joi.alternatives()
+    .try(Joi.string().trim(), Joi.number())
+    .required()
+    .custom((value, helpers) => {
+      const digits = String(value).replace(/\D/g, "");
+      if (digits.length !== 12) {
+        return helpers.error("any.invalid");
+      }
+      return digits;
+    })
+    .messages({
+      "any.required": "Aadhaar number is required",
+      "any.invalid": "Please enter a valid 12-digit Aadhaar number",
+    }),
+});
+
 const otpRule = Joi.alternatives()
   .try(
     Joi.string().trim().pattern(/^\d{4,8}$/),

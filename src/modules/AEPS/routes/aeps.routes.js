@@ -2,6 +2,7 @@ import { Router } from "express";
 import { getBankListController } from "../../auth/controllers/auth.controllers.js";
 import {
   getRetailerKycDetailsController,
+  lookupCustomerMobileController,
   doEkycController,
   doBioEkycController,
   verifyTfaController,
@@ -21,6 +22,7 @@ import { checkWalletLock } from "../../../middlewares/walletLock.middleware.js";
 import validate from "../../../middlewares/validate.middleware.js";
 import {
   getRetailerKycParamsSchema,
+  customerMobileLookupSchema,
   doEkycSchema,
   balanceEnquirySchema,
   miniStatementSchema,
@@ -70,6 +72,14 @@ router.post("/do-bio-ekyc", authMiddleware, doBioEkycController);
 // 24 hours  verification of TFA
 router.post("/login-status", authMiddleware, loginStatusController);
 router.post("/verify-tfa", authMiddleware, verifyTfaController);
+
+// Lookup saved customer mobile from a previously used Aadhaar
+router.post(
+  "/customer-mobile",
+  authMiddleware,
+  validate(customerMobileLookupSchema, "body"),
+  lookupCustomerMobileController
+);
 
 // Balance Enquiry
 router.post(
