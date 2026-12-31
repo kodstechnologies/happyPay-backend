@@ -8,8 +8,16 @@ import {
   extractProviderEkycFields,
   normalizeAction,
   persistAepsEkycState,
+  persistAepsOtpSession,
+  getAepsOtpSession,
+  clearAepsOtpSessionState,
   resolveAepsReferenceKey,
 } from "../services/aeps.service.js";
+import {
+  logAepsApiError,
+  logAepsApiRequest,
+  logAepsApiSuccess,
+} from "../utils/aepsApiLog.js";
 import {
   lookupAepsCustomerMobile,
   rememberAepsCustomerFromRequest,
@@ -1523,28 +1531,60 @@ const cashWithdrawController = async (req, res) => {
     const userId = req.user?.userId || req.user?._id || req.user?.id || req.body?.userId;
     rememberAepsCustomerFromRequest(req);
     const isHighAmount = Number(amount) > 4000;
+    const clientReferenceKey = referenceKey && String(referenceKey).trim()
+      ? String(referenceKey).trim()
+      : null;
 
-    // Amounts above ₹4,000 must use the OTP session referenceKey from txnOtp.
-    // Do not silently substitute a stale eKYC key from DB if the client sent the OTP key.
-    let resolvedReferenceKey = referenceKey || null;
+    // Amounts above ₹4,000 must use the OTP session key from txnOtp.
+    // Never substitute the merchant eKYC key — that key is a different session.
+    let resolvedReferenceKey = clientReferenceKey;
     if (isHighAmount) {
-      resolvedReferenceKey = await resolveAepsReferenceKey({
+      const otpSession = await getAepsOtpSession({
         userId,
         outletId: outlet_id,
-        providedReferenceKey: referenceKey,
+        amount,
       });
 
+      // Prefer the OTP session saved by send-otp. A client-sent eKYC key
+      // must not replace it, otherwise the provider rejects the withdrawal.
+      if (otpSession?.otpReferenceKey) {
+        resolvedReferenceKey = otpSession.otpReferenceKey;
+      }
+
       if (!resolvedReferenceKey) {
+        const message = otpSession?.mismatch
+          ? "OTP was sent for a different amount. Please request a new OTP and retry the withdrawal."
+          : "OTP session reference key is missing. Please request OTP again and retry the withdrawal.";
+        logAepsApiError({
+          api: "cash-withdraw",
+          source: "our",
+          req,
+          statusCode: 400,
+          message,
+          extra: {
+            outletId: outlet_id,
+            amount,
+            hasReferenceKey: false,
+            highAmount: true,
+          },
+        });
         return res.status(400).json(
-          ApiResponse.error(
-            "OTP session reference key is missing. Please request OTP again and retry the withdrawal.",
-            null,
-            null,
-            400
-          )
+          ApiResponse.error(message, null, null, 400)
         );
       }
     }
+
+    logAepsApiRequest({
+      api: "cash-withdraw",
+      req,
+      extra: {
+        outletId: outlet_id,
+        amount,
+        bankiin,
+        hasReferenceKey: Boolean(resolvedReferenceKey),
+        highAmount: isHighAmount,
+      },
+    });
 
     const txnid = generate15CharTxnId("TXN")
     // Prepare payload for provider API
@@ -1585,12 +1625,8 @@ const cashWithdrawController = async (req, res) => {
       ...(sysid && { sysid }),
     };
 
-    console.log("Cash Withdraw Payload:", payload);
-
     // Call provider API
     const result = await cashWithdraw(payload);
-
-    console.log("Cash Withdraw Response:", result);
 
     // Determine provider success based on live gateway response structure
     // Live response: { status: "SUCCESS", msg: "Transaction Successful", txnid: "...", rrn: "...", ... }
@@ -1603,6 +1639,23 @@ const cashWithdrawController = async (req, res) => {
 
     // Provider returned a non-success result - record a failed transaction
     // (no balance movement) so it appears in transaction history.
+    if (!isSuccess) {
+      logAepsApiError({
+        api: "cash-withdraw",
+        source: "provider",
+        req,
+        statusCode: 400,
+        message: result?.msg || result?.message || result?.status || "Provider error",
+        extra: {
+          outletId: outlet_id,
+          amount: withdrawAmount,
+          hasReferenceKey: Boolean(resolvedReferenceKey),
+          providerResponse: result || null,
+          txnid: result?.txnid || txnid,
+        },
+      });
+    }
+
     if (!isSuccess && userId && withdrawAmount > 0) {
       try {
         await recordFailedServiceTransaction({
@@ -1677,11 +1730,43 @@ const cashWithdrawController = async (req, res) => {
           }).catch((err) => console.error("Failed to send commission notification:", err));
         }
       } catch (walletErr) {
-        console.error("[AEPS] Wallet ledger credit error:", walletErr?.message || walletErr);
+        logAepsApiError({
+          api: "cash-withdraw",
+          source: "our",
+          req,
+          statusCode: 500,
+          message: walletErr?.message || "Wallet ledger credit error",
+          error: walletErr,
+          extra: {
+            outletId: outlet_id,
+            amount: withdrawAmount,
+            hasReferenceKey: Boolean(resolvedReferenceKey),
+            txnid: aepsTxnId,
+          },
+        });
         if (!walletErr?.message?.includes("duplicate")) {
           throw walletErr;
         }
       }
+    }
+
+    if (isSuccess) {
+      if (isHighAmount) {
+        await clearAepsOtpSessionState({ userId, outletId: outlet_id }).catch((clearErr) =>
+          console.error("[AEPS cash-withdraw] Failed to clear OTP session:", clearErr?.message || clearErr)
+        );
+      }
+      logAepsApiSuccess({
+        api: "cash-withdraw",
+        req,
+        extra: {
+          outletId: outlet_id,
+          amount,
+          hasReferenceKey: Boolean(resolvedReferenceKey),
+          providerStatus: result?.status || null,
+          txnid: result?.txnid || txnid,
+        },
+      });
     }
 
     return res.status(200).json(
@@ -1694,8 +1779,6 @@ const cashWithdrawController = async (req, res) => {
       )
     );
   } catch (error) {
-    console.error("Cash Withdraw Error:", error);
-
     const parsedError = readAepsProviderMessage(error);
     const isHighAmountFail = Number(req.body?.amount || 0) > 4000;
     const staleRefKey = isStaleReferenceKeyMessage(parsedError.lowerMessage);
@@ -1706,6 +1789,34 @@ const cashWithdrawController = async (req, res) => {
           error.response?.data?.message ||
           error.message ||
           "Failed to complete cash withdrawal";
+    const errorSource = error?.providerError || error?.providerData || error?.response?.data
+      ? "provider"
+      : "our";
+
+    logAepsApiError({
+      api: "cash-withdraw",
+      source: errorSource,
+      req,
+      statusCode: error.statusCode || error.response?.status || 500,
+      message: clientMessage,
+      error,
+      extra: {
+        outletId: req.body?.outlet_id,
+        amount: req.body?.amount,
+        hasReferenceKey: Boolean(req.body?.referenceKey),
+      },
+    });
+
+    if (isHighAmountFail && staleRefKey) {
+      const failUserId =
+        req.user?.userId || req.user?._id || req.user?.id || req.body?.userId;
+      await clearAepsOtpSessionState({
+        userId: failUserId,
+        outletId: req.body?.outlet_id,
+      }).catch((clearErr) =>
+        console.error("[AEPS cash-withdraw] Failed to clear OTP session:", clearErr?.message || clearErr)
+      );
+    }
 
     // Best-effort: record a failed transaction when the provider call throws
     // (provider FAILED responses are thrown as errors upstream).
@@ -1774,13 +1885,17 @@ const sendOtpController = async (req, res) => {
     const userId = req.user?.userId || req.user?._id || req.user?.id || req.body?.userId;
 
     if (!bankiin) {
+      const message = "Bank IIN could not be resolved. Please re-select the customer bank.";
+      logAepsApiError({
+        api: "send-otp",
+        source: "our",
+        req,
+        statusCode: 400,
+        message,
+        extra: { outletId: outlet_id, amount, hasReferenceKey: Boolean(referenceKey) },
+      });
       return res.status(400).json(
-        ApiResponse.error(
-          "Bank IIN could not be resolved. Please re-select the customer bank.",
-          null,
-          null,
-          400
-        )
+        ApiResponse.error(message, null, null, 400)
       );
     }
 
@@ -1788,6 +1903,18 @@ const sendOtpController = async (req, res) => {
       userId,
       outletId: outlet_id,
       providedReferenceKey: referenceKey,
+    });
+
+    logAepsApiRequest({
+      api: "send-otp",
+      req,
+      extra: {
+        outletId: outlet_id,
+        amount,
+        bankiin,
+        hasReferenceKey: Boolean(resolvedReferenceKey),
+        highAmount: Number(amount) > 4000,
+      },
     });
 
     // Prepare payload for provider API. referenceKey is preferred but not
@@ -1803,8 +1930,6 @@ const sendOtpController = async (req, res) => {
       amount,
     };
 
-    console.log("Send OTP Payload:", payload);
-
     let result;
     try {
       result = await sendOtp(payload);
@@ -1814,7 +1939,7 @@ const sendOtpController = async (req, res) => {
         throw otpError;
       }
 
-      console.log("[AEPS SendOtp] Stored referenceKey expired/invalid — refreshing via doEkyc and retrying");
+      console.log("[AEPS send-otp] Stored eKYC referenceKey expired/invalid — refreshing via doEkyc and retrying");
       const freshKey = await resolveAepsReferenceKey({
         userId,
         outletId: outlet_id,
@@ -1828,26 +1953,77 @@ const sendOtpController = async (req, res) => {
 
       resolvedReferenceKey = freshKey;
       payload.referenceKey = freshKey;
-      console.log("Send OTP retry payload with fresh referenceKey:", payload);
       result = await sendOtp(payload);
     }
 
-    console.log("Send OTP Response:", result);
-
-    // Prefer the OTP-session key returned by txnOtp. Falling back to the old
-    // eKYC key causes "reference key expired" on the subsequent cash-withdraw.
+    // Keep the OTP session key separate from the merchant eKYC key.
+    // Overwriting AepsEkyc.referenceKey here caused later withdrawals to use
+    // the wrong session and fail with "reference key expired".
     const providerRefKey = extractProviderReferenceKey(result);
     const sessionReferenceKey = providerRefKey || resolvedReferenceKey || null;
 
-    if (sessionReferenceKey && userId) {
-      await persistAepsEkycState({
-        userId,
-        outletId: outlet_id,
-        referenceKey: sessionReferenceKey,
-      }).catch((persistErr) =>
-        console.error("[AEPS SendOtp] Failed to persist OTP session referenceKey:", persistErr?.message || persistErr)
+    if (!sessionReferenceKey) {
+      const message = "OTP sent, but no session reference key was returned. Please try again.";
+      logAepsApiError({
+        api: "send-otp",
+        source: "provider",
+        req,
+        statusCode: 502,
+        message,
+        extra: {
+          outletId: outlet_id,
+          amount,
+          hasReferenceKey: false,
+          providerResponse: result || null,
+        },
+      });
+      return res.status(502).json(
+        ApiResponse.error(message, result || null, null, 502)
       );
     }
+
+    if (userId) {
+      try {
+        const savedOtpSession = await persistAepsOtpSession({
+          userId,
+          outletId: outlet_id,
+          otpReferenceKey: sessionReferenceKey,
+          amount,
+        });
+        if (!savedOtpSession) {
+          logAepsApiError({
+            api: "send-otp",
+            source: "our",
+            req,
+            statusCode: 500,
+            message: "OTP session key could not be saved because AEPS eKYC is missing for this retailer.",
+            extra: { outletId: outlet_id, amount, hasReferenceKey: true },
+          });
+        }
+      } catch (persistErr) {
+        logAepsApiError({
+          api: "send-otp",
+          source: "our",
+          req,
+          statusCode: 500,
+          message: persistErr?.message || "Failed to persist OTP session referenceKey",
+          error: persistErr,
+          extra: { outletId: outlet_id, amount, hasReferenceKey: true },
+        });
+      }
+    }
+
+    logAepsApiSuccess({
+      api: "send-otp",
+      req,
+      extra: {
+        outletId: outlet_id,
+        amount,
+        hasReferenceKey: true,
+        providerStatus: result?.status || null,
+        txnid: result?.txnid || null,
+      },
+    });
 
     // Always surface the session referenceKey so the client can reuse it for
     // the subsequent cash-withdraw call (> ₹4000).
@@ -1863,15 +2039,35 @@ const sendOtpController = async (req, res) => {
       )
     );
   } catch (error) {
-    console.error("Send OTP Error:", error);
+    const parsedError = readAepsProviderMessage(error);
+    const clientMessage =
+      parsedError.actualMessage ||
+      error.response?.data?.message ||
+      error.message ||
+      "Failed to send OTP";
+    const errorSource = error?.providerError || error?.providerData || error?.response?.data
+      ? "provider"
+      : "our";
+
+    logAepsApiError({
+      api: "send-otp",
+      source: errorSource,
+      req,
+      statusCode: error.statusCode || error.response?.status || 500,
+      message: clientMessage,
+      error,
+      extra: {
+        outletId: req.body?.outlet_id,
+        amount: req.body?.amount,
+        hasReferenceKey: Boolean(req.body?.referenceKey),
+      },
+    });
 
     return res
       .status(error.statusCode || error.response?.status || 500)
       .json(
         ApiResponse.error(
-          error.response?.data?.message ||
-          error.message ||
-          "Failed to send OTP",
+          clientMessage,
           error.response?.data || error.providerData || null,
           null,
           error.statusCode || error.response?.status || 500

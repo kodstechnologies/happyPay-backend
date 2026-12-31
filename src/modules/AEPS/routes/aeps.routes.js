@@ -32,6 +32,7 @@ import {
   outletRegisterSchema,
   outletRegisterVerifySchema,
 } from "../validations/aeps.validation.js";
+import { aepsApiErrorLogMiddleware } from "../utils/aepsApiLog.js";
 
 const router = Router();
 
@@ -104,6 +105,7 @@ router.post(
 // Cash Withdrawal
 router.post(
   "/cash-withdraw",
+  aepsApiErrorLogMiddleware("cash-withdraw"),
   authMiddleware,
   checkServiceAccess("aeps.cashWithdrawal"),
   checkWalletLock,
@@ -124,6 +126,7 @@ router.post(
 // Send OTP
 router.post(
   "/send-otp",
+  aepsApiErrorLogMiddleware("send-otp"),
   authMiddleware,
   checkServiceAccess("aeps.cashWithdrawal"),
   validate(sendOtpSchema, "body"),

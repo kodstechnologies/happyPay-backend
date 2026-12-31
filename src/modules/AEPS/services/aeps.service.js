@@ -4,6 +4,8 @@ import {
   findAepsEkycByUserId,
   findAepsEkycByOutletId,
   findStoredReferenceKeyByOutletId,
+  saveAepsOtpSession,
+  clearAepsOtpSession,
 } from "../repository/aeps.repository.js";
 import { doEkyc, getLoginStatus, onboardMerchant } from "../../external/services/provider.service.js";
 import User from "../../auth/model/user.model.js";
@@ -174,6 +176,72 @@ const persistAepsEkycState = async ({
     eKYCStatus,
     eKYCRejectionReason,
   });
+};
+
+const AEPS_OTP_SESSION_TTL_MS = 10 * 60 * 1000;
+
+const persistAepsOtpSession = async ({
+  userId,
+  outletId,
+  otpReferenceKey,
+  amount,
+}) => {
+  if (isBlank(otpReferenceKey)) return null;
+
+  return saveAepsOtpSession({
+    userId,
+    outletId,
+    otpReferenceKey,
+    otpReferenceAmount: amount,
+    otpReferenceExpiresAt: new Date(Date.now() + AEPS_OTP_SESSION_TTL_MS),
+  });
+};
+
+const getAepsOtpSession = async ({ userId, outletId, amount }) => {
+  let existing = userId ? await findAepsEkycByUserId(userId) : null;
+  if (!existing && !isBlank(outletId)) {
+    existing = await findAepsEkycByOutletId(outletId);
+  }
+  if (!existing || isBlank(existing.otpReferenceKey)) {
+    return null;
+  }
+
+  if (
+    existing.otpReferenceExpiresAt &&
+    new Date(existing.otpReferenceExpiresAt).getTime() < Date.now()
+  ) {
+    await clearAepsOtpSession({
+      userId: userId || existing.userId,
+      outletId: outletId || existing.outletId,
+    }).catch(() => null);
+    return null;
+  }
+
+  if (
+    amount !== undefined &&
+    amount !== null &&
+    amount !== "" &&
+    existing.otpReferenceAmount !== undefined &&
+    existing.otpReferenceAmount !== null &&
+    Number(existing.otpReferenceAmount) !== Number(amount)
+  ) {
+    return {
+      mismatch: true,
+      otpReferenceKey: null,
+      otpReferenceAmount: existing.otpReferenceAmount,
+    };
+  }
+
+  return {
+    mismatch: false,
+    otpReferenceKey: String(existing.otpReferenceKey).trim(),
+    otpReferenceAmount: existing.otpReferenceAmount ?? null,
+    otpReferenceExpiresAt: existing.otpReferenceExpiresAt || null,
+  };
+};
+
+const clearAepsOtpSessionState = async ({ userId, outletId }) => {
+  return clearAepsOtpSession({ userId, outletId });
 };
 
 const resolveAepsReferenceKey = async ({
@@ -546,5 +614,8 @@ export {
   extractProviderEkycFields,
   normalizeAction,
   persistAepsEkycState,
+  persistAepsOtpSession,
+  getAepsOtpSession,
+  clearAepsOtpSessionState,
   resolveAepsReferenceKey,
 };

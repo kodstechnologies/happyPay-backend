@@ -56,6 +56,56 @@ const findAepsEkycByOutletId = async (outletId) => {
   return AepsEkyc.findOne({ outletId: String(outletId).trim() });
 };
 
+const saveAepsOtpSession = async ({
+  userId,
+  outletId,
+  otpReferenceKey,
+  otpReferenceAmount,
+  otpReferenceExpiresAt,
+}) => {
+  if (!otpReferenceKey || String(otpReferenceKey).trim() === "") {
+    return null;
+  }
+
+  let existing = userId ? await AepsEkyc.findOne({ userId }) : null;
+  if (!existing && outletId && String(outletId).trim() !== "") {
+    existing = await AepsEkyc.findOne({ outletId: String(outletId).trim() });
+  }
+  if (!existing) {
+    return null;
+  }
+
+  existing.otpReferenceKey = String(otpReferenceKey).trim();
+  existing.otpReferenceAmount =
+    otpReferenceAmount === undefined || otpReferenceAmount === null || otpReferenceAmount === ""
+      ? null
+      : Number(otpReferenceAmount);
+  existing.otpReferenceExpiresAt = otpReferenceExpiresAt || null;
+  await existing.save();
+  return existing;
+};
+
+const clearAepsOtpSession = async ({ userId, outletId }) => {
+  const filter = userId
+    ? { userId }
+    : outletId && String(outletId).trim() !== ""
+      ? { outletId: String(outletId).trim() }
+      : null;
+  if (!filter) return null;
+
+  return AepsEkyc.findOneAndUpdate(
+    filter,
+    {
+      $set: {
+        otpReferenceKey: null,
+        otpReferenceAmount: null,
+        otpReferenceExpiresAt: null,
+      },
+    },
+    { returnDocument: "after" },
+  );
+};
+
 const findStoredReferenceKeyByOutletId = async (outletId) => {
   if (!outletId || String(outletId).trim() === "") return null;
 
@@ -92,5 +142,7 @@ export {
   findAepsEkycByUserId,
   findAepsEkycByOutletId,
   findStoredReferenceKeyByOutletId,
+  saveAepsOtpSession,
+  clearAepsOtpSession,
 };
 

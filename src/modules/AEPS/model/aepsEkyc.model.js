@@ -18,6 +18,21 @@ const aepsEkycSchema = new mongoose.Schema(
       trim: true,
       default: null,
     },
+    // High-amount cash withdrawal (> ₹4,000) OTP session. Kept separate so
+    // send-otp does not overwrite the merchant eKYC referenceKey.
+    otpReferenceKey: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+    otpReferenceAmount: {
+      type: Number,
+      default: null,
+    },
+    otpReferenceExpiresAt: {
+      type: Date,
+      default: null,
+    },
     pidOptionWadh: {
       type: String,
       trim: true,
